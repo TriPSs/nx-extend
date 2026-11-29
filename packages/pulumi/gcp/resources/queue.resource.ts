@@ -54,7 +54,8 @@ export class QueueResource extends BaseResource {
       condition
     }, {
       parent: this.queue,
-      deleteBeforeReplace: true
+      deleteBeforeReplace: true,
+      protect: false
     })
 
     return this
