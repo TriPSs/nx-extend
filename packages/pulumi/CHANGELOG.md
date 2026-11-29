@@ -1,4 +1,10 @@
  
+## [13.4.1](https://github.com/tripss/nx-extend/compare/pulumi@13.4.0...pulumi@13.4.1) (2026-11-29)
+
+### Bug Fixes
+
+* **pulumi:** Disable protection for queue IAM members ([b096fe5](https://github.com/tripss/nx-extend/commit/b096fe5e2238d71459646d01bd8600340f17a2fa))
+
 ## [13.4.0](https://github.com/tripss/nx-extend/compare/pulumi@13.3.0...pulumi@13.4.0) (2026-11-26)
 
 ### Features
