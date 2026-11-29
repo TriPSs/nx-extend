@@ -34,7 +34,7 @@ export async function runTarget(
     `--target=${target}`,
     `--projects=${projectsWithTarget.join(',')}`,
     config && `--configuration=${config}`,
-    (core.isDebug() || argv.verbose) && '--verbose',
+    (core.isDebug() || argv.verbose) && '--verbose --outputStyle=stream',
     `${getRestArgs()}`
   ]
 
