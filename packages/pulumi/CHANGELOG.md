@@ -1,4 +1,21 @@
  
+## [15.0.0](https://github.com/tripss/nx-extend/compare/pulumi@14.0.0...pulumi@15.0.0) (2026-12-07)
+
+### ⚠ BREAKING CHANGES
+
+* **pulumi:** Register each desired IP version with addIp() before
+accessing its address or creating a frontend.
+
+### Features
+
+* **pulumi:** Add GCP security policy resource ([5ae4164](https://github.com/tripss/nx-extend/commit/5ae4164073b65c2d52434026f60881075496c901))
+* **pulumi:** Make GCP load balancer frontends configurable ([20bbadc](https://github.com/tripss/nx-extend/commit/20bbadccfd7b17e95eb226fbbdd248c1cd693d74))
+* **pulumi:** Support importing Cloud Tasks queues and grants ([c677e63](https://github.com/tripss/nx-extend/commit/c677e630644935842060c4e8829c3b9863e743df))
+
+### Bug Fixes
+
+* **pulumi:** Validate GCP load balancer and security policy configuration ([7e3293b](https://github.com/tripss/nx-extend/commit/7e3293b59ea54ca87d52b721e8a72268ec0170f2))
+
 ## [14.0.0](https://github.com/tripss/nx-extend/compare/pulumi@13.4.1...pulumi@14.0.0) (2026-12-07)
 
 ### ⚠ BREAKING CHANGES
