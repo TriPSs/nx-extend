@@ -1,0 +1,30 @@
+packages/pulumi/gcp/resources/service-account.resource.ts
+  s_ef36fb2c632668::t_ce7470674275ff 90-91,93
+packages/pulumi/README.md
+  s_ef36fb2c632668::t_ce7470674275ff 163-187
+packages/pulumi/gcp/resources/queue.resource.ts
+  s_ef36fb2c632668::t_f4be3e9ebfa26f 47-52
+  s_ef36fb2c632668::t_ce7470674275ff 17,35-36,39,41,62-64
+  h_b13471b77746e9 67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c677e630644935842060c4e8829c3b9863e743df",
+  "prompts": {},
+  "humans": {
+    "h_b13471b77746e9": {
+      "author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  },
+  "sessions": {
+    "s_ef36fb2c632668": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2516e-3ff3-7002-9b01-59d72f08bfce",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
