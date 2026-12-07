@@ -32,11 +32,9 @@
     "runtime": {
       "type": "string",
       "enum": [
-        "nodejs16",
-        "nodejs18",
-        "nodejs20",
         "nodejs22",
         "nodejs24",
+        "nodejs26",
         "recommended"
       ]
     },
