@@ -117,6 +117,33 @@ nx config <project-name> set --secret --name="<name>" --value="<value>"
 | **`value`**  | `string`  | -       | The value to set                                    |
 | **`secret`** | `boolean` | `false` | Whether to store the value as a secret              |
 
+### GitHub Workload Identity Federation
+
+`createGithubIdentityProvider` creates one GCP workload identity provider that accepts tokens
+from the listed GitHub repositories. Supply at least one `{ repo, sa }` entry. Use `owner/repo`
+with the casing GitHub includes in its token. Duplicate names are rejected case-insensitively.
+Each repository gets an individual `roles/iam.workloadIdentityUser` grant on its supplied account.
+
+`poolOpts` and `providerOpts` are optional Pulumi resource options for the pool and provider.
+Both resources default to `protect: true`, which the corresponding options can override.
+
+```ts
+import { createGithubIdentityProvider, ServiceAccountResource } from '@nx-extend/pulumi/gcp'
+
+const releaseAccount = new ServiceAccountResource('release-ci', 'Release CI')
+
+export const githubIdentityProvider = createGithubIdentityProvider([
+  { repo: 'my-org/releases', sa: releaseAccount }
+])
+```
+
+Before upgrading an existing stack, migrate the protected `workload-identity-user` IAM binding to
+the individual IAM member resources. To keep using the shared account, declare it with its existing
+`github-ci` name and pass it as `sa` for the relevant repositories. Grant any project roles your
+workflows still need, including the previously automatic `roles/iam.serviceAccountUser` and
+`roles/serviceusage.serviceUsageConsumer` if applicable. If you retire the shared account, remove
+its protection before deleting it.
+
 ## Examples
 
 ### Basic Stack Deployment
