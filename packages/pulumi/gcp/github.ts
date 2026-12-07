@@ -1,34 +1,51 @@
 import * as gcp from '@pulumi/gcp'
 import * as pulumi from '@pulumi/pulumi'
 
-import { GCP_PROJECT_ID, iamRoles, ServiceAccountResource } from './'
+import type { ServiceAccountResource } from './resources/service-account.resource'
+
+import { GCP_PROJECT_ID } from './config'
+import { iamRoles } from './iam-roles'
+
+export interface GithubRepositoryIdentity {
+  repo: string
+  sa: ServiceAccountResource
+}
 
 /**
- * Creates a GitHub identity provider within a Google Cloud Platform workload identity pool, allowing specific repositories to authenticate via a service account.
- *
- * @param {string[]} repos - List of GitHub repositories that will be granted the ability to act as identities within the workload identity pool.
- * @param {function(ServiceAccountResource): void} giveSaRoles - A callback function to assign additional roles to the created service account resource.
- * @return {Output<string>} The name of the created workload identity pool provider.
+ * Creates one GitHub identity provider for the listed `owner/repo` repositories.
+ * Each repository can impersonate its supplied service account.
  */
 export function createGithubIdentityProvider(
-  repos: string[],
-  giveSaRoles: (sa: ServiceAccountResource) => void
+  repos: ReadonlyArray<GithubRepositoryIdentity>,
+  poolOpts: pulumi.CustomResourceOptions = {},
+  providerOpts: pulumi.CustomResourceOptions = {}
 ): pulumi.Output<string> {
-  const saGithubCi = new ServiceAccountResource(
-    'github-ci',
-    'Github',
-    { protect: true })
-    .addRole(iamRoles.iam.serviceAccountUser)
-    .addRole(iamRoles.serviceusage.serviceUsageConsumer)
+  if (repos.length === 0) {
+    throw new Error('Provide at least one GitHub repository in owner/repo form.')
+  }
 
-  giveSaRoles(saGithubCi)
+  const repositoryNames = repos.map((entry) => entry.repo)
+  if (repositoryNames.some((repo) => !/^[^/\s]+\/[^/\s]+$/.test(repo))) {
+    throw new Error('GitHub repositories must use owner/repo form.')
+  }
+
+  if (new Set(repositoryNames.map((repo) => repo.toLowerCase())).size !== repositoryNames.length) {
+    throw new Error('GitHub repositories in the identity provider must be unique.')
+  }
+
+  const attributeCondition = `assertion.repository in ${JSON.stringify(repositoryNames)}`
+  const maxAttributeConditionLength = 4096
+  if (attributeCondition.length > maxAttributeConditionLength) {
+    throw new Error(`The GitHub repository list produces an attribute condition longer than ${maxAttributeConditionLength} characters.`)
+  }
 
   const githubPool = new gcp.iam.WorkloadIdentityPool('github-pool', {
     project: GCP_PROJECT_ID,
     displayName: 'Github Pool',
     workloadIdentityPoolId: 'github-pool'
   }, {
-    protect: true
+    protect: true,
+    ...poolOpts
   })
 
   const githubPoolProvider = new gcp.iam.WorkloadIdentityPoolProvider('github-provider', {
@@ -39,27 +56,25 @@ export function createGithubIdentityProvider(
     oidc: {
       issuerUri: 'https://token.actions.githubusercontent.com'
     },
+    attributeCondition,
     attributeMapping: {
       'google.subject': 'assertion.sub',
       'attribute.aud': 'assertion.aud',
       'attribute.actor': 'assertion.actor',
       'attribute.repository': 'assertion.repository'
     }
-    // TODO:: Waiting for Google to respond??
-    // attributeCondition: `assertion.repository_owner=='${githubOrganizations}'`
   }, {
-    protect: true
+    protect: true,
+    ...providerOpts
   })
 
-  new gcp.serviceaccount.IAMBinding('workload-identity-user', {
-    serviceAccountId: saGithubCi.id,
-    role: 'roles/iam.workloadIdentityUser',
-    members: repos.map((repo) => (
-      pulumi.interpolate`principalSet://iam.googleapis.com/${githubPool.name}/attribute.repository/${repo}`
-    ))
-  }, {
-    protect: true
-  })
+  for (const { repo, sa } of repos) {
+    new gcp.serviceaccount.IAMMember(`workload-identity-user-${repo}`, {
+      serviceAccountId: sa.id,
+      role: iamRoles.iam.workloadIdentityUser,
+      member: pulumi.interpolate`principalSet://iam.googleapis.com/${githubPool.name}/attribute.repository/${repo}`
+    })
+  }
 
   return githubPoolProvider.name
 }
