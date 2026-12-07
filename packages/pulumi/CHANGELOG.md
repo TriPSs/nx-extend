@@ -1,4 +1,19 @@
  
+## [14.0.0](https://github.com/tripss/nx-extend/compare/pulumi@13.4.1...pulumi@14.0.0) (2026-12-07)
+
+### ⚠ BREAKING CHANGES
+
+* **pulumi:** createGithubIdentityProvider now takes { repo, sa } entries. Callers supply service accounts and their roles, and existing stacks must migrate the protected IAM binding to per-repository IAM members.
+
+### Features
+
+* **pulumi:** Return service account from create ([5b388ed](https://github.com/tripss/nx-extend/commit/5b388edc9629383b1ebe2adf743fdff822c5b761))
+* **pulumi:** Support per-repository GitHub service accounts ([2293967](https://github.com/tripss/nx-extend/commit/2293967e98dfd678b1fddd18cff70b7b38717565))
+
+### Bug Fixes
+
+* **pulumi:** Validate GitHub identity provider inputs ([59143e4](https://github.com/tripss/nx-extend/commit/59143e4e044297725868aa8e985493af0bd686a4))
+
 ## [13.4.1](https://github.com/tripss/nx-extend/compare/pulumi@13.4.0...pulumi@13.4.1) (2026-11-29)
 
 ### Bug Fixes
