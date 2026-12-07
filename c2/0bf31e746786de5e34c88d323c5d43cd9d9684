@@ -1,0 +1,19 @@
+packages/pulumi/README.md
+  s_bd679b508b0e5a::t_e0e9df7f041b88 123-125,128-131
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c20bf31e746786de5e34c88d323c5d43cd9d9684",
+  "prompts": {},
+  "sessions": {
+    "s_bd679b508b0e5a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2516d-1609-71d3-b069-bdc3d03ab609",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
