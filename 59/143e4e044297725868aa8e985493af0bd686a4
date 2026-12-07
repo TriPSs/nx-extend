@@ -1,0 +1,21 @@
+packages/pulumi/gcp/github.ts
+  s_09523355973c8a::t_72ad4824a082b8 28-31,36-41,59
+packages/pulumi/README.md
+  s_09523355973c8a::t_72ad4824a082b8 126,141-146
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "59143e4e044297725868aa8e985493af0bd686a4",
+  "prompts": {},
+  "sessions": {
+    "s_09523355973c8a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25101-786e-7bf2-b468-57795bb4428e",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
