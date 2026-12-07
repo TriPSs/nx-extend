@@ -117,6 +117,17 @@ nx config <project-name> set --secret --name="<name>" --value="<value>"
 | **`value`**  | `string`  | -       | The value to set                                    |
 | **`secret`** | `boolean` | `false` | Whether to store the value as a secret              |
 
+### GCP load balancers and security policies
+
+Import `LoadBalancerResource` and `SecurityPolicyResource` from `@nx-extend/pulumi/gcp`.
+Register at least one certificate with `addSsl()` before calling `create()` with HTTPS
+proxies. Host rules can share a `pathMatcherName` when they use the same backend.
+
+`SecurityPolicyResource.addRule()` accepts ordinary Compute security policy rules
+and rules with `sourceRanges`. Supply at least one IP range. The helper splits lists
+longer than ten ranges into rules with consecutive priorities starting at the
+specified priority. Those priorities must be unique across the policy.
+
 ### GitHub Workload Identity Federation
 
 `createGithubIdentityProvider` creates one GCP workload identity provider that accepts tokens

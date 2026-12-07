@@ -144,14 +144,25 @@ export class LoadBalancerResource extends ComponentResource {
       throw new Error('At least one host rule is required.')
     }
 
-    const pathMatchers = this.rules.map(({ backendName, domain, pathMatcherName }) => ({
-      name: pathMatcherName ?? DNSResource.makeDomainFriendly(domain),
-      defaultService: this.getBackend(backendName).selfLink
-    }))
+    if (proxies.length && !this.sslCertificates.length) {
+      throw new Error('Add at least one SSL certificate with addSsl() before creating HTTPS proxies.')
+    }
 
-    const hostRules = this.rules.map(({ domain }, index) => ({
-      hosts: [domain],
-      pathMatcher: pathMatchers[index].name
+    const matcherBackends = new Map<string, string>()
+    const hostRules = this.rules.map(({ backendName, domain, pathMatcherName }) => {
+      const pathMatcher = pathMatcherName ?? DNSResource.makeDomainFriendly(domain)
+      const existingBackend = matcherBackends.get(pathMatcher)
+      if (existingBackend !== undefined && existingBackend !== backendName) {
+        throw new Error(`Path matcher "${pathMatcher}" references conflicting backends "${existingBackend}" and "${backendName}".`)
+      }
+
+      matcherBackends.set(pathMatcher, backendName)
+      return { hosts: [domain], pathMatcher }
+    })
+
+    const pathMatchers = Array.from(matcherBackends, ([name, backendName]) => ({
+      name,
+      defaultService: this.getBackend(backendName).selfLink
     }))
 
     const urlMap = new compute.URLMap(urlMapName, {
