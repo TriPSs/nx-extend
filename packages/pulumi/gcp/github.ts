@@ -25,8 +25,18 @@ export function createGithubIdentityProvider(
   }
 
   const repositoryNames = repos.map((entry) => entry.repo)
+  if (repositoryNames.some((repo) => !/^[^/\s]+\/[^/\s]+$/.test(repo))) {
+    throw new Error('GitHub repositories must use owner/repo form.')
+  }
+
   if (new Set(repositoryNames.map((repo) => repo.toLowerCase())).size !== repositoryNames.length) {
     throw new Error('GitHub repositories in the identity provider must be unique.')
+  }
+
+  const attributeCondition = `assertion.repository in ${JSON.stringify(repositoryNames)}`
+  const maxAttributeConditionLength = 4096
+  if (attributeCondition.length > maxAttributeConditionLength) {
+    throw new Error(`The GitHub repository list produces an attribute condition longer than ${maxAttributeConditionLength} characters.`)
   }
 
   const githubPool = new gcp.iam.WorkloadIdentityPool('github-pool', {
@@ -46,7 +56,7 @@ export function createGithubIdentityProvider(
     oidc: {
       issuerUri: 'https://token.actions.githubusercontent.com'
     },
-    attributeCondition: `assertion.repository in ${JSON.stringify(repositoryNames)}`,
+    attributeCondition,
     attributeMapping: {
       'google.subject': 'assertion.sub',
       'attribute.aud': 'assertion.aud',
