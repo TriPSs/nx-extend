@@ -98,8 +98,9 @@ export class ServiceAccountResource extends BaseResource {
     return this
   }
 
-  public create(): void {
+  public create() {
     // Do nothing
+    return this
   }
 
 }
