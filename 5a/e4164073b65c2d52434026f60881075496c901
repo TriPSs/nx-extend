@@ -1,0 +1,14 @@
+packages/pulumi/gcp/resources/security-policy.resource.ts
+  h_b13471b77746e9 1-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5ae4164073b65c2d52434026f60881075496c901",
+  "prompts": {},
+  "humans": {
+    "h_b13471b77746e9": {
+      "author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
