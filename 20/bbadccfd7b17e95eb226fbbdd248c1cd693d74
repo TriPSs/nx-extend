@@ -1,0 +1,25 @@
+packages/pulumi/gcp/resources/load-balancer.resource.ts
+  h_b13471b77746e9 1-4,9-27,29-39,41-53,55-58,60-61,64-87,90-99,101,106-109,112-113,117-121,126,132-144,147-149,152-154,157,159,162-163,165,168-169,171-182,187-188,202,206,208,213-265,268-269
+  s_3ee7fa7721df38::t_292e70099fccb0 28,40,54,62-63,100,114,122,167,189,191,199,266-267
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "20bbadccfd7b17e95eb226fbbdd248c1cd693d74",
+  "prompts": {},
+  "humans": {
+    "h_b13471b77746e9": {
+      "author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  },
+  "sessions": {
+    "s_3ee7fa7721df38": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25158-d769-7d52-9e1b-a7026d632083",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
