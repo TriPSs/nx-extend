@@ -1,170 +1,205 @@
-import * as gcp from '@pulumi/gcp'
-import * as pulumi from '@pulumi/pulumi'
+import { compute } from '@pulumi/gcp'
+import { ComponentResource } from '@pulumi/pulumi'
+
+import type { ComponentResourceOptions, CustomResourceOptions, Resource } from '@pulumi/pulumi'
 
 import { GCP_PROJECT_ID } from '../config'
-import { BaseResource } from './base.resource'
 import { DNSResource } from './dns.resource'
 
-type Backends = gcp.compute.BackendBucket | gcp.compute.BackendService
+export interface LoadBalancerResourceOptions extends ComponentResourceOptions {
+  loadBalancingScheme?: 'EXTERNAL' | 'EXTERNAL_MANAGED'
+}
 
-export class LoadBalancerResource extends BaseResource {
+interface HostRule {
+  backendName: string
+  domain: string
+  pathMatcherName?: string
+}
 
-  public readonly ipv4Address: gcp.compute.GlobalAddress = new gcp.compute.GlobalAddress(this.buildName('ipv4'), {
-    project: GCP_PROJECT_ID,
-    name: this.buildName('ipv4'),
-    ipVersion: 'IPV4',
-    addressType: 'EXTERNAL'
-  }, {
-    parent: this
-  })
+type BackendArgs =
+  | [type: 'bucket', args: compute.BackendBucketArgs, opts?: CustomResourceOptions]
+  | [type: 'service', args: compute.BackendServiceArgs, opts?: CustomResourceOptions]
 
-  public readonly ipv6Address: gcp.compute.GlobalAddress = new gcp.compute.GlobalAddress(this.buildName('ipv6'), {
-    project: GCP_PROJECT_ID,
-    name: this.buildName('ipv6'),
-    ipVersion: 'IPV6',
-    addressType: 'EXTERNAL'
-  }, {
-    parent: this
-  })
+type IpVersion = 'IPV4' | 'IPV6'
 
-  private sslCertificateDomains: string[] = []
-  private backends: Map<string, Backends> = new Map()
+interface ForwardingRule {
+  name: string
+  ipVersion: IpVersion
+}
 
-  private rules: Array<{ backendName: string, domain: string }> = []
+interface HttpsProxy extends Pick<compute.TargetHttpsProxyArgs, 'quicOverride' | 'tlsEarlyData'> {
+  name: string
+  forwardingRules: readonly ForwardingRule[]
+}
 
-  constructor(
-    private readonly name: string,
-    private readonly opts: pulumi.ComponentResourceOptions = {}
-  ) {
+interface HttpsFrontendOptions {
+  urlMapName?: string
+  defaultBackendName?: string
+  proxies?: readonly HttpsProxy[]
+  importExisting?: boolean
+}
+
+export class LoadBalancerResource extends ComponentResource {
+
+  private readonly componentName: string
+  private readonly loadBalancingScheme: 'EXTERNAL' | 'EXTERNAL_MANAGED'
+  private readonly addresses = new Map<IpVersion, compute.GlobalAddress>()
+
+  private readonly sslCertificates: {
+    name: string,
+    domains: readonly string[]
+  }[] = []
+  private readonly backends = new Map<string, compute.BackendBucket | compute.BackendService>()
+  private rules: readonly HostRule[] = []
+
+  constructor(name: string, {
+    loadBalancingScheme = 'EXTERNAL_MANAGED',
+    ...opts
+  }: LoadBalancerResourceOptions = {}) {
     super('load-balancer-resource', name, {}, opts)
+    this.componentName = name
+    this.loadBalancingScheme = loadBalancingScheme
   }
 
-  public addSsl(domain: string) {
-    this.sslCertificateDomains.push(domain)
+  public get ipv4Address(): compute.GlobalAddress {
+    return this.getIp('IPV4')
+  }
+
+  public get ipv6Address(): compute.GlobalAddress {
+    return this.getIp('IPV6')
+  }
+
+  public addIp(ipVersion: IpVersion, name = this.buildName(ipVersion.toLowerCase()), opts?: CustomResourceOptions): this {
+    if (this.addresses.has(ipVersion)) {
+      throw new Error(`The load balancer already has an ${ipVersion} address.`)
+    }
+
+    this.addresses.set(ipVersion, new compute.GlobalAddress(name, {
+      project: GCP_PROJECT_ID,
+      name,
+      ipVersion,
+      addressType: 'EXTERNAL'
+    }, {
+      ...opts,
+      parent: this
+    }))
 
     return this
   }
 
-  public addBackend(type: 'bucket', options: gcp.compute.BackendBucketArgs): this
-  public addBackend(type: 'service', options: gcp.compute.BackendServiceArgs): this
-  public addBackend(type: 'bucket' | 'service', options: gcp.compute.BackendBucketArgs | gcp.compute.BackendServiceArgs) {
-    if (!options.name) {
-      throw new Error('"name" is required for backends!')
-    }
+  public addSsl(...args: [domain: string] | [domains: readonly string[], name: string]): this {
+    const certificate = args.length === 1
+      ? {
+        name: `${DNSResource.makeDomainFriendly(args[0])}-ssl`,
+        domains: args
+      }
+      : {
+        name: args[1],
+        domains: args[0]
+      }
 
-    if (type === 'bucket') {
-      this.backends.set(
-        options.name as never as string,
-        new gcp.compute.BackendBucket(
-          options.name as never as string,
-          options as gcp.compute.BackendBucketArgs,
-          { parent: this }
-        )
-      )
-
-    } else if (type === 'service') {
-      this.backends.set(
-        options.name as never as string,
-        new gcp.compute.BackendService(
-          options.name as never as string,
-          options as gcp.compute.BackendServiceArgs,
-          { parent: this }
-        )
-      )
-    }
+    this.sslCertificates.push(certificate)
 
     return this
   }
 
-  public addRules(rules: Array<{ backendName: string, domain: string }>): this {
+  public addBackend(...[type, args, opts]: BackendArgs): this {
+    const name = args.name
+    if (typeof name !== 'string' || !name) {
+      throw new Error('A backend name must be a non-empty string.')
+    }
+
+    const resourceOpts = {
+      ...opts,
+      parent: this
+    }
+
+    const backend = type === 'bucket'
+      ? new compute.BackendBucket(name, args, resourceOpts)
+      : new compute.BackendService(name, args, resourceOpts)
+
+    this.backends.set(name, backend)
+
+    return this
+  }
+
+  public addRules(rules: readonly HostRule[]): this {
     this.rules = rules
 
     return this
   }
 
-  public create() {
-    if (this.rules.length === 0) {
-      throw new Error('No rules defined!')
+  public create({
+    urlMapName = this.buildName(),
+    defaultBackendName,
+    proxies = [{
+      name: this.buildName('target-proxy'),
+      forwardingRules: this.forwardingRules('forwarding-rule')
+    }],
+    importExisting = false
+  }: HttpsFrontendOptions = {}): this {
+    this.requireAddresses()
+
+    if (!this.rules.length) {
+      throw new Error('At least one host rule is required.')
     }
 
-    const hostRules = this.rules.map(({ domain }) => ({
-      hosts: [domain],
-      pathMatcher: DNSResource.makeDomainFriendly(domain)
+    if (proxies.length && !this.sslCertificates.length) {
+      throw new Error('Add at least one SSL certificate with addSsl() before creating HTTPS proxies.')
+    }
+
+    const matcherBackends = new Map<string, string>()
+    const hostRules = this.rules.map(({ backendName, domain, pathMatcherName }) => {
+      const pathMatcher = pathMatcherName ?? DNSResource.makeDomainFriendly(domain)
+      const existingBackend = matcherBackends.get(pathMatcher)
+      if (existingBackend !== undefined && existingBackend !== backendName) {
+        throw new Error(`Path matcher "${pathMatcher}" references conflicting backends "${existingBackend}" and "${backendName}".`)
+      }
+
+      matcherBackends.set(pathMatcher, backendName)
+      return { hosts: [domain], pathMatcher }
+    })
+
+    const pathMatchers = Array.from(matcherBackends, ([name, backendName]) => ({
+      name,
+      defaultService: this.getBackend(backendName).selfLink
     }))
 
-    const pathMatchers = this.rules.map(({ domain, backendName }) => ({
-      // Link it to the backend
-      defaultService: this.backends.get(backendName).selfLink,
-      // Link to hostRule
-      name: DNSResource.makeDomainFriendly(domain)
-    }))
-
-    const urlMap = new gcp.compute.URLMap(this.buildName(), {
+    const urlMap = new compute.URLMap(urlMapName, {
       project: GCP_PROJECT_ID,
-      name: this.buildName(),
+      name: urlMapName,
       hostRules,
       pathMatchers,
-      defaultService: pathMatchers[0].defaultService
-    }, {
-      parent: this
-    })
+      defaultService: defaultBackendName ? this.getBackend(defaultBackendName).selfLink : pathMatchers[0].defaultService
+    }, this.frontendOptions(this, `urlMaps/${urlMapName}`, importExisting))
 
-    const sslCertificatesSelfLinks = this.sslCertificateDomains.map((domain) => {
-      const friendlyDomain = DNSResource.makeDomainFriendly(domain)
+    const sslCertificates = this.sslCertificates.map(({ name, domains }) => new compute.ManagedSslCertificate(name, {
+      project: GCP_PROJECT_ID,
+      name,
+      managed: { domains: [...domains] }
+    }, this.frontendOptions(urlMap, `sslCertificates/${name}`, importExisting)).selfLink)
 
-      return new gcp.compute.ManagedSslCertificate(`${friendlyDomain}-ssl`, {
+    for (const { name, forwardingRules, quicOverride, tlsEarlyData } of proxies) {
+      const proxy = new compute.TargetHttpsProxy(name, {
         project: GCP_PROJECT_ID,
-        name: `${friendlyDomain}-ssl`,
-        managed: {
-          domains: [domain]
-        }
-      }, {
-        parent: urlMap
-      }).selfLink
-    })
+        name,
+        sslCertificates,
+        quicOverride,
+        tlsEarlyData,
+        urlMap: urlMap.selfLink
+      }, this.frontendOptions(urlMap, `targetHttpsProxies/${name}`, importExisting))
 
-    const targetProxyName = this.buildName('target-proxy')
-    const loadBalancerTargetProxy = new gcp.compute.TargetHttpsProxy(targetProxyName, {
-      project: GCP_PROJECT_ID,
-      name: targetProxyName,
-      sslCertificates: sslCertificatesSelfLinks,
-      urlMap: urlMap.selfLink
-    }, {
-      parent: urlMap
-    })
-
-    const globalForwardingRuleIpv4Name = this.buildName('forwarding-rule-ipv4')
-    new gcp.compute.GlobalForwardingRule(globalForwardingRuleIpv4Name, {
-      project: GCP_PROJECT_ID,
-      name: globalForwardingRuleIpv4Name,
-      loadBalancingScheme: 'EXTERNAL_MANAGED',
-      portRange: '443',
-      target: loadBalancerTargetProxy.selfLink,
-      ipAddress: this.ipv4Address.selfLink,
-      ipProtocol: 'TCP'
-    }, {
-      parent: loadBalancerTargetProxy
-    })
-
-    const globalForwardingRuleIpv6Name = this.buildName('forwarding-rule-ipv6')
-    new gcp.compute.GlobalForwardingRule(globalForwardingRuleIpv6Name, {
-      project: GCP_PROJECT_ID,
-      name: globalForwardingRuleIpv6Name,
-      loadBalancingScheme: 'EXTERNAL_MANAGED',
-      portRange: '443',
-      target: loadBalancerTargetProxy.selfLink,
-      ipAddress: this.ipv6Address.selfLink,
-      ipProtocol: 'TCP'
-    }, {
-      parent: loadBalancerTargetProxy
-    })
+      this.addForwardingRules(proxy, '443', forwardingRules, importExisting)
+    }
 
     return this
   }
 
-  public withHttpHttpsRedirect() {
+  public withHttpHttpsRedirect(): this {
+    this.requireAddresses()
+
     const urlMapName = this.buildName('http-https')
-    const urlMap = new gcp.compute.URLMap(urlMapName, {
+    const urlMap = new compute.URLMap(urlMapName, {
       project: GCP_PROJECT_ID,
       name: urlMapName,
       defaultUrlRedirect: {
@@ -172,48 +207,77 @@ export class LoadBalancerResource extends BaseResource {
         redirectResponseCode: 'MOVED_PERMANENTLY_DEFAULT',
         stripQuery: false
       }
-    }, {
-      parent: this
-    })
+    }, { parent: this })
 
     const targetProxyName = this.buildName('http-https-target-proxy')
-    const targetProxy = new gcp.compute.TargetHttpProxy(targetProxyName, {
+    const proxy = new compute.TargetHttpProxy(targetProxyName, {
       project: GCP_PROJECT_ID,
       name: targetProxyName,
       urlMap: urlMap.selfLink
-    }, {
-      parent: urlMap
-    })
+    }, { parent: this })
 
-    const globalForwardingRuleIpv4Name = this.buildName('http-https-forwarding-rule-ipv4')
-    new gcp.compute.GlobalForwardingRule(globalForwardingRuleIpv4Name, {
-      project: GCP_PROJECT_ID,
-      name: globalForwardingRuleIpv4Name,
-      loadBalancingScheme: 'EXTERNAL_MANAGED',
-      portRange: '80',
-      target: targetProxy.selfLink,
-      ipAddress: this.ipv4Address.selfLink
-    }, {
-      parent: targetProxy
-    })
-
-    const globalForwardingRuleIpv6Name = this.buildName('http-https-forwarding-rule-ipv6')
-    new gcp.compute.GlobalForwardingRule(globalForwardingRuleIpv6Name, {
-      project: GCP_PROJECT_ID,
-      name: globalForwardingRuleIpv6Name,
-      loadBalancingScheme: 'EXTERNAL_MANAGED',
-      portRange: '80',
-      target: targetProxy.selfLink,
-      ipAddress: this.ipv6Address.selfLink
-    }, {
-      parent: targetProxy
-    })
+    this.addForwardingRules(proxy, '80', this.forwardingRules('http-https-forwarding-rule'))
 
     return this
   }
 
-  private buildName(type?: string): string {
-    return `${this.name}-load-balancer${type ? `-${type}` : ''}`
+  private requireAddresses(): void {
+    if (!this.addresses.size) {
+      throw new Error('Add at least one IP address before creating the frontend.')
+    }
+  }
+
+  private getBackend(name: string): compute.BackendBucket | compute.BackendService {
+    const backend = this.backends.get(name)
+    if (!backend) {
+      throw new Error(`Unknown backend ${name}.`)
+    }
+
+    return backend
+  }
+
+  private getIp(ipVersion: IpVersion): compute.GlobalAddress {
+    const address = this.addresses.get(ipVersion)
+    if (!address) {
+      throw new Error(`Add an ${ipVersion} address first.`)
+    }
+
+    return address
+  }
+
+  private addForwardingRules(proxy: compute.TargetHttpProxy | compute.TargetHttpsProxy, port: '80' | '443', rules: readonly ForwardingRule[], importExisting = false): void {
+    for (const { name, ipVersion } of rules) {
+      new compute.GlobalForwardingRule(name, {
+        project: GCP_PROJECT_ID,
+        name,
+        loadBalancingScheme: this.loadBalancingScheme,
+        portRange: `${port}-${port}`,
+        target: proxy.selfLink,
+        ipAddress: this.getIp(ipVersion).address,
+        ipProtocol: 'TCP'
+      }, this.frontendOptions(proxy, `forwardingRules/${name}`, importExisting))
+    }
+  }
+
+  private forwardingRules(suffix: string): ForwardingRule[] {
+    return [...this.addresses.keys()].map(ipVersion => ({
+      name: this.buildName(`${suffix}-${ipVersion.toLowerCase()}`),
+      ipVersion
+    }))
+  }
+
+  private frontendOptions(parent: Resource, path: string, importExisting: boolean): CustomResourceOptions {
+    return importExisting
+      ? {
+        parent,
+        import: `projects/${GCP_PROJECT_ID}/global/${path}`,
+        protect: true
+      }
+      : { parent }
+  }
+
+  private buildName(suffix?: string): string {
+    return `${this.componentName}-load-balancer${suffix ? `-${suffix}` : ''}`
   }
 
 }

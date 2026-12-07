@@ -14,7 +14,7 @@ export class QueueResource extends BaseResource {
     private readonly queueName: string,
     private readonly args: Pick<gcp.cloudtasks.QueueArgs, 'location'> & Partial<Omit<gcp.cloudtasks.QueueArgs, 'location'>>,
     private readonly opts: pulumi.ComponentResourceOptions = {},
-    private readonly queueOpts: pulumi.ComponentResourceOptions = {}
+    private readonly queueOpts: pulumi.CustomResourceOptions = {}
   ) {
     super('queue-resource', queueName, {}, opts)
 
@@ -32,19 +32,24 @@ export class QueueResource extends BaseResource {
     // Do nothing
   }
 
-  public addEnqueuer(member: pulumi.Output<string>): QueueResource {
-    return this.addMember(member, iamRoles.cloudtasks.enqueuer)
+  public addEnqueuer(member: pulumi.Output<string>, opts?: pulumi.CustomResourceOptions): QueueResource {
+    return this.addMember(member, iamRoles.cloudtasks.enqueuer, opts)
   }
 
-  public addMember(member: pulumi.Output<string>, role: string): QueueResource {
+  public addMember(member: pulumi.Output<string>, role: string, opts?: pulumi.CustomResourceOptions): QueueResource {
     member.apply((parsedMember) => {
-      this.createMember(parsedMember, role)
+      this.createMember(parsedMember, role, opts)
     })
 
     return this
   }
 
-  private createMember(member: string, role: string, condition?: gcp.projects.IAMMemberArgs['condition']) {
+  private createMember(
+    member: string,
+    role: string,
+    opts?: pulumi.CustomResourceOptions,
+    condition?: gcp.projects.IAMMemberArgs['condition']
+  ) {
     new gcp.cloudtasks.QueueIamMember(buildName(this.queueName, getFriendlyRoleName(getFriendlyMemberName(member), role)), {
       name: this.queue.name,
       location: this.queue.location,
@@ -53,11 +58,11 @@ export class QueueResource extends BaseResource {
       member,
       condition
     }, {
-      parent: this.queue,
       deleteBeforeReplace: true,
-      protect: false
+      protect: false,
+      ...opts,
+      parent: this.queue
     })
-
-    return this
   }
+
 }

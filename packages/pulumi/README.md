@@ -117,6 +117,19 @@ nx config <project-name> set --secret --name="<name>" --value="<value>"
 | **`value`**  | `string`  | -       | The value to set                                    |
 | **`secret`** | `boolean` | `false` | Whether to store the value as a secret              |
 
+### GCP load balancers and security policies
+
+Import `LoadBalancerResource` and `SecurityPolicyResource` from `@nx-extend/pulumi/gcp`.
+Register at least one IP address with `addIp()` before calling `create()`. If creating
+HTTPS proxies, also register at least one certificate with `addSsl()`. Host rules
+can share a `pathMatcherName` when they use the same backend.
+
+`SecurityPolicyResource.addRule()` accepts ordinary Compute security policy rules
+and rules with `sourceRanges`. When using `sourceRanges`, supply at least one IP
+range. The helper splits lists longer than ten ranges into rules with consecutive
+priorities starting at the specified priority. All rule priorities must be unique
+across the policy.
+
 ### GitHub Workload Identity Federation
 
 `createGithubIdentityProvider` creates one GCP workload identity provider that accepts tokens
@@ -148,6 +161,31 @@ To keep using the shared account, declare it with its existing
 workflows still need, including the previously automatic `roles/iam.serviceAccountUser` and
 `roles/serviceusage.serviceUsageConsumer` if applicable. If you retire the shared account, remove
 its protection before deleting it.
+
+### Import an existing Cloud Tasks queue
+
+Pass `import` in the fourth `QueueResource` argument and match the queue's current
+settings. To adopt a grant already tracked by Pulumi, pass its alias to
+`queue.addEnqueuer(member, options)` or as the fourth argument to
+`serviceAccount.addTaskQueueAccess`. The latter applies those options to the
+enqueue grant.
+
+```ts
+import { GCP_DEFAULT_REGION_CRONS, GCP_PROJECT_ID, QueueResource, ServiceAccountResource } from '@nx-extend/pulumi/gcp'
+import { rootStackResource } from '@pulumi/pulumi'
+
+const queue = new QueueResource(
+  'email-queue',
+  { location: GCP_DEFAULT_REGION_CRONS },
+  { protect: true },
+  { import: `projects/${GCP_PROJECT_ID}/locations/${GCP_DEFAULT_REGION_CRONS}/queues/email-queue` }
+)
+
+const worker = new ServiceAccountResource('email-api')
+worker.addTaskQueueAccess(queue, ['email-worker'], undefined, {
+  aliases: [{ name: 'email-queue-email-api-enqueuer', parent: rootStackResource }]
+})
+```
 
 ## Examples
 
