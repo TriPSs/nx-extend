@@ -87,9 +87,10 @@ export class ServiceAccountResource extends BaseResource {
   public addTaskQueueAccess(
     queue: QueueResource,
     services: readonly string[],
-    location: string = GCP_DEFAULT_REGION
+    location: string = GCP_DEFAULT_REGION,
+    enqueueOptions?: pulumi.CustomResourceOptions
   ): this {
-    queue.addEnqueuer(this.member)
+    queue.addEnqueuer(this.member, enqueueOptions)
 
     for (const service of services) {
       this.addCloudRunRole({ service, location }, iamRoles.run.invoker)

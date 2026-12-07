@@ -160,6 +160,31 @@ workflows still need, including the previously automatic `roles/iam.serviceAccou
 `roles/serviceusage.serviceUsageConsumer` if applicable. If you retire the shared account, remove
 its protection before deleting it.
 
+### Import an existing Cloud Tasks queue
+
+Pass `import` in the fourth `QueueResource` argument and match the queue's current
+settings. To adopt a grant already tracked by Pulumi, pass its alias to
+`queue.addEnqueuer(member, options)` or as the fourth argument to
+`serviceAccount.addTaskQueueAccess`. The latter applies those options to the
+enqueue grant.
+
+```ts
+import { GCP_DEFAULT_REGION_CRONS, GCP_PROJECT_ID, QueueResource, ServiceAccountResource } from '@nx-extend/pulumi/gcp'
+import { rootStackResource } from '@pulumi/pulumi'
+
+const queue = new QueueResource(
+  'email-queue',
+  { location: GCP_DEFAULT_REGION_CRONS },
+  { protect: true },
+  { import: `projects/${GCP_PROJECT_ID}/locations/${GCP_DEFAULT_REGION_CRONS}/queues/email-queue` }
+)
+
+const worker = new ServiceAccountResource('email-api')
+worker.addTaskQueueAccess(queue, ['email-worker'], undefined, {
+  aliases: [{ name: 'email-queue-email-api-enqueuer', parent: rootStackResource }]
+})
+```
+
 ## Examples
 
 ### Basic Stack Deployment
