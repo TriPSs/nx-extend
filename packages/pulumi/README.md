@@ -138,6 +138,11 @@ with the casing GitHub includes in its token. Duplicate names are rejected case-
 Each repository gets an individual `roles/iam.workloadIdentityUser` grant on its supplied account.
 The generated provider attribute condition must fit within Google Cloud's 4,096-character limit.
 
+Set `workflow` to a path such as `.github/workflows/deploy.yml` to allow that workflow on any ref.
+Append a full ref such as `@refs/heads/main` or `@refs/tags/v1.0.0` to limit the grant to that ref.
+GitHub's `workflow_ref` claim identifies the calling workflow, including when it calls a reusable
+workflow. Omit `workflow` to allow all workflows in the repository. [GitHub OIDC claims](https://docs.github.com/en/actions/reference/security/oidc)
+
 `poolOpts` and `providerOpts` are optional Pulumi resource options for the pool and provider.
 Both resources default to `protect: true`, which the corresponding options can override.
 
@@ -147,11 +152,11 @@ import { createGithubIdentityProvider, ServiceAccountResource } from '@nx-extend
 const releaseAccount = new ServiceAccountResource('release-ci', 'Release CI')
 
 export const githubIdentityProvider = createGithubIdentityProvider([
-  { repo: 'my-org/releases', sa: releaseAccount }
+  { repo: 'my-org/releases', sa: releaseAccount, workflow: '.github/workflows/deploy.yml@refs/heads/main' }
 ])
 ```
 
-Before upgrading an existing stack, run `pulumi state unprotect <binding-urn>` for the
+When upgrading from the shared IAM binding, run `pulumi state unprotect <binding-urn>` for the
 `workload-identity-user` IAM binding, then remove it with `pulumi destroy --target <binding-urn>`.
 Deploy the upgrade to create the individual IAM member resources. GitHub workflows that rely on
 the old binding lose access between its removal and the new deployment.
