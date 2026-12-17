@@ -61,7 +61,8 @@ export function createCacheServer(bucketName: string, prefix: string, token: str
         return
       }
 
-      const code = error instanceof Error && 'code' in error ? Number(error.code) : 0
+      // Resumable uploads can return a plain Cloud Storage error at finalization.
+      const code = typeof error === 'object' && error !== null && 'code' in error ? Number(error.code) : 0
       const status = storageErrors[request.method][code] ?? 502
       response.writeHead(
         status,
@@ -81,6 +82,7 @@ async function download(file: File, response: ServerResponse) {
   // Keep the response open for a cache miss if Cloud Storage rejects the read.
   const complete = finished(download, { cleanup: true })
   download.pipe(response)
+
   await complete
 }
 
@@ -88,8 +90,11 @@ async function upload(file: File, request: IncomingMessage, response: ServerResp
   const upload = file.createWriteStream({
     contentType: archiveType,
     preconditionOpts: { ifGenerationMatch: 0 },
-    resumable: false
+    // Storage v9 buffers the entire archive for non-resumable uploads.
+    resumable: true,
+    chunkSize: 8 * 1024 * 1024
   })
+
   request.once('error', () => upload.destroy())
   response.once('close', () => upload.destroy())
 
