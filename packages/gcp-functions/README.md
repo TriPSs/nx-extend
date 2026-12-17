@@ -1,141 +1,73 @@
+<a href="https://github.com/TriPSs/nx-extend"><img src="https://raw.githubusercontent.com/TriPSs/nx-extend/master/docs/assets/nx-extend.png" width="100%" alt="Nx Extend"></a>
+
 # @nx-extend/gcp-functions
 
-<a href="https://www.npmjs.com/package/@nx-extend/gcp-functions" rel="nofollow">
-  <img src="https://badgen.net/npm/v/@nx-extend/gcp-functions" alt="@nx-extend/gcp-functions NPM package">
-</a>
+Build a TypeScript function, run it alongside other functions locally and deploy the compiled output with `gcloud functions deploy`.
 
-**Nx plugin to build and deploy your [Google Cloud Functions](https://cloud.google.com/functions)**.
+## Create and build a function
 
-## Features
-
-- Deploy functions to Google Cloud Functions
-- Support for multiple trigger types (HTTP, Pub/Sub, Storage, etc.)
-- Local development runner for testing multiple functions
-- Configurable memory, timeout, and concurrency settings
-- Environment variable and secret management
-- VPC connector support
-
-## Setup
-
-### Install
+Use a workspace with `@nx/js` and `@nx/webpack` installed.
 
 ```sh
 npm install -D @nx-extend/gcp-functions
-nx g @nx-extend/gcp-functions:init
+npx nx generate @nx-extend/gcp-functions:init hello
+npx nx build hello
 ```
 
-## Usage
+Edit `src/main.ts` in the new project. The generated handler is named `Hello`. Keep the exported name and `deploy.options.entryPoint` in sync. The `build` target writes `main.js`, a deployment `package.json` and, with `generateLockFile` enabled, a lockfile to `dist/<project-root>`.
 
-### Deploy
-
-Deploy a function to Google Cloud:
+## Run locally
 
 ```sh
-nx deploy <function-name>
+npx nx generate @nx-extend/gcp-functions:init-runner functions-runner
 ```
 
-#### Available options:
-
-| Name                         | Type               | Default         | Description                                                    |
-|------------------------------|--------------------|-----------------|----------------------------------------------------------------|
-| **`functionName`**           | `string`           | -               | Name of the function                                           |
-| **`entryPoint`**             | `string`           | `functionName`  | Entrypoint of the file to use                                  |
-| **`trigger`**                | `string`           | -               | Trigger type: `http`, `bucket`, `topic`, `resource`, `event`   |
-| **`triggerValue`**           | `string`           | -               | Value of the trigger (bucket name, topic name, etc.)           |
-| **`runtime`**                | `string`           | `recommended`   | Runtime: `nodejs16`, `nodejs18`, `nodejs20`, `nodejs22`, `nodejs24`, `recommended` |
-| **`memory`**                 | `string`           | -               | Memory: `128MB`, `256MB`, `512MB`, `1024MB`, `2048MB`, `4096MB`, `8192MB`, `16384MB`, `32768MB` |
-| **`allowUnauthenticated`**   | `boolean`          | -               | Whether to allow unauthenticated requests                      |
-| **`maxInstances`**           | `number`           | -               | Maximum number of function instances                           |
-| **`envVarsFile`**            | `string`           | -               | Path to environment variables file                             |
-| **`envVars`**                | `object`           | -               | Environment variables object                                   |
-| **`project`**                | `string`           | -               | GCP project to deploy to                                       |
-| **`retry`**                  | `boolean`          | `false`         | Enable retry on failure                                        |
-| **`ingressSettings`**        | `string`           | -               | Ingress settings: `all`, `internal-only`, `internal-and-gclb`  |
-| **`egressSettings`**         | `string`           | -               | Egress settings: `all`, `private-ranges-only`                  |
-| **`vpcConnector`**           | `string`           | -               | VPC connector name                                             |
-| **`securityLevel`**          | `string`           | -               | Security level: `secure-optional`, `secure-always`             |
-| **`gen`**                    | `number`           | `2`             | Cloud Functions generation (1 or 2)                            |
-| **`cpu`**                    | `number`           | `1`             | Number of CPUs                                                 |
-| **`concurrency`**            | `number`           | `1`             | Maximum concurrent requests per instance                       |
-| **`timeout`**                | `number`           | -               | Function timeout in seconds                                    |
-| **`secrets`**                | `array` or `object`| -               | Secrets to mount into the function                             |
-
-### Build
-
-Build a function locally:
-
-```sh
-nx build <function-name>
-```
-
-## Runner
-
-This project includes a runner to run all your functions locally for development. To generate the runner:
-
-```sh
-nx g @nx-extend/gcp-functions:init-runner <name>
-```
-
-This will generate a `main.ts` file like this:
+In the runner's `src/main.ts`, replace the example map with the Nx project name and the module that exports the handler. For projects in sibling directories, use the following.
 
 ```ts
 import { bootstrapRunner } from '@nx-extend/gcp-functions/runner'
 
-/* eslint-disable @nx/enforce-module-boundaries */
-bootstrapRunner(new Map([
-    ['nx function project name', import('path to main of project')]
-  ])
-)
+bootstrapRunner(new Map([['hello', import('../../hello/src/main')]]))
 ```
 
-You can now add all your functions to the map. Make sure that the `nx function project name` is the same name as known by Nx (`name` prop of that function's `project.json`). The runner uses the `deploy` target of that `project.json` to determine how to serve the function (HTTP/Pub Sub/bucket event).
+Run `npx nx serve functions-runner` and visit [the hello endpoint](http://localhost:8080/hello). The runner reads each project's `deploy` options. It serves HTTP and bucket handlers at the function name and Pub/Sub handlers at the topic name. Use [the health endpoint](http://localhost:8080/_check/health) to check startup.
 
-## Examples
+## Deploy the build
 
-### HTTP Function
+Authenticate the Google Cloud CLI. In `project.json`, merge these values into `targets.deploy.options`. Keep the generated `envVarsFile` if you use `src/environments/production.yaml`.
 
 ```json
 {
-  "deploy": {
-    "executor": "@nx-extend/gcp-functions:deploy",
-    "options": {
-      "functionName": "myHttpFunction",
-      "trigger": "http",
-      "runtime": "nodejs20",
-      "memory": "256MB"
-    }
-  }
+  "functionName": "hello",
+  "entryPoint": "Hello",
+  "project": "my-gcp-project",
+  "region": "us-central1",
+  "trigger": "http",
+  "allowUnauthenticated": false,
+  "memory": "256MB"
 }
 ```
 
-### Pub/Sub Function
+**HTTP functions allow unauthenticated calls by default.** Setting `allowUnauthenticated` to `false` omits the public access flag. Check existing access grants separately.
 
-```json
-{
-  "deploy": {
-    "executor": "@nx-extend/gcp-functions:deploy",
-    "options": {
-      "functionName": "myPubSubFunction",
-      "trigger": "topic",
-      "triggerValue": "my-topic",
-      "runtime": "nodejs20"
-    }
-  }
-}
+```sh
+npx nx build hello --configuration=production
+npx nx run hello:deploy
 ```
 
-### Storage Function
+The deploy target reads the configured build output. Rebuild after changing the handler.
 
-```json
-{
-  "deploy": {
-    "executor": "@nx-extend/gcp-functions:deploy",
-    "options": {
-      "functionName": "myStorageFunction",
-      "trigger": "bucket",
-      "triggerValue": "my-bucket",
-      "runtime": "nodejs20"
-    }
-  }
-}
-```
+### Triggers and runtime
+
+| Option | Behavior |
+| --- | --- |
+| `trigger`, `triggerValue` | Use `http` without a value, `topic` with a Pub/Sub topic, or `bucket` with a bucket name. Change the handler to accept the corresponding event. |
+| `runtime` | `recommended` selects `nodejs24`. The schema also accepts `nodejs22`, `nodejs24` and `nodejs26`. |
+| `gen`, `cpu`, `concurrency` | Default to generation 2, one CPU and one concurrent request per instance. |
+| `memory`, `maxInstances`, `timeout` | Default memory is `128MB` and the instance limit is `10`. Set a timeout in seconds. |
+| `retry` | Enable retries for event triggers. Defaults to `false`. |
+| `envVarsFile`, `envVars` | Choose a YAML file or a map of environment variables. |
+| `secrets` | Use a map such as `{ "API_KEY": "api-key:latest" }` or an array of `KEY=SECRET:VERSION` strings. |
+| `serviceAccount`, `cloudSqlInstance` | Set the runtime identity or attach a Cloud SQL instance after a generation 2 deployment. |
+| `ingressSettings`, `securityLevel` | Control incoming traffic and HTTPS requirements. Non-HTTP triggers default to `internal-only` ingress. |
+| `vpcConnector`, `egressSettings` | Select a connector and route `all` traffic or `private-ranges-only`. |
