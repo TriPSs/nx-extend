@@ -6801,7 +6801,7 @@ var require_client_h2 = __commonJS({
   "node_modules/undici/lib/dispatcher/client-h2.js"(exports2, module2) {
     "use strict";
     var assert = require("node:assert");
-    var { pipeline: pipeline3 } = require("node:stream");
+    var { pipeline: pipeline4 } = require("node:stream");
     var util3 = require_util();
     var {
       RequestContentLengthMismatchError,
@@ -7248,7 +7248,7 @@ var require_client_h2 = __commonJS({
     }
     function writeStream(abort, socket, expectsPayload, h2stream, body, client, request2, contentLength) {
       assert(contentLength !== 0 || client[kRunning] === 0, "stream body cannot be pipelined");
-      const pipe = pipeline3(
+      const pipe = pipeline4(
         body,
         h2stream,
         (err) => {
@@ -9934,7 +9934,7 @@ var require_api_stream = __commonJS({
   "node_modules/undici/lib/api/api-stream.js"(exports2, module2) {
     "use strict";
     var assert = require("node:assert");
-    var { finished: finished2, PassThrough: PassThrough4 } = require("node:stream");
+    var { finished: finished2, PassThrough: PassThrough5 } = require("node:stream");
     var { InvalidArgumentError, InvalidReturnValueError } = require_errors();
     var util3 = require_util();
     var { getResolveErrorBodyCallback } = require_util3();
@@ -10010,7 +10010,7 @@ var require_api_stream = __commonJS({
         if (this.throwOnError && statusCode >= 400) {
           const parsedHeaders = responseHeaders === "raw" ? util3.parseHeaders(rawHeaders) : headers;
           const contentType = parsedHeaders["content-type"];
-          res = new PassThrough4();
+          res = new PassThrough5();
           this.callback = null;
           this.runInAsyncScope(
             getResolveErrorBodyCallback,
@@ -10109,7 +10109,7 @@ var require_api_pipeline = __commonJS({
     var {
       Readable: Readable5,
       Duplex,
-      PassThrough: PassThrough4
+      PassThrough: PassThrough5
     } = require("node:stream");
     var {
       InvalidArgumentError,
@@ -10289,16 +10289,16 @@ var require_api_pipeline = __commonJS({
         util3.destroy(ret, err);
       }
     };
-    function pipeline3(opts, handler) {
+    function pipeline4(opts, handler) {
       try {
         const pipelineHandler = new PipelineHandler(opts, handler);
         this.dispatch({ ...opts, body: pipelineHandler.req }, pipelineHandler);
         return pipelineHandler.ret;
       } catch (err) {
-        return new PassThrough4().destroy(err);
+        return new PassThrough5().destroy(err);
       }
     }
-    module2.exports = pipeline3;
+    module2.exports = pipeline4;
   }
 });
 
@@ -13463,7 +13463,7 @@ var require_fetch = __commonJS({
       subresourceSet
     } = require_constants3();
     var EE = require("node:events");
-    var { Readable: Readable5, pipeline: pipeline3, finished: finished2 } = require("node:stream");
+    var { Readable: Readable5, pipeline: pipeline4, finished: finished2 } = require("node:stream");
     var { addAbortListener, isErrored, isReadable, bufferToLowerCasedHeaderName } = require_util();
     var { dataURLProcessor, serializeAMimeType, minimizeSupportedMimeType } = require_data_url();
     var { getGlobalDispatcher } = require_global2();
@@ -14407,7 +14407,7 @@ var require_fetch = __commonJS({
                 status,
                 statusText,
                 headersList,
-                body: decoders.length ? pipeline3(this.body, ...decoders, (err) => {
+                body: decoders.length ? pipeline4(this.body, ...decoders, (err) => {
                   if (err) {
                     this.onError(err);
                   }
@@ -14966,7 +14966,7 @@ var require_util4 = __commonJS({
           if (encoding === "failure") {
             encoding = "UTF-8";
           }
-          return decode2(bytes, encoding);
+          return decode(bytes, encoding);
         }
         case "ArrayBuffer": {
           const sequence = combineByteSequences(bytes);
@@ -14983,7 +14983,7 @@ var require_util4 = __commonJS({
         }
       }
     }
-    function decode2(ioQueue, encoding) {
+    function decode(ioQueue, encoding) {
       const bytes = combineByteSequences(ioQueue);
       const BOMEncoding = BOMSniffing(bytes);
       let slice = 0;
@@ -18536,7 +18536,7 @@ ${value}`;
 var require_eventsource = __commonJS({
   "node_modules/undici/lib/web/eventsource/eventsource.js"(exports2, module2) {
     "use strict";
-    var { pipeline: pipeline3 } = require("node:stream");
+    var { pipeline: pipeline4 } = require("node:stream");
     var { fetching } = require_fetch();
     var { makeRequest } = require_request2();
     var { webidl } = require_webidl();
@@ -18694,7 +18694,7 @@ var require_eventsource = __commonJS({
               ));
             }
           });
-          pipeline3(
+          pipeline4(
             response.body.stream,
             eventSourceStream,
             (error2) => {
@@ -19062,17 +19062,367 @@ var require_extend = __commonJS({
   }
 });
 
+// node_modules/@google-cloud/paginator/build/src/resource-stream.js
+var require_resource_stream = __commonJS({
+  "node_modules/@google-cloud/paginator/build/src/resource-stream.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.ResourceStream = void 0;
+    var stream_1 = require("stream");
+    var ResourceStream = class extends stream_1.Transform {
+      _ended;
+      _maxApiCalls;
+      _nextQuery;
+      _otherArgs;
+      _reading;
+      _requestFn;
+      _requestsMade;
+      _resultsToSend;
+      constructor(args, requestFn) {
+        const options = Object.assign({ objectMode: true }, args.streamOptions);
+        super(options);
+        this._ended = false;
+        this._maxApiCalls = args.maxApiCalls === -1 ? Infinity : args.maxApiCalls;
+        this._nextQuery = args.query;
+        this._reading = false;
+        this._requestFn = requestFn;
+        this._requestsMade = 0;
+        this._resultsToSend = args.maxResults === -1 ? Infinity : args.maxResults;
+        this._otherArgs = [];
+      }
+      /* eslint-disable  @typescript-eslint/no-explicit-any */
+      end(...args) {
+        this._ended = true;
+        return super.end(...args);
+      }
+      _read() {
+        if (this._reading) {
+          return;
+        }
+        this._reading = true;
+        try {
+          this._requestFn(this._nextQuery, (err, results, nextQuery, ...otherArgs) => {
+            if (err) {
+              this.destroy(err);
+              return;
+            }
+            this._otherArgs = otherArgs;
+            this._nextQuery = nextQuery;
+            if (this._resultsToSend !== Infinity) {
+              results = results.splice(0, this._resultsToSend);
+              this._resultsToSend -= results.length;
+            }
+            let more = true;
+            for (const result of results) {
+              if (this._ended) {
+                break;
+              }
+              more = this.push(result);
+            }
+            const isFinished = !this._nextQuery || this._resultsToSend < 1;
+            const madeMaxCalls = ++this._requestsMade >= this._maxApiCalls;
+            if (isFinished || madeMaxCalls) {
+              this.end();
+            }
+            if (more && !this._ended) {
+              setImmediate(() => this._read());
+            }
+            this._reading = false;
+          });
+        } catch (e2) {
+          this.destroy(e2);
+        }
+      }
+    };
+    exports2.ResourceStream = ResourceStream;
+  }
+});
+
+// node_modules/@google-cloud/paginator/build/src/index.js
+var require_src = __commonJS({
+  "node_modules/@google-cloud/paginator/build/src/index.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.ResourceStream = exports2.paginator = exports2.Paginator = void 0;
+    var extend3 = require_extend();
+    var resource_stream_1 = require_resource_stream();
+    Object.defineProperty(exports2, "ResourceStream", { enumerable: true, get: function() {
+      return resource_stream_1.ResourceStream;
+    } });
+    var Paginator = class {
+      /**
+       * Cache the original method, then overwrite it on the Class's prototype.
+       *
+       * @param {function} Class - The parent class of the methods to extend.
+       * @param {string|string[]} methodNames - Name(s) of the methods to extend.
+       */
+      // tslint:disable-next-line:variable-name
+      extend(Class, methodNames) {
+        if (typeof methodNames === "string") {
+          methodNames = [methodNames];
+        }
+        methodNames.forEach((methodName) => {
+          const originalMethod = Class.prototype[methodName];
+          Class.prototype[methodName + "_"] = originalMethod;
+          Class.prototype[methodName] = function(...args) {
+            const parsedArguments = paginator3.parseArguments_(args);
+            return paginator3.run_(parsedArguments, originalMethod.bind(this));
+          };
+        });
+      }
+      /**
+       * Wraps paginated API calls in a readable object stream.
+       *
+       * This method simply calls the nextQuery recursively, emitting results to a
+       * stream. The stream ends when `nextQuery` is null.
+       *
+       * `maxResults` will act as a cap for how many results are fetched and emitted
+       * to the stream.
+       *
+       * @param {string} methodName - Name of the method to streamify.
+       * @return {function} - Wrapped function.
+       */
+      /* eslint-disable  @typescript-eslint/no-explicit-any */
+      streamify(methodName) {
+        return function(...args) {
+          const parsedArguments = paginator3.parseArguments_(args);
+          const originalMethod = this[methodName + "_"] || this[methodName];
+          return paginator3.runAsStream_(parsedArguments, originalMethod.bind(this));
+        };
+      }
+      /**
+       * Parse a pseudo-array `arguments` for a query and callback.
+       *
+       * @param {array} args - The original `arguments` pseduo-array that the original
+       *     method received.
+       */
+      /* eslint-disable  @typescript-eslint/no-explicit-any */
+      parseArguments_(args) {
+        let query;
+        let autoPaginate = true;
+        let maxApiCalls = -1;
+        let maxResults = -1;
+        let callback;
+        const firstArgument = args[0];
+        const lastArgument = args[args.length - 1];
+        if (typeof firstArgument === "function") {
+          callback = firstArgument;
+        } else {
+          query = firstArgument;
+        }
+        if (typeof lastArgument === "function") {
+          callback = lastArgument;
+        }
+        if (typeof query === "object") {
+          query = extend3(true, {}, query);
+          if (query.maxResults && typeof query.maxResults === "number") {
+            maxResults = query.maxResults;
+          } else if (typeof query.pageSize === "number") {
+            maxResults = query.pageSize;
+          }
+          if (query.maxApiCalls && typeof query.maxApiCalls === "number") {
+            maxApiCalls = query.maxApiCalls;
+            delete query.maxApiCalls;
+          }
+          if (maxResults !== -1 || query.autoPaginate === false) {
+            autoPaginate = false;
+          }
+        }
+        const parsedArguments = {
+          query: query || {},
+          autoPaginate,
+          maxApiCalls,
+          maxResults,
+          callback
+        };
+        parsedArguments.streamOptions = extend3(true, {}, parsedArguments.query);
+        delete parsedArguments.streamOptions.autoPaginate;
+        delete parsedArguments.streamOptions.maxResults;
+        delete parsedArguments.streamOptions.pageSize;
+        return parsedArguments;
+      }
+      /**
+       * This simply checks to see if `autoPaginate` is set or not, if it's true
+       * then we buffer all results, otherwise simply call the original method.
+       *
+       * @param {array} parsedArguments - Parsed arguments from the original method
+       *     call.
+       * @param {object=|string=} parsedArguments.query - Query object. This is most
+       *     commonly an object, but to make the API more simple, it can also be a
+       *     string in some places.
+       * @param {function=} parsedArguments.callback - Callback function.
+       * @param {boolean} parsedArguments.autoPaginate - Auto-pagination enabled.
+       * @param {boolean} parsedArguments.maxApiCalls - Maximum API calls to make.
+       * @param {number} parsedArguments.maxResults - Maximum results to return.
+       * @param {function} originalMethod - The cached method that accepts a callback
+       *     and returns `nextQuery` to receive more results.
+       */
+      run_(parsedArguments, originalMethod) {
+        const query = parsedArguments.query;
+        const callback = parsedArguments.callback;
+        if (!parsedArguments.autoPaginate) {
+          return originalMethod(query, callback);
+        }
+        const results = new Array();
+        let otherArgs = [];
+        const promise = new Promise((resolve, reject) => {
+          const stream = paginator3.runAsStream_(parsedArguments, originalMethod);
+          stream.on("error", reject).on("data", (data) => results.push(data)).on("end", () => {
+            otherArgs = stream._otherArgs || [];
+            resolve(results);
+          });
+        });
+        if (!callback) {
+          return promise.then((results2) => [results2, query, ...otherArgs]);
+        }
+        promise.then((results2) => callback(null, results2, query, ...otherArgs), (err) => callback(err));
+      }
+      /**
+       * This method simply calls the nextQuery recursively, emitting results to a
+       * stream. The stream ends when `nextQuery` is null.
+       *
+       * `maxResults` will act as a cap for how many results are fetched and emitted
+       * to the stream.
+       *
+       * @param {object=|string=} parsedArguments.query - Query object. This is most
+       *     commonly an object, but to make the API more simple, it can also be a
+       *     string in some places.
+       * @param {function=} parsedArguments.callback - Callback function.
+       * @param {boolean} parsedArguments.autoPaginate - Auto-pagination enabled.
+       * @param {boolean} parsedArguments.maxApiCalls - Maximum API calls to make.
+       * @param {number} parsedArguments.maxResults - Maximum results to return.
+       * @param {function} originalMethod - The cached method that accepts a callback
+       *     and returns `nextQuery` to receive more results.
+       * @return {stream} - Readable object stream.
+       */
+      /* eslint-disable  @typescript-eslint/no-explicit-any */
+      runAsStream_(parsedArguments, originalMethod) {
+        return new resource_stream_1.ResourceStream(parsedArguments, originalMethod);
+      }
+    };
+    exports2.Paginator = Paginator;
+    var paginator3 = new Paginator();
+    exports2.paginator = paginator3;
+  }
+});
+
+// node_modules/@google-cloud/promisify/build/src/index.js
+var require_src2 = __commonJS({
+  "node_modules/@google-cloud/promisify/build/src/index.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.promisify = promisify3;
+    exports2.promisifyAll = promisifyAll10;
+    exports2.callbackify = callbackify;
+    exports2.callbackifyAll = callbackifyAll;
+    function promisify3(originalMethod, options) {
+      if (originalMethod.promisified_) {
+        return originalMethod;
+      }
+      options = options || {};
+      const slice = Array.prototype.slice;
+      const wrapper = function() {
+        let last;
+        for (last = arguments.length - 1; last >= 0; last--) {
+          const arg = arguments[last];
+          if (typeof arg === "undefined") {
+            continue;
+          }
+          if (typeof arg !== "function") {
+            break;
+          }
+          return originalMethod.apply(this, arguments);
+        }
+        const args = slice.call(arguments, 0, last + 1);
+        let PromiseCtor = Promise;
+        if (this && this.Promise) {
+          PromiseCtor = this.Promise;
+        }
+        return new PromiseCtor((resolve, reject) => {
+          args.push((...args2) => {
+            const callbackArgs = slice.call(args2);
+            const err = callbackArgs.shift();
+            if (err) {
+              return reject(err);
+            }
+            if (options.singular && callbackArgs.length === 1) {
+              resolve(callbackArgs[0]);
+            } else {
+              resolve(callbackArgs);
+            }
+          });
+          originalMethod.apply(this, args);
+        });
+      };
+      wrapper.promisified_ = true;
+      return wrapper;
+    }
+    function promisifyAll10(Class, options) {
+      const exclude = options && options.exclude || [];
+      const ownPropertyNames = Object.getOwnPropertyNames(Class.prototype);
+      const methods = ownPropertyNames.filter((methodName) => {
+        return !exclude.includes(methodName) && typeof Class.prototype[methodName] === "function" && // is it a function?
+        !/(^_|(Stream|_)|promise$)|^constructor$/.test(methodName);
+      });
+      methods.forEach((methodName) => {
+        const originalMethod = Class.prototype[methodName];
+        if (!originalMethod.promisified_) {
+          Class.prototype[methodName] = exports2.promisify(originalMethod, options);
+        }
+      });
+    }
+    function callbackify(originalMethod) {
+      if (originalMethod.callbackified_) {
+        return originalMethod;
+      }
+      const wrapper = function() {
+        if (typeof arguments[arguments.length - 1] !== "function") {
+          return originalMethod.apply(this, arguments);
+        }
+        const cb = Array.prototype.pop.call(arguments);
+        originalMethod.apply(this, arguments).then(
+          // tslint:disable-next-line:no-any
+          (res) => {
+            res = Array.isArray(res) ? res : [res];
+            cb(null, ...res);
+          },
+          (err) => cb(err)
+        );
+      };
+      wrapper.callbackified_ = true;
+      return wrapper;
+    }
+    function callbackifyAll(Class, options) {
+      const exclude = options && options.exclude || [];
+      const ownPropertyNames = Object.getOwnPropertyNames(Class.prototype);
+      const methods = ownPropertyNames.filter((methodName) => {
+        return !exclude.includes(methodName) && typeof Class.prototype[methodName] === "function" && // is it a function?
+        !/^_|(Stream|_)|^constructor$/.test(methodName);
+      });
+      methods.forEach((methodName) => {
+        const originalMethod = Class.prototype[methodName];
+        if (!originalMethod.callbackified_) {
+          Class.prototype[methodName] = exports2.callbackify(originalMethod);
+        }
+      });
+    }
+  }
+});
+
 // node_modules/gaxios/package.json
 var require_package = __commonJS({
   "node_modules/gaxios/package.json"(exports2, module2) {
     module2.exports = {
       name: "gaxios",
-      version: "7.3.1",
+      version: "8.4.0",
       description: "A simple common HTTP client specifically for Google APIs and services.",
       main: "build/cjs/src/index.js",
       types: "build/cjs/src/index.d.ts",
       files: [
-        "build/"
+        "build/cjs/src",
+        "build/esm/src",
+        "build/esm/package.json",
+        "!build/**/*.map"
       ],
       exports: {
         ".": {
@@ -19084,24 +19434,12 @@ var require_package = __commonJS({
             types: "./build/cjs/src/index.d.ts",
             default: "./build/cjs/src/index.js"
           }
-        }
-      },
-      scripts: {
-        lint: "gts check --no-inline-config",
-        test: "c8 mocha build/esm/test",
-        "presystem-test": "npm run compile",
-        "system-test": "mocha build/esm/system-test --timeout 80000",
-        compile: "tsc -b ./tsconfig.json ./tsconfig.cjs.json && node utils/enable-esm.mjs",
-        fix: "gts fix",
-        prepare: "npm run compile",
-        pretest: "npm run compile",
-        webpack: "webpack",
-        "prebrowser-test": "npm run compile",
-        "browser-test": "node build/browser-test/browser-test-runner.js",
-        docs: "jsdoc -c .jsdoc.js",
-        "samples-test": "cd samples/ && npm link ../ && npm test && cd ../",
-        prelint: "cd samples; npm link ../; npm install",
-        clean: "gts clean"
+        },
+        "./build/src/common": {
+          import: "./build/esm/src/common.js",
+          require: "./build/cjs/src/common.js"
+        },
+        "./package.json": "./package.json"
       },
       repository: {
         type: "git",
@@ -19112,7 +19450,7 @@ var require_package = __commonJS({
         "google"
       ],
       engines: {
-        node: ">=18"
+        node: ">=22"
       },
       author: "Google, LLC",
       license: "Apache-2.0",
@@ -19136,8 +19474,8 @@ var require_package = __commonJS({
         gts: "^6.0.2",
         "is-docker": "^3.0.0",
         jsdoc: "^4.0.4",
-        "jsdoc-fresh": "^5.0.0",
-        "jsdoc-region-tag": "^4.0.0",
+        "jsdoc-fresh": "^6.1.0",
+        "jsdoc-region-tag": "^5.1.0",
         karma: "^6.0.0",
         "karma-chrome-launcher": "^3.0.0",
         "karma-coverage": "^2.0.0",
@@ -19152,7 +19490,7 @@ var require_package = __commonJS({
         ncp: "^2.0.0",
         nock: "14.0.5",
         "null-loader": "^4.0.1",
-        "pack-n-play": "^4.0.0",
+        "pack-n-play": "^5.3.0",
         puppeteer: "^24.0.0",
         sinon: "21.0.3",
         "stream-browserify": "^3.0.0",
@@ -19168,7 +19506,23 @@ var require_package = __commonJS({
         "https-proxy-agent": "^7.0.1",
         "node-fetch": "^3.3.2"
       },
-      homepage: "https://github.com/googleapis/google-cloud-node/tree/main/core/packages/gaxios"
+      homepage: "https://github.com/googleapis/google-cloud-node/tree/main/core/packages/gaxios",
+      scripts: {
+        lint: "gts check --no-inline-config",
+        test: "node ../../../bin/run-test.cjs build/esm/test",
+        "presystem-test": "npm run compile",
+        "system-test": "mocha build/esm/system-test --timeout 80000",
+        compile: "tsc -b ./tsconfig.json ./tsconfig.cjs.json && node utils/enable-esm.mjs",
+        fix: "gts fix",
+        pretest: "npm run compile",
+        webpack: "webpack",
+        "prebrowser-test": "npm run compile",
+        "browser-test": "node build/browser-test/browser-test-runner.js",
+        docs: "jsdoc -c .jsdoc.js",
+        "samples-test": "cd samples/ && npm link ../ && npm test && cd ../",
+        prelint: "cd samples; npm link ../; npm install",
+        clean: "gts clean"
+      }
     };
   }
 });
@@ -19483,7 +19837,8 @@ var require_retry2 = __commonJS({
     }
     function shouldRetryRequest2(err) {
       const config = getConfig2(err);
-      if (err.config.signal?.aborted && err.code !== "TimeoutError" || err.code === "AbortError") {
+      const isTimeoutError = err.code === "TimeoutError" || err.config?.signal?.reason?.name === "TimeoutError";
+      if (err.config?.signal?.aborted && !isTimeoutError || err.code === "AbortError" && !isTimeoutError) {
         return false;
       }
       if (!config || config.retry === 0) {
@@ -20306,7 +20661,7 @@ var require_node = __commonJS({
 });
 
 // node_modules/debug/src/index.js
-var require_src = __commonJS({
+var require_src3 = __commonJS({
   "node_modules/debug/src/index.js"(exports2, module2) {
     if (typeof process === "undefined" || process.type === "renderer" || process.browser === true || process.__nwjs) {
       module2.exports = require_browser();
@@ -20551,7 +20906,7 @@ var require_parse_proxy_response = __commonJS({
     };
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.parseProxyResponse = void 0;
-    var debug_1 = __importDefault(require_src());
+    var debug_1 = __importDefault(require_src3());
     var debug2 = (0, debug_1.default)("https-proxy-agent:parse-proxy-response");
     function parseProxyResponse(socket) {
       return new Promise((resolve, reject) => {
@@ -20677,7 +21032,7 @@ var require_dist2 = __commonJS({
     var net = __importStar(require("net"));
     var tls = __importStar(require("tls"));
     var assert_1 = __importDefault(require("assert"));
-    var debug_1 = __importDefault(require_src());
+    var debug_1 = __importDefault(require_src3());
     var agent_base_1 = require_dist();
     var url_1 = require("url");
     var parse_proxy_response_1 = require_parse_proxy_response();
@@ -27291,7 +27646,7 @@ var require_gaxios = __commonJS({
     var retry_js_1 = require_retry2();
     var stream_1 = require("stream");
     var interceptor_js_1 = require_interceptor();
-    var randomUUID5 = async () => globalThis.crypto?.randomUUID() || (await import("crypto")).randomUUID();
+    var randomUUID7 = async () => globalThis.crypto?.randomUUID() || (await import("crypto")).randomUUID();
     var HTTP_STATUS_NO_CONTENT2 = 204;
     var Gaxios2 = class {
       agentCache = /* @__PURE__ */ new Map();
@@ -27325,7 +27680,7 @@ var require_gaxios = __commonJS({
        *
        * ```ts
        * const gaxios = new Gaxios();
-       * const myFetch: typeof fetch = (...args) => gaxios.fetch(...args);
+       * const myFetch: GaxiosOptions['fetchImplementation'] = (...args) => gaxios.fetch(...args);
        * await myFetch('https://example.com');
        * ```
        *
@@ -27413,13 +27768,27 @@ var require_gaxios = __commonJS({
             err = e2;
           } else if (e2 instanceof Error) {
             err = new common_js_1.GaxiosError(e2.message, opts, void 0, e2);
+          } else if (opts.signal?.aborted) {
+            err = new common_js_1.GaxiosError(`The operation was aborted: ${e2}`, opts, void 0, e2);
+            err.code = "AbortError";
           } else {
             err = new common_js_1.GaxiosError("Unexpected Gaxios Error", opts, void 0, e2);
+          }
+          if (!err.response && opts.signal?.aborted && opts.signal.reason?.name === "TimeoutError") {
+            err.code = "TimeoutError";
+            if (!/timeout|timed out/i.test(err.message)) {
+              err.message = "The operation was aborted due to timeout";
+            }
+          } else if (!err.response && opts.signal?.aborted && err.code !== "TimeoutError") {
+            err.code ||= "AbortError";
           }
           const { shouldRetry, config } = await (0, retry_js_1.getRetryConfig)(err);
           if (shouldRetry && config) {
             err.config.retryConfig.currentRetryAttempt = config.retryConfig.currentRetryAttempt;
             opts.retryConfig = err.config?.retryConfig;
+            if (typeof err.config?.timeout === "number") {
+              opts.timeout = err.config.timeout;
+            }
             this.#appendTimeoutToSignal(opts);
             return this._request(opts);
           }
@@ -27564,7 +27933,7 @@ var require_gaxios = __commonJS({
          */
         ["Blob", "File", "FormData"].includes(opts.data?.constructor?.name || "");
         if (opts.multipart?.length) {
-          const boundary = await randomUUID5();
+          const boundary = await randomUUID7();
           preparedHeaders.set("content-type", `multipart/related; boundary=${boundary}`);
           opts.body = stream_1.Readable.from(this.getMultipartRequest(opts.multipart, boundary));
         } else if (shouldDirectlyPassData) {
@@ -27622,11 +27991,16 @@ var require_gaxios = __commonJS({
           url: opts.url instanceof URL ? opts.url : new URL(opts.url)
         });
       }
+      #callerSignals = /* @__PURE__ */ new WeakMap();
       #appendTimeoutToSignal(opts) {
         if (opts.timeout) {
+          if (!this.#callerSignals.has(opts)) {
+            this.#callerSignals.set(opts, opts.signal ?? void 0);
+          }
+          const callerSignal = this.#callerSignals.get(opts);
           const timeoutSignal = AbortSignal.timeout(opts.timeout);
-          if (opts.signal && !opts.signal.aborted) {
-            opts.signal = AbortSignal.any([opts.signal, timeoutSignal]);
+          if (callerSignal) {
+            opts.signal = AbortSignal.any([callerSignal, timeoutSignal]);
           } else {
             opts.signal = timeoutSignal;
           }
@@ -27703,6 +28077,7 @@ Content-Type: ${partContentType}\r
        */
       //
       static #fetch;
+      static #bunFetch;
       /**
        * Imports, caches, and returns a proxy agent - if not already imported
        *
@@ -27712,9 +28087,126 @@ Content-Type: ${partContentType}\r
         this.#proxyAgent ||= (await Promise.resolve().then(() => __toESM(require_dist2()))).HttpsProxyAgent;
         return this.#proxyAgent;
       }
+      static #createBunFetch() {
+        return async (input, init) => {
+          const rawInit = init ? { ...init } : void 0;
+          if (rawInit) {
+            const proxyAgent = rawInit.agent;
+            if (proxyAgent?.proxy) {
+              rawInit.proxy = proxyAgent.proxy.toString();
+            } else {
+              delete rawInit.proxy;
+            }
+            const cert = rawInit.cert ?? proxyAgent?.connectOpts?.cert;
+            const key = rawInit.key ?? proxyAgent?.connectOpts?.key;
+            if (cert && key) {
+              rawInit.tls = {
+                ...rawInit.tls,
+                cert,
+                key
+              };
+            }
+          }
+          let fetchInit = rawInit;
+          if (fetchInit?.body && typeof fetchInit.body === "object" && typeof fetchInit.body.pipe === "function" && typeof stream_1.Readable.toWeb === "function" && (typeof ReadableStream === "undefined" || !(fetchInit.body instanceof ReadableStream))) {
+            let stream;
+            if (fetchInit.body instanceof stream_1.Readable && !fetchInit.body.readableObjectMode) {
+              stream = fetchInit.body;
+            } else {
+              const passThrough = new stream_1.PassThrough();
+              const src = fetchInit.body;
+              (0, stream_1.pipeline)(src, passThrough, () => {
+              });
+              stream = passThrough;
+            }
+            fetchInit = {
+              ...fetchInit,
+              body: stream_1.Readable.toWeb(stream)
+            };
+          }
+          let res;
+          try {
+            res = await globalThis.fetch(input, fetchInit);
+          } catch (err) {
+            const errorObj = err;
+            if (errorObj?.code === "ConnectionRefused" || errorObj?.code === "FailedToOpenSocket") {
+              errorObj.code = "ECONNREFUSED";
+            } else if (errorObj?.code === "ConnectionReset" || errorObj?.code === "ConnectionClosed") {
+              errorObj.code = "ECONNRESET";
+            }
+            if (!(err instanceof Error) && err && typeof err === "object" && !init?.signal?.aborted) {
+              throw Object.assign(new Error(errorObj.message || errorObj.code || "Error"), err);
+            }
+            throw err;
+          }
+          const maxSize = rawInit?.size ?? rawInit?.maxContentLength ?? 0;
+          if (res?.body && typeof stream_1.Readable.fromWeb === "function" && !(res.body instanceof stream_1.Readable)) {
+            let nodeStream;
+            const rawBody = res.body;
+            const origText = res.text.bind(res);
+            const origJson = res.json.bind(res);
+            const origArrayBuffer = res.arrayBuffer.bind(res);
+            const origBlob = res.blob.bind(res);
+            const readBuffer = async () => {
+              nodeStream ||= stream_1.Readable.fromWeb(rawBody);
+              const chunks = [];
+              let totalBytes = 0;
+              for await (const chunk of nodeStream) {
+                const bytes = chunk;
+                totalBytes += bytes.byteLength;
+                if (maxSize > 0 && totalBytes > maxSize) {
+                  throw Object.assign(new Error(`content size at ${String(input?.url ?? input)} over limit: ${maxSize}`), { type: "max-size" });
+                }
+                chunks.push(bytes);
+              }
+              return Buffer.concat(chunks, totalBytes);
+            };
+            Object.defineProperty(res, "body", {
+              get() {
+                nodeStream ||= stream_1.Readable.fromWeb(rawBody);
+                return nodeStream;
+              },
+              configurable: true,
+              enumerable: true
+            });
+            res.text = async () => {
+              if (!nodeStream && maxSize <= 0)
+                return origText();
+              return (await readBuffer()).toString("utf8");
+            };
+            res.json = async () => {
+              if (!nodeStream && maxSize <= 0)
+                return origJson();
+              return JSON.parse(await res.text());
+            };
+            res.arrayBuffer = async () => {
+              if (!nodeStream && maxSize <= 0)
+                return origArrayBuffer();
+              const buf = await readBuffer();
+              return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+            };
+            res.blob = async () => {
+              if (!nodeStream && maxSize <= 0)
+                return origBlob();
+              const buf = await readBuffer();
+              const contentType = res.headers?.get?.("content-type") ?? "";
+              return new Blob([buf], contentType ? { type: contentType } : void 0);
+            };
+          }
+          return res;
+        };
+      }
       static async #getFetch() {
         const hasWindow = typeof window !== "undefined" && !!window;
-        this.#fetch ||= hasWindow ? window.fetch : (await Promise.resolve().then(() => (init_src(), src_exports))).default;
+        if (hasWindow) {
+          this.#fetch ||= window.fetch;
+          return this.#fetch;
+        }
+        if ("Bun" in globalThis && typeof globalThis.fetch === "function") {
+          this.#bunFetch ||= this.#createBunFetch();
+          return this.#bunFetch;
+        }
+        this.#fetch ||= (await Promise.resolve().then(() => (init_src(), src_exports))).default;
         return this.#fetch;
       }
       /**
@@ -27750,7 +28242,7 @@ Content-Type: ${partContentType}\r
 });
 
 // node_modules/gaxios/build/cjs/src/index.js
-var require_src2 = __commonJS({
+var require_src4 = __commonJS({
   "node_modules/gaxios/build/cjs/src/index.js"(exports2) {
     "use strict";
     var __createBinding = exports2 && exports2.__createBinding || (Object.create ? (function(o, m2, k, k2) {
@@ -29733,6 +30225,7 @@ var require_logging_utils = __commonJS({
     exports2.getDebugBackend = getDebugBackend;
     exports2.getStructuredBackend = getStructuredBackend;
     exports2.setBackend = setBackend;
+    exports2.getBackend = getBackend;
     exports2.log = log;
     var events_1 = require("events");
     var process2 = __importStar(require("process"));
@@ -29786,20 +30279,68 @@ var require_logging_utils = __commonJS({
     exports2.AdhocDebugLogger = AdhocDebugLogger;
     exports2.placeholder = new AdhocDebugLogger("", () => {
     }).func;
-    var DebugLogBackendBase = class {
+    var DebugLogBackendBase = class _DebugLogBackendBase {
       cached = /* @__PURE__ */ new Map();
       filters = [];
       filtersSet = false;
+      // Default to allowing all systems, since we gate earlier based on whether the
+      // variable is empty.
+      enabledRegexp = /.*/;
+      initialEnvValue;
+      initialFiltersRef;
+      initialFiltersSnapshot;
       constructor() {
-        let nodeFlag = process2.env[exports2.env.nodeEnables] ?? "*";
-        if (nodeFlag === "all") {
+        this.initialEnvValue = process2.env[exports2.env.nodeEnables];
+        this.filters = _DebugLogBackendBase.parseEnvFilters(this.initialEnvValue);
+        this.initialFiltersRef = this.filters;
+        this.initialFiltersSnapshot = [...this.filters];
+      }
+      static parseEnvFilters(rawEnvValue) {
+        let nodeFlag = rawEnvValue ?? "*";
+        if (nodeFlag === "all" || nodeFlag === "true") {
           nodeFlag = "*";
         }
-        this.filters = nodeFlag.split(",");
+        return nodeFlag.split(",");
+      }
+      isEnabled(namespace) {
+        if (!this.filtersSet) {
+          this.refreshFiltersFromEnv();
+          this.setFilters();
+          this.filtersSet = true;
+        }
+        return this.enabledRegexp.test(namespace);
+      }
+      // Regexp patterns below are adapted from here:
+      // https://github.com/nodejs/node/blob/c0aebed4b3395bd65d54b18d1fd00f071002ac20/lib/internal/util/debuglog.js#L36
+      compileFilters() {
+        const normalized = this.filters.map((filter) => filter.trim()).filter((filter) => filter.length > 0).map((filter) => filter === "all" || filter === "true" ? "*" : filter);
+        if (normalized.length === 0) {
+          return /^$/i;
+        }
+        const regexp = normalized.map((filter) => filter.replace(/[|\\{}()[\]^$+?.]/g, "\\$&").replace(/\*/g, ".*")).join("$|^");
+        return new RegExp(`^${regexp}$`, "i");
+      }
+      hasManualFiltersOverride() {
+        return !(this.filters === this.initialFiltersRef && this.filters.length === this.initialFiltersSnapshot.length && this.filters.every((value, index) => value === this.initialFiltersSnapshot[index]));
+      }
+      /**
+       * Re-parses `this.filters` from `GOOGLE_SDK_NODE_LOGGING` if `this.filters`
+       * has not been manually mutated since construction and the environment
+       * variable changed after backend instantiation.
+       */
+      refreshFiltersFromEnv() {
+        const currentEnvValue = process2.env[exports2.env.nodeEnables];
+        if (!this.hasManualFiltersOverride() && currentEnvValue !== this.initialEnvValue) {
+          this.filters = _DebugLogBackendBase.parseEnvFilters(currentEnvValue);
+          this.initialEnvValue = currentEnvValue;
+          this.initialFiltersRef = this.filters;
+          this.initialFiltersSnapshot = [...this.filters];
+        }
       }
       log(namespace, fields, ...args) {
         try {
           if (!this.filtersSet) {
+            this.refreshFiltersFromEnv();
             this.setFilters();
             this.filtersSet = true;
           }
@@ -29816,14 +30357,8 @@ var require_logging_utils = __commonJS({
     };
     exports2.DebugLogBackendBase = DebugLogBackendBase;
     var NodeBackend = class extends DebugLogBackendBase {
-      // Default to allowing all systems, since we gate earlier based on whether the
-      // variable is empty.
-      enabledRegexp = /.*/g;
-      isEnabled(namespace) {
-        return this.enabledRegexp.test(namespace);
-      }
       makeLogger(namespace) {
-        if (!this.enabledRegexp.test(namespace)) {
+        if (!this.isEnabled(namespace)) {
           return () => {
           };
         }
@@ -29853,12 +30388,13 @@ var require_logging_utils = __commonJS({
           console.error("%s [%s|%s] %s%s", pid, nscolour, level, msg, fieldsJson ? ` ${fieldsColour}` : "");
         };
       }
-      // Regexp patterns below are from here:
-      // https://github.com/nodejs/node/blob/c0aebed4b3395bd65d54b18d1fd00f071002ac20/lib/internal/util/debuglog.js#L36
-      setFilters() {
-        const totalFilters = this.filters.join(",");
-        const regexp = totalFilters.replace(/[|\\{}()[\]^$+?.]/g, "\\$&").replace(/\*/g, ".*").replace(/,/g, "$|^");
-        this.enabledRegexp = new RegExp(`^${regexp}$`, "i");
+      setFilters(filters) {
+        if (Array.isArray(filters)) {
+          this.filters = [...filters];
+          this.filtersSet = true;
+        }
+        this.enabledRegexp = this.compileFilters();
+        this.cached.clear();
       }
     };
     function getNodeBackend() {
@@ -29876,7 +30412,13 @@ var require_logging_utils = __commonJS({
           debugLogger(args[0], ...args.slice(1));
         };
       }
-      setFilters() {
+      setFilters(filters) {
+        if (Array.isArray(filters)) {
+          this.filters = [...filters];
+          this.filtersSet = true;
+        }
+        this.enabledRegexp = this.compileFilters();
+        this.cached.clear();
         const existingFilters = process2.env["NODE_DEBUG"] ?? "";
         process2.env["NODE_DEBUG"] = `${existingFilters}${existingFilters ? "," : ""}${this.filters.join(",")}`;
       }
@@ -29888,26 +30430,83 @@ var require_logging_utils = __commonJS({
       upstream;
       constructor(upstream) {
         super();
-        this.upstream = upstream ?? void 0;
+        this.upstream = upstream && typeof upstream === "object" ? upstream : void 0;
       }
       makeLogger(namespace) {
-        const debugLogger = this.upstream?.makeLogger(namespace);
+        if (!this.isEnabled(namespace)) {
+          return () => {
+          };
+        }
+        const upstream = this.upstream;
+        let debugLogger;
+        if (upstream) {
+          if (typeof upstream.makeLogger === "function") {
+            debugLogger = upstream.makeLogger(namespace);
+          } else if (typeof upstream.log === "function") {
+            debugLogger = (fields, ...args) => {
+              upstream.log(namespace, fields, ...args);
+            };
+          }
+        }
         return (fields, ...args) => {
-          const severity = fields.severity ?? types_1.LogSeverity.INFO;
-          const json = Object.assign({
+          const normalizedFields = typeof fields === "object" && fields !== null && !Array.isArray(fields) ? fields : {};
+          const { severity: rawSeverity, other, trace_id, span_id, trace_sampled, telemetryTraceId, telemetrySpanId, ...topLevelFields } = normalizedFields;
+          const severity = rawSeverity ?? types_1.LogSeverity.INFO;
+          const message = util3.format(...args);
+          const mergedAttributes = {
+            ...typeof other === "object" && other !== null && !Array.isArray(other) ? other : {},
+            ...topLevelFields
+          };
+          delete mergedAttributes.severity;
+          delete mergedAttributes.message;
+          const resolvedTrace = trace_id ?? telemetryTraceId;
+          if (typeof resolvedTrace === "string" && resolvedTrace.length > 0 && mergedAttributes["logging.googleapis.com/trace"] === void 0) {
+            const projectId = process2.env.GOOGLE_CLOUD_PROJECT?.trim() || process2.env.GCLOUD_PROJECT?.trim();
+            mergedAttributes["logging.googleapis.com/trace"] = !resolvedTrace.startsWith("projects/") && projectId ? `projects/${projectId}/traces/${resolvedTrace}` : resolvedTrace;
+          }
+          const resolvedSpan = span_id ?? telemetrySpanId;
+          if (typeof resolvedSpan === "string" && resolvedSpan.length > 0 && mergedAttributes["logging.googleapis.com/spanId"] === void 0) {
+            mergedAttributes["logging.googleapis.com/spanId"] = resolvedSpan;
+          }
+          if (typeof trace_sampled === "boolean" && mergedAttributes["logging.googleapis.com/trace_sampled"] === void 0) {
+            mergedAttributes["logging.googleapis.com/trace_sampled"] = trace_sampled;
+          }
+          const json = {
             severity,
-            message: util3.format(...args)
-          }, fields);
+            message,
+            ...mergedAttributes
+          };
           const jsonString = JSON.stringify(json);
           if (debugLogger) {
-            debugLogger(fields, jsonString);
+            debugLogger(normalizedFields, jsonString);
           } else {
             console.log("%s", jsonString);
           }
         };
       }
-      setFilters() {
-        this.upstream?.setFilters();
+      setFilters(filters) {
+        if (Array.isArray(filters)) {
+          this.filters = [...filters];
+          this.filtersSet = true;
+        }
+        this.enabledRegexp = this.compileFilters();
+        this.cached.clear();
+        if (!this.upstream) {
+          return;
+        }
+        const upstreamBase = this.upstream;
+        if (this.upstream instanceof DebugLogBackendBase || typeof upstreamBase.makeLogger === "function" && Array.isArray(upstreamBase.filters)) {
+          if (this.hasManualFiltersOverride()) {
+            upstreamBase.filters = [...this.filters];
+          } else {
+            upstreamBase.refreshFiltersFromEnv?.();
+          }
+          upstreamBase.cached?.clear();
+          upstreamBase.setFilters?.();
+          upstreamBase.filtersSet = true;
+        } else if (typeof this.upstream.setFilters === "function") {
+          this.upstream.setFilters([...this.filters]);
+        }
       }
     };
     function getStructuredBackend(upstream) {
@@ -29925,6 +30524,9 @@ var require_logging_utils = __commonJS({
     function setBackend(backend) {
       cachedBackend = backend;
       loggerCache.clear();
+    }
+    function getBackend() {
+      return cachedBackend;
     }
     function log(namespace, parent) {
       if (!cachedBackend) {
@@ -29970,7 +30572,7 @@ var require_logging_utils = __commonJS({
 });
 
 // node_modules/google-logging-utils/build/src/index.js
-var require_src3 = __commonJS({
+var require_src5 = __commonJS({
   "node_modules/google-logging-utils/build/src/index.js"(exports2) {
     "use strict";
     var __createBinding = exports2 && exports2.__createBinding || (Object.create ? (function(o, m2, k, k2) {
@@ -29990,12 +30592,17 @@ var require_src3 = __commonJS({
       for (var p in m2) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports3, p)) __createBinding(exports3, m2, p);
     };
     Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.LogSeverity = void 0;
     __exportStar(require_logging_utils(), exports2);
+    var types_1 = require_types();
+    Object.defineProperty(exports2, "LogSeverity", { enumerable: true, get: function() {
+      return types_1.LogSeverity;
+    } });
   }
 });
 
 // node_modules/gcp-metadata/build/src/index.js
-var require_src4 = __commonJS({
+var require_src6 = __commonJS({
   "node_modules/gcp-metadata/build/src/index.js"(exports2) {
     "use strict";
     var __createBinding = exports2 && exports2.__createBinding || (Object.create ? (function(o, m2, k, k2) {
@@ -30049,10 +30656,10 @@ var require_src4 = __commonJS({
     exports2.getGCPResidency = getGCPResidency;
     exports2.setGCPResidency = setGCPResidency;
     exports2.requestTimeout = requestTimeout;
-    var gaxios_1 = require_src2();
+    var gaxios_1 = require_src4();
     var jsonBigint = require_json_bigint();
     var gcp_residency_1 = require_gcp_residency();
-    var logger = __importStar(require_src3());
+    var logger = __importStar(require_src5());
     exports2.BASE_PATH = "/computeMetadata/v1";
     exports2.HOST_ADDRESS = "http://169.254.169.254";
     exports2.SECONDARY_HOST_ADDRESS = "http://metadata.google.internal.";
@@ -30122,9 +30729,9 @@ var require_src4 = __commonJS({
         responseType: "text",
         timeout: requestTimeout()
       };
-      log.info("instance request %j", req);
+      log.debug("instance request %j", req);
       const res = await requestMethod(req);
-      log.info("instance metadata is %s", res.data);
+      log.debug("instance metadata is %s", res.data);
       const metadataFlavor = res.headers.get(exports2.HEADER_NAME);
       if (metadataFlavor !== exports2.HEADER_VALUE) {
         throw new RangeError(`Invalid response from metadata service: incorrect ${exports2.HEADER_NAME} header. Expected '${exports2.HEADER_VALUE}', got ${metadataFlavor ? `'${metadataFlavor}'` : "no header"}`);
@@ -30144,7 +30751,14 @@ var require_src4 = __commonJS({
       };
       const r1 = (0, gaxios_1.request)(options);
       const r2 = (0, gaxios_1.request)(secondaryOptions);
-      return Promise.any([r1, r2]);
+      try {
+        return await Promise.any([r1, r2]);
+      } catch (err) {
+        if (err instanceof AggregateError && !err.message) {
+          err.message = "All promises were rejected";
+        }
+        throw err;
+      }
     }
     function instance2(options) {
       return metadataAccessor("instance", options);
@@ -30176,7 +30790,9 @@ var require_src4 = __commonJS({
       "ENETUNREACH",
       "ENOENT",
       "ENOTFOUND",
-      "ECONNREFUSED"
+      "ECONNREFUSED",
+      "ConnectionRefused",
+      "FailedToOpenSocket"
     ]);
     var TIMEOUT_NAMES_AND_CODES = /* @__PURE__ */ new Set([
       "AbortError",
@@ -30841,6 +31457,10 @@ var require_util10 = __commonJS({
     exports2.removeUndefinedValuesInObject = removeUndefinedValuesInObject;
     exports2.isValidFile = isValidFile;
     exports2.getWellKnownCertificateConfigFileLocation = getWellKnownCertificateConfigFileLocation;
+    exports2.isAdcWarningSuppressed = isAdcWarningSuppressed;
+    exports2.suppressAdcWarning = suppressAdcWarning;
+    exports2.isFromJsonWarningSuppressed = isFromJsonWarningSuppressed;
+    exports2.suppressFromJsonWarning = suppressFromJsonWarning;
     var fs6 = require("fs");
     var os4 = require("os");
     var path2 = require("path");
@@ -30942,6 +31562,30 @@ var require_util10 = __commonJS({
     function _isWindows() {
       return os4.platform().startsWith("win");
     }
+    var adcWarningSuppressionDepth = 0;
+    var fromJsonWarningSuppressionDepth = 0;
+    function isAdcWarningSuppressed() {
+      return adcWarningSuppressionDepth > 0;
+    }
+    function suppressAdcWarning(fn) {
+      adcWarningSuppressionDepth++;
+      try {
+        return fn();
+      } finally {
+        adcWarningSuppressionDepth--;
+      }
+    }
+    function isFromJsonWarningSuppressed() {
+      return adcWarningSuppressionDepth > 0 || fromJsonWarningSuppressionDepth > 0;
+    }
+    function suppressFromJsonWarning(fn) {
+      fromJsonWarningSuppressionDepth++;
+      try {
+        return fn();
+      } finally {
+        fromJsonWarningSuppressionDepth--;
+      }
+    }
   }
 });
 
@@ -30950,7 +31594,7 @@ var require_package2 = __commonJS({
   "node_modules/google-auth-library/package.json"(exports2, module2) {
     module2.exports = {
       name: "google-auth-library",
-      version: "11.3.0",
+      version: "11.4.1",
       author: "Google Inc.",
       description: "Google APIs Authentication Client Library for Node.js",
       engines: {
@@ -30973,9 +31617,9 @@ var require_package2 = __commonJS({
       dependencies: {
         "base64-js": "^1.3.0",
         "ecdsa-sig-formatter": "^1.0.11",
-        gaxios: "^7.1.4",
-        "gcp-metadata": "^9.0.0",
-        "google-logging-utils": "^2.0.0",
+        gaxios: "^8.3.1",
+        "gcp-metadata": "^9.2.1",
+        "google-logging-utils": "^2.1.0",
         jws: "^4.0.0"
       },
       devDependencies: {
@@ -30992,8 +31636,8 @@ var require_package2 = __commonJS({
         gts: "^6.0.2",
         "is-docker": "^3.0.0",
         jsdoc: "^4.0.4",
-        "jsdoc-fresh": "^6.0.0",
-        "jsdoc-region-tag": "^5.0.0",
+        "jsdoc-fresh": "^6.1.0",
+        "jsdoc-region-tag": "^5.1.0",
         karma: "^6.0.0",
         "karma-chrome-launcher": "^3.0.0",
         "karma-coverage": "^2.0.0",
@@ -31001,7 +31645,6 @@ var require_package2 = __commonJS({
         "karma-mocha": "^2.0.0",
         "karma-sourcemap-loader": "^0.4.0",
         "karma-webpack": "^5.0.0",
-        keypair: "^1.0.4",
         mocha: "^11.1.0",
         mv: "^2.1.1",
         ncp: "^2.0.0",
@@ -31018,10 +31661,11 @@ var require_package2 = __commonJS({
         "build/src",
         "!build/src/**/*.map"
       ],
+      license: "Apache-2.0",
+      homepage: "https://github.com/googleapis/google-cloud-node/tree/main/core/packages/google-auth-library-nodejs",
       scripts: {
-        test: "node ../../../bin/run-test.cjs --fetch-shim --gaxios-shim --assert-deep-equal-shim --crypto-verify-shim --keypair-shim build/test",
+        test: "node ../../../bin/run-test.cjs build/test",
         clean: "gts clean",
-        prepare: "npm run compile",
         lint: "gts check --no-inline-config",
         compile: "tsc -p .",
         fix: "gts fix",
@@ -31034,9 +31678,7 @@ var require_package2 = __commonJS({
         webpack: "webpack",
         "browser-test": "karma start",
         prelint: "cd samples; pnpm link ../; pnpm install"
-      },
-      license: "Apache-2.0",
-      homepage: "https://github.com/googleapis/google-cloud-node/tree/main/core/packages/google-auth-library-nodejs"
+      }
     };
   }
 });
@@ -31063,9 +31705,9 @@ var require_authclient = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.AuthClient = exports2.DEFAULT_EAGER_REFRESH_THRESHOLD_MILLIS = exports2.DEFAULT_UNIVERSE = void 0;
     var events_1 = require("events");
-    var gaxios_1 = require_src2();
+    var gaxios_1 = require_src4();
     var util_1 = require_util10();
-    var google_logging_utils_1 = require_src3();
+    var google_logging_utils_1 = require_src5();
     var shared_cjs_1 = require_shared2();
     exports2.DEFAULT_UNIVERSE = "googleapis.com";
     exports2.DEFAULT_EAGER_REFRESH_THRESHOLD_MILLIS = 5 * 60 * 1e3;
@@ -31217,9 +31859,9 @@ var require_authclient = __commonJS({
               headers: config.headers
             };
             if (methodName) {
-              _AuthClient.log.info("%s [%s] request %j", methodName, logId, logObject);
+              _AuthClient.log.debug("%s [%s] request %j", methodName, logId, logObject);
             } else {
-              _AuthClient.log.info("[%s] request %j", logId, logObject);
+              _AuthClient.log.debug("[%s] request %j", logId, logObject);
             }
           } catch (e2) {
           }
@@ -31233,9 +31875,9 @@ var require_authclient = __commonJS({
             const methodName = symbols[_AuthClient.RequestMethodNameSymbol];
             const logId = symbols[_AuthClient.RequestLogIdSymbol];
             if (methodName) {
-              _AuthClient.log.info("%s [%s] response %j", methodName, logId, response.data);
+              _AuthClient.log.debug("%s [%s] response %j", methodName, logId, response.data);
             } else {
-              _AuthClient.log.info("[%s] response %j", logId, response.data);
+              _AuthClient.log.debug("[%s] response %j", logId, response.data);
             }
           } catch (e2) {
           }
@@ -31247,9 +31889,9 @@ var require_authclient = __commonJS({
             const methodName = symbols[_AuthClient.RequestMethodNameSymbol];
             const logId = symbols[_AuthClient.RequestLogIdSymbol];
             if (methodName) {
-              _AuthClient.log.info("%s [%s] error %j", methodName, logId, error2.response?.data);
+              _AuthClient.log.debug("%s [%s] error %j", methodName, logId, error2.response?.data);
             } else {
-              _AuthClient.log.error("[%s] error %j", logId, error2.response?.data);
+              _AuthClient.log.debug("[%s] error %j", logId, error2.response?.data);
             }
           } catch (e2) {
           }
@@ -31349,7 +31991,7 @@ var require_oauth2client = __commonJS({
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.OAuth2Client = exports2.ClientAuthentication = exports2.CertificateFormat = exports2.CodeChallengeMethod = void 0;
-    var gaxios_1 = require_src2();
+    var gaxios_1 = require_src4();
     var querystring2 = require("querystring");
     var stream = require("stream");
     var formatEcdsa = require_ecdsa_sig_formatter();
@@ -31373,6 +32015,15 @@ var require_oauth2client = __commonJS({
       ClientAuthentication2["ClientSecretBasic"] = "ClientSecretBasic";
       ClientAuthentication2["None"] = "None";
     })(ClientAuthentication || (exports2.ClientAuthentication = ClientAuthentication = {}));
+    var DEFAULT_ENDPOINTS = {
+      tokenInfoUrl: "https://oauth2.googleapis.com/tokeninfo",
+      oauth2AuthBaseUrl: "https://accounts.google.com/o/oauth2/v2/auth",
+      oauth2TokenUrl: "https://oauth2.googleapis.com/token",
+      oauth2RevokeUrl: "https://oauth2.googleapis.com/revoke",
+      oauth2FederatedSignonPemCertsUrl: "https://www.googleapis.com/oauth2/v1/certs",
+      oauth2FederatedSignonJwkCertsUrl: "https://www.googleapis.com/oauth2/v3/certs",
+      oauth2IapPublicKeyUrl: "https://www.gstatic.com/iap/verify/public_key"
+    };
     var OAuth2Client = class _OAuth2Client extends authclient_1.AuthClient {
       redirectUri;
       certificateCache = {};
@@ -31407,13 +32058,7 @@ var require_oauth2client = __commonJS({
         this._clientSecret = options.clientSecret || options.client_secret;
         this.redirectUri = options.redirectUri || options.redirect_uris?.[0];
         this.endpoints = {
-          tokenInfoUrl: "https://oauth2.googleapis.com/tokeninfo",
-          oauth2AuthBaseUrl: "https://accounts.google.com/o/oauth2/v2/auth",
-          oauth2TokenUrl: "https://oauth2.googleapis.com/token",
-          oauth2RevokeUrl: "https://oauth2.googleapis.com/revoke",
-          oauth2FederatedSignonPemCertsUrl: "https://www.googleapis.com/oauth2/v1/certs",
-          oauth2FederatedSignonJwkCertsUrl: "https://www.googleapis.com/oauth2/v3/certs",
-          oauth2IapPublicKeyUrl: "https://www.gstatic.com/iap/verify/public_key",
+          ...DEFAULT_ENDPOINTS,
           ...options.endpoints
         };
         this.clientAuthentication = options.clientAuthentication || ClientAuthentication.ClientSecretPost;
@@ -31436,6 +32081,17 @@ var require_oauth2client = __commonJS({
        */
       static DEFAULT_MAX_TOKEN_LIFETIME_SECS_ = 86400;
       /**
+       * Returns the configured endpoint URL for the given key, failing closed if a
+       * non-default universe is configured without an explicit override.
+       */
+      getEndpoint(key) {
+        const url2 = this.endpoints[key].toString();
+        if (this.universeDomain !== authclient_1.DEFAULT_UNIVERSE && url2 === DEFAULT_ENDPOINTS[key].toString()) {
+          throw new RangeError(`Default ${key} endpoint is not supported in universes other than ${authclient_1.DEFAULT_UNIVERSE}. Provide an explicit options.endpoints.${key} override.`);
+        }
+        return url2;
+      }
+      /**
        * Generates URL for consent page landing.
        * @param opts Options.
        * @return URL to consent page.
@@ -31450,7 +32106,7 @@ var require_oauth2client = __commonJS({
         if (Array.isArray(opts.scope)) {
           opts.scope = opts.scope.join(" ");
         }
-        const rootUrl = this.endpoints.oauth2AuthBaseUrl.toString();
+        const rootUrl = this.getEndpoint("oauth2AuthBaseUrl");
         return rootUrl + "?" + querystring2.stringify(opts);
       }
       generateCodeVerifier() {
@@ -31475,13 +32131,13 @@ var require_oauth2client = __commonJS({
       getToken(codeOrOptions, callback) {
         const options = typeof codeOrOptions === "string" ? { code: codeOrOptions } : codeOrOptions;
         if (callback) {
-          this.getTokenAsync(options).then((r2) => callback(null, r2.tokens, r2.res), (e2) => callback(e2, null, e2.response));
+          void this.getTokenAsync(options).then((r2) => callback(null, r2.tokens, r2.res), (e2) => callback(e2, null, e2.response));
         } else {
           return this.getTokenAsync(options);
         }
       }
       async getTokenAsync(options) {
-        const url2 = this.endpoints.oauth2TokenUrl.toString();
+        const url2 = this.getEndpoint("oauth2TokenUrl");
         const headers = new Headers();
         const values = {
           client_id: options.client_id || this._clientId,
@@ -31540,7 +32196,7 @@ var require_oauth2client = __commonJS({
         if (!refreshToken) {
           throw new Error("No refresh token is set.");
         }
-        const url2 = this.endpoints.oauth2TokenUrl.toString();
+        const url2 = this.getEndpoint("oauth2TokenUrl");
         const data = {
           refresh_token: refreshToken,
           client_id: this._clientId,
@@ -31573,7 +32229,7 @@ var require_oauth2client = __commonJS({
       }
       refreshAccessToken(callback) {
         if (callback) {
-          this.refreshAccessTokenAsync().then((r2) => callback(null, r2.credentials, r2.res), callback);
+          void this.refreshAccessTokenAsync().then((r2) => callback(null, r2.credentials, r2.res), callback);
         } else {
           return this.refreshAccessTokenAsync();
         }
@@ -31587,7 +32243,7 @@ var require_oauth2client = __commonJS({
       }
       getAccessToken(callback) {
         if (callback) {
-          this.getAccessTokenAsync().then((r2) => callback(null, r2.token, r2.res), callback);
+          void this.getAccessTokenAsync().then((r2) => callback(null, r2.token, r2.res), callback);
         } else {
           return this.getAccessTokenAsync();
         }
@@ -31689,26 +32345,29 @@ var require_oauth2client = __commonJS({
        * @param token The existing token to be revoked.
        */
       getRevokeTokenURL(token) {
-        const url2 = new URL(this.endpoints.oauth2RevokeUrl);
+        const url2 = new URL(this.getEndpoint("oauth2RevokeUrl"));
         url2.searchParams.append("token", token);
         return url2;
       }
       revokeToken(token, callback) {
+        if (callback) {
+          void this.revokeTokenAsync(token).then((r2) => callback(null, r2), callback);
+        } else {
+          return this.revokeTokenAsync(token);
+        }
+      }
+      async revokeTokenAsync(token) {
         const opts = {
           ..._OAuth2Client.RETRY_CONFIG,
           url: this.getRevokeTokenURL(token).toString(),
           method: "POST"
         };
         authclient_1.AuthClient.setMethodName(opts, "revokeToken");
-        if (callback) {
-          this.transporter.request(opts).then((r2) => callback(null, r2), callback);
-        } else {
-          return this.transporter.request(opts);
-        }
+        return this.transporter.request(opts);
       }
       revokeCredentials(callback) {
         if (callback) {
-          this.revokeCredentialsAsync().then((res) => callback(null, res), callback);
+          void this.revokeCredentialsAsync().then((res) => callback(null, res), callback);
         } else {
           return this.revokeCredentialsAsync();
         }
@@ -31724,7 +32383,7 @@ var require_oauth2client = __commonJS({
       }
       request(opts, callback) {
         if (callback) {
-          this.requestAsync(opts).then((r2) => callback(null, r2), (e2) => {
+          void this.requestAsync(opts).then((r2) => callback(null, r2), (e2) => {
             return callback(e2, e2.response);
           });
         } else {
@@ -31733,7 +32392,17 @@ var require_oauth2client = __commonJS({
       }
       async requestAsync(opts, reAuthRetried = false) {
         try {
-          const r2 = await this.getRequestMetadataAsync();
+          let requestUrl;
+          if (this.universeDomain !== authclient_1.DEFAULT_UNIVERSE && (opts.url || opts.baseURL)) {
+            const rawUrl = (opts.url || "").toString();
+            try {
+              const parsed = opts.baseURL ? new URL(rawUrl, opts.baseURL.toString()) : new URL(rawUrl);
+              requestUrl = `${parsed.origin}/`;
+            } catch {
+              requestUrl = rawUrl || opts.baseURL?.toString();
+            }
+          }
+          const r2 = await this.getRequestMetadataAsync(requestUrl);
           opts.headers = gaxios_1.Gaxios.mergeHeaders(opts.headers);
           this.addUserProjectAndAuthHeaders(opts.headers, r2.headers);
           if (this.apiKey) {
@@ -31767,7 +32436,7 @@ var require_oauth2client = __commonJS({
           throw new Error("This method accepts an options object as the first parameter, which includes the idToken, audience, and maxExpiry.");
         }
         if (callback) {
-          this.verifyIdTokenAsync(options).then((r2) => callback(null, r2), callback);
+          void this.verifyIdTokenAsync(options).then((r2) => callback(null, r2), callback);
         } else {
           return this.verifyIdTokenAsync(options);
         }
@@ -31776,8 +32445,9 @@ var require_oauth2client = __commonJS({
         if (!options.idToken) {
           throw new Error("The verifyIdToken method requires an ID Token");
         }
+        const audience = options.audience ?? this._clientId;
         const response = await this.getFederatedSignonCertsAsync();
-        const login = await this.verifySignedJwtWithCertsAsync(options.idToken, response.certs, options.audience, this.issuers, options.maxExpiry);
+        const login = await this.verifySignedJwtWithCertsAsync(options.idToken, response.certs, audience, this.issuers, options.maxExpiry);
         return login;
       }
       /**
@@ -31795,7 +32465,7 @@ var require_oauth2client = __commonJS({
             "content-type": "application/x-www-form-urlencoded;charset=UTF-8",
             authorization: `Bearer ${accessToken}`
           },
-          url: this.endpoints.tokenInfoUrl.toString()
+          url: this.getEndpoint("tokenInfoUrl")
         });
         const info = Object.assign({
           expiry_date: (/* @__PURE__ */ new Date()).getTime() + data.expires_in * 1e3,
@@ -31807,7 +32477,7 @@ var require_oauth2client = __commonJS({
       }
       getFederatedSignonCerts(callback) {
         if (callback) {
-          this.getFederatedSignonCertsAsync().then((r2) => callback(null, r2.certs, r2.res), callback);
+          void this.getFederatedSignonCertsAsync().then((r2) => callback(null, r2.certs, r2.res), callback);
         } else {
           return this.getFederatedSignonCertsAsync();
         }
@@ -31872,7 +32542,7 @@ var require_oauth2client = __commonJS({
       }
       getIapPublicKeys(callback) {
         if (callback) {
-          this.getIapPublicKeysAsync().then((r2) => callback(null, r2.pubkeys, r2.res), callback);
+          void this.getIapPublicKeysAsync().then((r2) => callback(null, r2.pubkeys, r2.res), callback);
         } else {
           return this.getIapPublicKeysAsync();
         }
@@ -32030,10 +32700,10 @@ var require_computeclient = __commonJS({
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.Compute = void 0;
-    var gaxios_1 = require_src2();
-    var gcpMetadata = require_src4();
+    var gaxios_1 = require_src4();
+    var gcpMetadata = require_src6();
     var oauth2client_1 = require_oauth2client();
-    var Compute = class extends oauth2client_1.OAuth2Client {
+    var Compute2 = class extends oauth2client_1.OAuth2Client {
       serviceAccountEmail;
       scopes;
       /**
@@ -32112,7 +32782,7 @@ var require_computeclient = __commonJS({
         }
       }
     };
-    exports2.Compute = Compute;
+    exports2.Compute = Compute2;
   }
 });
 
@@ -32170,7 +32840,7 @@ var require_envDetect = __commonJS({
     exports2.GCPEnv = void 0;
     exports2.clear = clear;
     exports2.getEnv = getEnv;
-    var gcpMetadata = require_src4();
+    var gcpMetadata = require_src6();
     var GCPEnv;
     (function(GCPEnv2) {
       GCPEnv2["APP_ENGINE"] = "APP_ENGINE";
@@ -32922,7 +33592,14 @@ var require_getCredentials = __commonJS({
         if (!privateKey || !clientEmail) {
           throw new errorWithCode_1.ErrorWithCode("private_key and client_email are required.", "MISSING_CREDENTIALS");
         }
-        return { privateKey, clientEmail };
+        const credentials = { privateKey, clientEmail };
+        if (body.private_key_id !== void 0) {
+          credentials.privateKeyId = body.private_key_id;
+        }
+        if (body.universe_domain !== void 0) {
+          credentials.universeDomain = body.universe_domain;
+        }
+        return credentials;
       }
     };
     var PemCredentialsProvider = class {
@@ -32986,6 +33663,7 @@ var require_tokenHandler = __commonJS({
     exports2.TokenHandler = void 0;
     var getToken_1 = require_getToken();
     var getCredentials_1 = require_getCredentials();
+    var authclient_1 = require_authclient();
     var TokenHandler = class {
       /** The cached access token. */
       token;
@@ -33014,6 +33692,13 @@ var require_tokenHandler = __commonJS({
           const credentials = await (0, getCredentials_1.getCredentials)(this.tokenOptions.keyFile);
           this.tokenOptions.key = credentials.privateKey;
           this.tokenOptions.email = credentials.clientEmail;
+          this.tokenOptions.iss = this.tokenOptions.iss || credentials.clientEmail;
+          if (!this.tokenOptions.universeDomain && credentials.universeDomain) {
+            this.tokenOptions.universeDomain = credentials.universeDomain;
+          }
+        }
+        if (this.tokenOptions.universeDomain && this.tokenOptions.universeDomain !== authclient_1.DEFAULT_UNIVERSE) {
+          throw new RangeError(`GoogleToken is not supported in universes other than ${authclient_1.DEFAULT_UNIVERSE}.`);
         }
       }
       /**
@@ -33034,10 +33719,9 @@ var require_tokenHandler = __commonJS({
        * @returns true if the token has expired, false otherwise.
        */
       hasExpired() {
-        const now = (/* @__PURE__ */ new Date()).getTime();
         if (this.token && this.tokenExpiresAt) {
-          const now2 = (/* @__PURE__ */ new Date()).getTime();
-          return now2 >= this.tokenExpiresAt;
+          const now = (/* @__PURE__ */ new Date()).getTime();
+          return now >= this.tokenExpiresAt;
         }
         return true;
       }
@@ -33093,7 +33777,7 @@ var require_googleToken = __commonJS({
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.GoogleToken = void 0;
-    var gaxios_1 = require_src2();
+    var gaxios_1 = require_src4();
     var tokenHandler_1 = require_tokenHandler();
     var revokeToken_1 = require_revokeToken();
     var GoogleToken = class {
@@ -33265,6 +33949,15 @@ var require_jwtaccess = __commonJS({
         if (cachedToken && cachedToken.expiration - now > this.eagerRefreshThresholdMillis) {
           return new Headers(cachedToken.headers);
         }
+        return this.mintToken(url2, additionalClaims, scopes).headers;
+      }
+      /**
+       * Signs a fresh self-signed JWT and updates the cache.
+       *
+       * @internal
+       */
+      mintToken(url2, additionalClaims, scopes) {
+        const key = this.getCachedKey(url2, scopes);
         const iat = Math.floor(Date.now() / 1e3);
         const exp = _JWTAccess.getExpirationTime(iat);
         let defaultClaims;
@@ -33299,11 +33992,12 @@ var require_jwtaccess = __commonJS({
         const payload = Object.assign(defaultClaims, additionalClaims);
         const signedJWT = jws.sign({ header, payload, secret: this.key });
         const headers = new Headers({ authorization: `Bearer ${signedJWT}` });
+        const expiryDate = exp * 1e3;
         this.cache.set(key, {
-          expiration: exp * 1e3,
+          expiration: expiryDate,
           headers
         });
-        return headers;
+        return { token: signedJWT, expiryDate, headers };
       }
       /**
        * Returns an expiration time for the JWT token.
@@ -33336,7 +34030,7 @@ var require_jwtaccess = __commonJS({
       }
       fromStream(inputStream, callback) {
         if (callback) {
-          this.fromStreamAsync(inputStream).then(() => callback(), callback);
+          void this.fromStreamAsync(inputStream).then(() => callback(), callback);
         } else {
           return this.fromStreamAsync(inputStream);
         }
@@ -33374,6 +34068,7 @@ var require_jwtclient = __commonJS({
     var jwtaccess_1 = require_jwtaccess();
     var oauth2client_1 = require_oauth2client();
     var authclient_1 = require_authclient();
+    var util_1 = require_util10();
     var JWT = class _JWT extends oauth2client_1.OAuth2Client {
       email;
       keyFile;
@@ -33385,9 +34080,14 @@ var require_jwtclient = __commonJS({
       subject;
       gtoken;
       additionalClaims;
+      /**
+       * Whether to use self-signed JWTs when scopes are set. Ignored in
+       * non-default universes, where self-signed JWTs are always used.
+       */
       useJWTAccessWithScope;
       defaultServicePath;
       access;
+      hasExplicitUniverseDomain;
       /**
        * JWT service account credentials.
        *
@@ -33404,6 +34104,7 @@ var require_jwtclient = __commonJS({
         this.scopes = options.scopes;
         this.subject = options.subject;
         this.additionalClaims = options.additionalClaims;
+        this.hasExplicitUniverseDomain = !!(0, util_1.originalOrCamelOptions)(options).get("universe_domain");
         this.credentials = { refresh_token: "jwt-placeholder", expiry_date: 1 };
       }
       /**
@@ -33414,7 +34115,54 @@ var require_jwtclient = __commonJS({
       createScoped(scopes) {
         const jwt = new _JWT(this);
         jwt.scopes = scopes;
+        jwt.hasExplicitUniverseDomain = this.hasExplicitUniverseDomain;
         return jwt;
+      }
+      assertNoDomainWideDelegationInNonDefaultUniverse() {
+        if (this.subject && this.universeDomain !== authclient_1.DEFAULT_UNIVERSE) {
+          throw new RangeError(`Service Account user is configured for the credential. Domain-wide delegation is not supported in universes other than ${authclient_1.DEFAULT_UNIVERSE}.`);
+        }
+      }
+      assertNoIdTokenInNonDefaultUniverse() {
+        if (this.universeDomain !== authclient_1.DEFAULT_UNIVERSE) {
+          throw new RangeError(`ServiceAccountCredentials does not support getting an ID token in universes other than ${authclient_1.DEFAULT_UNIVERSE}.`);
+        }
+      }
+      get hasTargetAudience() {
+        return Boolean(this.additionalClaims && "target_audience" in this.additionalClaims && this.additionalClaims.target_audience);
+      }
+      getEffectiveUrl(url2) {
+        return this.defaultServicePath ? `https://${this.defaultServicePath}/` : url2 ?? void 0;
+      }
+      applyCredentialUniverseDomain(universeDomain) {
+        if (!this.hasExplicitUniverseDomain && universeDomain) {
+          this.universeDomain = universeDomain;
+        }
+      }
+      async ensureKeyLoaded(jsonOnly = false) {
+        if (this.key || !this.keyFile) {
+          return;
+        }
+        if (jsonOnly && !this.keyFile.endsWith(".json")) {
+          return;
+        }
+        const creds = await (0, getCredentials_1.getCredentials)(this.keyFile);
+        this.key = creds.privateKey;
+        this.keyId = this.keyId || creds.privateKeyId;
+        this.email = this.email || creds.clientEmail;
+        this.applyCredentialUniverseDomain(creds.universeDomain);
+      }
+      getJwtAccess() {
+        if (!this.access) {
+          this.access = new jwtaccess_1.JWTAccess(this.email, this.key, this.keyId, this.eagerRefreshThresholdMillis);
+        }
+        return this.access;
+      }
+      async requestAsync(opts, reAuthRetried = false) {
+        if (!this.apiKey) {
+          await this.ensureKeyLoaded(true);
+        }
+        return super.requestAsync(opts, reAuthRetried);
       }
       /**
        * Obtains the metadata to be sent with the request.
@@ -33422,13 +34170,14 @@ var require_jwtclient = __commonJS({
        * @param url the URI being authorized.
        */
       async getRequestMetadataAsync(url2) {
-        url2 = this.defaultServicePath ? `https://${this.defaultServicePath}/` : url2;
-        const useSelfSignedJWT = !this.hasUserScopes() && url2 || this.useJWTAccessWithScope && this.hasAnyScopes() || this.universeDomain !== authclient_1.DEFAULT_UNIVERSE;
-        if (this.subject && this.universeDomain !== authclient_1.DEFAULT_UNIVERSE) {
-          throw new RangeError(`Service Account user is configured for the credential. Domain-wide delegation is not supported in universes other than ${authclient_1.DEFAULT_UNIVERSE}`);
+        url2 = this.getEffectiveUrl(url2);
+        if (!this.apiKey && (url2 || this.hasAnyScopes() || this.universeDomain !== authclient_1.DEFAULT_UNIVERSE)) {
+          await this.ensureKeyLoaded(true);
         }
+        const useSelfSignedJWT = !this.hasUserScopes() && url2 || this.useJWTAccessWithScope && this.hasAnyScopes() || this.universeDomain !== authclient_1.DEFAULT_UNIVERSE;
+        this.assertNoDomainWideDelegationInNonDefaultUniverse();
         if (!this.apiKey && useSelfSignedJWT) {
-          if (this.additionalClaims && this.additionalClaims.target_audience) {
+          if (this.hasTargetAudience) {
             const { tokens } = await this.refreshToken();
             return {
               headers: this.addSharedMetadataHeaders(new Headers({
@@ -33436,9 +34185,8 @@ var require_jwtclient = __commonJS({
               }))
             };
           } else {
-            if (!this.access) {
-              this.access = new jwtaccess_1.JWTAccess(this.email, this.key, this.keyId, this.eagerRefreshThresholdMillis);
-            }
+            await this.ensureKeyLoaded();
+            const access2 = this.getJwtAccess();
             let scopes;
             if (this.hasUserScopes()) {
               scopes = this.scopes;
@@ -33446,7 +34194,7 @@ var require_jwtclient = __commonJS({
               scopes = this.defaultScopes;
             }
             const useScopes = this.useJWTAccessWithScope || this.universeDomain !== authclient_1.DEFAULT_UNIVERSE;
-            const headers = await this.access.getRequestHeaders(
+            const headers = await access2.getRequestHeaders(
               url2 ?? void 0,
               this.additionalClaims,
               // Scopes take precedent over audience for signing,
@@ -33467,6 +34215,9 @@ var require_jwtclient = __commonJS({
        * @param targetAudience the audience for the fetched ID token.
        */
       async fetchIdToken(targetAudience) {
+        await this.ensureKeyLoaded(true);
+        this.assertNoDomainWideDelegationInNonDefaultUniverse();
+        this.assertNoIdTokenInNonDefaultUniverse();
         const gtoken = new googleToken_1.GoogleToken({
           iss: this.email,
           sub: this.subject,
@@ -33474,7 +34225,8 @@ var require_jwtclient = __commonJS({
           keyFile: this.keyFile,
           key: this.key,
           additionalClaims: { target_audience: targetAudience },
-          transporter: this.transporter
+          transporter: this.transporter,
+          universeDomain: this.universeDomain
         });
         await gtoken.getToken({
           forceRefresh: true
@@ -33505,7 +34257,7 @@ var require_jwtclient = __commonJS({
       }
       authorize(callback) {
         if (callback) {
-          this.authorizeAsync().then((r2) => callback(null, r2), callback);
+          void this.authorizeAsync().then((r2) => callback(null, r2), callback);
         } else {
           return this.authorizeAsync();
         }
@@ -33517,8 +34269,10 @@ var require_jwtclient = __commonJS({
         }
         this.credentials = result.tokens;
         this.credentials.refresh_token = "jwt-placeholder";
-        this.key = this.gtoken.googleTokenOptions?.key;
-        this.email = this.gtoken.googleTokenOptions?.iss;
+        if (this.gtoken) {
+          this.key = this.gtoken.googleTokenOptions?.key;
+          this.email = this.gtoken.googleTokenOptions?.iss;
+        }
         return result.tokens;
       }
       /**
@@ -33527,6 +34281,21 @@ var require_jwtclient = __commonJS({
        * @private
        */
       async refreshTokenNoCache() {
+        await this.ensureKeyLoaded(this.universeDomain === authclient_1.DEFAULT_UNIVERSE);
+        if (this.universeDomain !== authclient_1.DEFAULT_UNIVERSE) {
+          this.assertNoDomainWideDelegationInNonDefaultUniverse();
+          if (this.hasTargetAudience) {
+            this.assertNoIdTokenInNonDefaultUniverse();
+          }
+          const { token: token2, expiryDate } = this.getJwtAccess().mintToken(this.getEffectiveUrl(), this.additionalClaims, this.hasUserScopes() ? this.scopes : this.defaultScopes);
+          const tokens2 = {
+            access_token: token2,
+            token_type: "Bearer",
+            expiry_date: expiryDate
+          };
+          this.emit("tokens", tokens2);
+          return { res: null, tokens: tokens2 };
+        }
         const gtoken = this.createGToken();
         const token = await gtoken.getToken({
           forceRefresh: this.isTokenExpiring()
@@ -33552,7 +34321,8 @@ var require_jwtclient = __commonJS({
             keyFile: this.keyFile,
             key: this.key,
             additionalClaims: this.additionalClaims,
-            transporter: this.transporter
+            transporter: this.transporter,
+            universeDomain: this.universeDomain
           });
         }
         return this.gtoken;
@@ -33580,11 +34350,11 @@ var require_jwtclient = __commonJS({
         this.keyId = json.private_key_id;
         this.projectId = json.project_id;
         this.quotaProjectId = json.quota_project_id;
-        this.universeDomain = json.universe_domain || this.universeDomain;
+        this.applyCredentialUniverseDomain(json.universe_domain);
       }
       fromStream(inputStream, callback) {
         if (callback) {
-          this.fromStreamAsync(inputStream).then(() => callback(), callback);
+          void this.fromStreamAsync(inputStream).then(() => callback(), callback);
         } else {
           return this.fromStreamAsync(inputStream);
         }
@@ -33681,7 +34451,7 @@ var require_refreshclient = __commonJS({
       async fetchIdToken(targetAudience) {
         const opts = {
           ..._UserRefreshClient.RETRY_CONFIG,
-          url: this.endpoints.oauth2TokenUrl,
+          url: this.getEndpoint("oauth2TokenUrl"),
           method: "POST",
           data: new URLSearchParams({
             client_id: this._clientId,
@@ -33726,7 +34496,7 @@ var require_refreshclient = __commonJS({
       }
       fromStream(inputStream, callback) {
         if (callback) {
-          this.fromStreamAsync(inputStream).then(() => callback(), callback);
+          void this.fromStreamAsync(inputStream).then(() => callback(), callback);
         } else {
           return this.fromStreamAsync(inputStream);
         }
@@ -33770,7 +34540,7 @@ var require_impersonated = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.Impersonated = exports2.IMPERSONATED_ACCOUNT_TYPE = void 0;
     var oauth2client_1 = require_oauth2client();
-    var gaxios_1 = require_src2();
+    var gaxios_1 = require_src4();
     var util_1 = require_util10();
     exports2.IMPERSONATED_ACCOUNT_TYPE = "impersonated_service_account";
     var Impersonated = class _Impersonated extends oauth2client_1.OAuth2Client {
@@ -33821,6 +34591,9 @@ var require_impersonated = __commonJS({
        */
       constructor(options = {}) {
         super(options);
+        if (!(0, util_1.isAdcWarningSuppressed)()) {
+          console.warn("The `Impersonated` constructor does not validate the credential configuration. A security risk occurs when a credential configuration configured with malicious URLs is used. When the credential configuration is accepted from an untrusted source, you should validate it before using it with this method. For more details, see https://cloud.google.com/docs/authentication/external/externally-sourced-credentials.");
+        }
         this.credentials = {
           expiry_date: 1,
           refresh_token: "impersonated-placeholder"
@@ -33847,7 +34620,6 @@ var require_impersonated = __commonJS({
        * @returns A {@link SignBlobResponse} denoting the keyID and signedBlob in base64 string
        */
       async sign(blobToSign) {
-        await this.sourceClient.getAccessToken();
         const name = `projects/-/serviceAccounts/${this.targetPrincipal}`;
         const u = `${this.endpoint}/v1/${name}:signBlob`;
         const body = {
@@ -33871,7 +34643,6 @@ var require_impersonated = __commonJS({
        */
       async refreshToken() {
         try {
-          await this.sourceClient.getAccessToken();
           const name = "projects/-/serviceAccounts/" + this.targetPrincipal;
           const u = `${this.endpoint}/v1/${name}:generateAccessToken`;
           const body = {
@@ -33920,7 +34691,6 @@ var require_impersonated = __commonJS({
        * @return an OpenID Connect ID token
        */
       async fetchIdToken(targetAudience, options) {
-        await this.sourceClient.getAccessToken();
         const name = `projects/-/serviceAccounts/${this.targetPrincipal}`;
         const u = `${this.endpoint}/v1/${name}:generateIdToken`;
         const body = {
@@ -33949,7 +34719,7 @@ var require_oauth2common = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.OAuthClientAuthHandler = void 0;
     exports2.getErrorFromOAuthErrorResponse = getErrorFromOAuthErrorResponse;
-    var gaxios_1 = require_src2();
+    var gaxios_1 = require_src4();
     var crypto_1 = require_crypto3();
     var METHODS_SUPPORTING_REQUEST_BODY = ["PUT", "POST", "PATCH"];
     var OAuthClientAuthHandler = class {
@@ -34096,7 +34866,7 @@ var require_stscredentials = __commonJS({
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.StsCredentials = void 0;
-    var gaxios_1 = require_src2();
+    var gaxios_1 = require_src4();
     var authclient_1 = require_authclient();
     var oauth2common_1 = require_oauth2common();
     var util_1 = require_util10();
@@ -34184,7 +34954,7 @@ var require_baseexternalclient = __commonJS({
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.BaseExternalAccountClient = exports2.CLOUD_RESOURCE_MANAGER = exports2.EXTERNAL_ACCOUNT_TYPE = exports2.EXPIRATION_TIME_OFFSET = void 0;
-    var gaxios_1 = require_src2();
+    var gaxios_1 = require_src4();
     var stream = require("stream");
     var authclient_1 = require_authclient();
     var sts = require_stscredentials();
@@ -34876,7 +35646,7 @@ var require_identitypoolclient = __commonJS({
     var urlsubjecttokensupplier_1 = require_urlsubjecttokensupplier();
     var certificatesubjecttokensupplier_1 = require_certificatesubjecttokensupplier();
     var stscredentials_1 = require_stscredentials();
-    var gaxios_1 = require_src2();
+    var gaxios_1 = require_src4();
     var IdentityPoolClient = class _IdentityPoolClient extends baseexternalclient_1.BaseExternalAccountClient {
       subjectTokenSupplier;
       /**
@@ -34982,7 +35752,7 @@ var require_awsrequestsigner = __commonJS({
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.AwsRequestSigner = void 0;
-    var gaxios_1 = require_src2();
+    var gaxios_1 = require_src4();
     var crypto_1 = require_crypto3();
     var AWS_ALGORITHM = "AWS4-HMAC-SHA256";
     var AWS_REQUEST_TYPE = "aws4_request";
@@ -35076,7 +35846,7 @@ var require_awsrequestsigner = __commonJS({
     async function generateAuthenticationHeaderMap(options) {
       const additionalAmzHeaders = gaxios_1.Gaxios.mergeHeaders(options.additionalAmzHeaders);
       const requestPayload = options.requestPayload || "";
-      const serviceName = options.host.split(".")[0];
+      const serviceName = options.host.split(".")[0].replace(/-fips$/, "");
       const now = /* @__PURE__ */ new Date();
       const amzDate = now.toISOString().replace(/[-:]/g, "").replace(/\.[0-9]+/, "");
       const dateStamp = now.toISOString().replace(/[-]/g, "").replace(/T.*/, "");
@@ -35291,7 +36061,7 @@ var require_awsclient = __commonJS({
     var baseexternalclient_1 = require_baseexternalclient();
     var defaultawssecuritycredentialssupplier_1 = require_defaultawssecuritycredentialssupplier();
     var util_1 = require_util10();
-    var gaxios_1 = require_src2();
+    var gaxios_1 = require_src4();
     var AwsClient = class _AwsClient extends baseexternalclient_1.BaseExternalAccountClient {
       environmentId;
       awsSecurityCredentialsSupplier;
@@ -35804,6 +36574,7 @@ var require_externalclient = __commonJS({
     var identitypoolclient_1 = require_identitypoolclient();
     var awsclient_1 = require_awsclient();
     var pluggable_auth_client_1 = require_pluggable_auth_client();
+    var util_1 = require_util10();
     var ExternalAccountClient = class {
       constructor() {
         throw new Error("ExternalAccountClients should be initialized via: ExternalAccountClient.fromJSON(), directly via explicit constructors, eg. new AwsClient(options), new IdentityPoolClient(options), newPluggableAuthClientOptions, or via new GoogleAuth(options).getClient()");
@@ -35826,6 +36597,9 @@ var require_externalclient = __commonJS({
        *   provided do not correspond to an external account credential.
        */
       static fromJSON(options) {
+        if (!(0, util_1.isAdcWarningSuppressed)()) {
+          console.warn("The `fromJSON` method does not validate the credential configuration. A security risk occurs when a credential configuration configured with malicious URLs is used. When the credential configuration is accepted from an untrusted source, you should validate it before using it with this method. For more details, see https://cloud.google.com/docs/authentication/external/externally-sourced-credentials.");
+        }
         if (options && options.type === baseexternalclient_1.EXTERNAL_ACCOUNT_TYPE) {
           if (options.credential_source?.environment_id) {
             return new awsclient_1.AwsClient(options);
@@ -35851,7 +36625,7 @@ var require_externalAccountAuthorizedUserClient = __commonJS({
     exports2.ExternalAccountAuthorizedUserClient = exports2.EXTERNAL_ACCOUNT_AUTHORIZED_USER_TYPE = void 0;
     var authclient_1 = require_authclient();
     var oauth2common_1 = require_oauth2common();
-    var gaxios_1 = require_src2();
+    var gaxios_1 = require_src4();
     var stream = require("stream");
     var baseexternalclient_1 = require_baseexternalclient();
     exports2.EXTERNAL_ACCOUNT_AUTHORIZED_USER_TYPE = "external_account_authorized_user";
@@ -36234,10 +37008,23 @@ var require_gdchclient = __commonJS({
         const encodedSignature = this.base64UrlEncode(signature);
         return `${signingInput}.${encodedSignature}`;
       }
+      isHostOrSubdomain(hostname, domain) {
+        return hostname === domain || hostname.endsWith(`.${domain}`);
+      }
       async requestAsync(opts, retry = false) {
         if (this.caCertPath && !opts.agent) {
           const url2 = (opts.url || "").toString();
-          if (!url2.includes("googleapis.com") && !url2.includes("google.com")) {
+          let isPublicGoogleHost = false;
+          if (url2 || opts.baseURL) {
+            try {
+              const parsedUrl = opts.baseURL ? new URL(url2, opts.baseURL.toString()) : new URL(url2);
+              const hostname = parsedUrl.hostname.toLowerCase().replace(/\.$/, "");
+              isPublicGoogleHost = !this.isHostOrSubdomain(hostname, "gdch.google.com") && !this.isHostOrSubdomain(hostname, "gdc.google.com") && (this.isHostOrSubdomain(hostname, "googleapis.com") || this.isHostOrSubdomain(hostname, "google.com"));
+            } catch {
+              isPublicGoogleHost = false;
+            }
+          }
+          if (!isPublicGoogleHost) {
             opts.agent = await this.getCaAgent();
           }
         }
@@ -36321,8 +37108,8 @@ var require_googleauth = __commonJS({
     exports2.GoogleAuth = exports2.GoogleAuthExceptionMessages = void 0;
     var child_process_1 = require("child_process");
     var fs6 = require("fs");
-    var gaxios_1 = require_src2();
-    var gcpMetadata = require_src4();
+    var gaxios_1 = require_src4();
+    var gcpMetadata = require_src6();
     var os4 = require("os");
     var path2 = require("path");
     var crypto_1 = require_crypto3();
@@ -36369,6 +37156,7 @@ var require_googleauth = __commonJS({
        * A pending {@link AuthClient}. Used for concurrent {@link GoogleAuth.getClient} calls.
        */
       #pendingAuthClient = null;
+      #loadedJsonContent = /* @__PURE__ */ new WeakMap();
       /**
        * Scopes populated by the client library by default. We differentiate between
        * these and user defined scopes when deciding whether to use a self-signed JWT.
@@ -36392,9 +37180,15 @@ var require_googleauth = __commonJS({
         this._cachedProjectId = opts.projectId || null;
         this.cachedCredential = opts.authClient || null;
         this.keyFilename = opts.keyFilename || opts.keyFile;
+        if (this.keyFilename) {
+          console.warn("The `keyFilename` option is deprecated. Please use the `auth` object constructor instead. For more details, see https://cloud.google.com/docs/authentication/external/externally-sourced-credentials.");
+        }
         this.scopes = opts.scopes;
         this.clientOptions = opts.clientOptions || {};
         this.jsonContent = opts.credentials || null;
+        if (this.jsonContent) {
+          console.warn("The `credentials` option is deprecated. Please use the `auth` object constructor instead. For more details, see https://cloud.google.com/docs/authentication/external/externally-sourced-credentials.");
+        }
         this.apiKey = opts.apiKey || this.clientOptions.apiKey || null;
         if (this.apiKey && (this.jsonContent || this.clientOptions.credentials)) {
           throw new RangeError(exports2.GoogleAuthExceptionMessages.API_KEY_WITH_CREDENTIALS);
@@ -36407,13 +37201,13 @@ var require_googleauth = __commonJS({
       // variables are set on the JWT client in order to indicate the type of library,
       // and sign the JWT with the correct audience and scopes (if not supplied).
       setGapicJWTValues(client) {
-        client.defaultServicePath = this.defaultServicePath;
-        client.useJWTAccessWithScope = this.useJWTAccessWithScope;
-        client.defaultScopes = this.defaultScopes;
+        client.defaultServicePath ??= this.defaultServicePath;
+        client.useJWTAccessWithScope ??= this.useJWTAccessWithScope;
+        client.defaultScopes ??= this.defaultScopes;
       }
       getProjectId(callback) {
         if (callback) {
-          this.getProjectIdAsync().then((r2) => callback(null, r2), callback);
+          void this.getProjectIdAsync().then((r2) => callback(null, r2), callback);
         } else {
           return this.getProjectIdAsync();
         }
@@ -36426,9 +37220,9 @@ var require_googleauth = __commonJS({
        *
        * @returns Promise that resolves with project id (or `null`)
        */
-      async getProjectIdOptional() {
+      async getProjectIdOptional(pendingCredential) {
         try {
-          return await this.getProjectId();
+          return await this.getProjectIdAsync(pendingCredential);
         } catch (e2) {
           if (e2 instanceof Error && e2.message === exports2.GoogleAuthExceptionMessages.NO_PROJECT_ID_FOUND) {
             return null;
@@ -36448,13 +37242,19 @@ var require_googleauth = __commonJS({
        *
        * @returns projectId
        */
-      async findAndCacheProjectId() {
+      async findAndCacheProjectId(pendingCredential) {
         let projectId = null;
+        let activeCredential = pendingCredential || this.cachedCredential || void 0;
         projectId ||= await this.getProductionProjectId();
-        projectId ||= await this.getFileProjectId();
+        if (!projectId) {
+          if (!activeCredential && !this.keyFilename) {
+            activeCredential = await this._tryGetApplicationCredentialsFromEnvironmentVariable({ ...this.clientOptions }, false);
+          }
+          projectId ||= await this.getFileProjectId(activeCredential);
+        }
         projectId ||= await this.getDefaultServiceProjectId();
         projectId ||= await this.getGCEProjectId();
-        projectId ||= await this.getExternalAccountClientProjectId();
+        projectId ||= await this.getExternalAccountClientProjectId(activeCredential);
         if (projectId) {
           this._cachedProjectId = projectId;
           return projectId;
@@ -36462,12 +37262,15 @@ var require_googleauth = __commonJS({
           throw new Error(exports2.GoogleAuthExceptionMessages.NO_PROJECT_ID_FOUND);
         }
       }
-      async getProjectIdAsync() {
+      async getProjectIdAsync(pendingCredential) {
         if (this._cachedProjectId) {
           return this._cachedProjectId;
         }
         if (!this._findProjectIdPromise) {
-          this._findProjectIdPromise = this.findAndCacheProjectId();
+          this._findProjectIdPromise = this.findAndCacheProjectId(pendingCredential).catch((e2) => {
+            this._findProjectIdPromise = void 0;
+            throw e2;
+          });
         }
         return this._findProjectIdPromise;
       }
@@ -36504,8 +37307,12 @@ var require_googleauth = __commonJS({
         let universeDomain = (0, util_1.originalOrCamelOptions)(this.clientOptions).get("universe_domain");
         try {
           universeDomain ??= (await this.getClient()).universeDomain;
-        } catch {
-          universeDomain ??= authclient_1.DEFAULT_UNIVERSE;
+        } catch (e2) {
+          if (e2 instanceof Error && e2.message === exports2.GoogleAuthExceptionMessages.NO_ADC_FOUND) {
+            universeDomain = authclient_1.DEFAULT_UNIVERSE;
+          } else {
+            throw e2;
+          }
         }
         return universeDomain;
       }
@@ -36524,7 +37331,7 @@ var require_googleauth = __commonJS({
           options = optionsOrCallback;
         }
         if (callback) {
-          this.getApplicationDefaultAsync(options).then((r2) => callback(null, r2.credential, r2.projectId), callback);
+          void this.getApplicationDefaultAsync(options).then((r2) => callback(null, r2.credential, r2.projectId), callback);
         } else {
           return this.getApplicationDefaultAsync(options);
         }
@@ -36533,17 +37340,14 @@ var require_googleauth = __commonJS({
         if (this.cachedCredential) {
           return await this.#prepareAndCacheClient(this.cachedCredential, null);
         }
-        let credential;
-        credential = await this._tryGetApplicationCredentialsFromEnvironmentVariable(options);
-        if (credential) {
-          if (credential instanceof jwtclient_1.JWT) {
-            credential.scopes = this.scopes;
-          } else if (credential instanceof baseexternalclient_1.BaseExternalAccountClient) {
-            credential.scopes = this.getAnyScopes();
-          }
-          return await this.#prepareAndCacheClient(credential);
+        const mergedOptions = {
+          ...this.clientOptions,
+          ...options
+        };
+        if (options?.universeDomain && !options.universe_domain) {
+          delete mergedOptions.universe_domain;
         }
-        credential = await this._tryGetApplicationCredentialsFromWellKnownFile(options);
+        const credential = await this._tryGetApplicationCredentialsFromEnvironmentVariable(mergedOptions, false) || await this._tryGetApplicationCredentialsFromWellKnownFile(mergedOptions, false);
         if (credential) {
           if (credential instanceof jwtclient_1.JWT) {
             credential.scopes = this.scopes;
@@ -36553,15 +37357,19 @@ var require_googleauth = __commonJS({
           return await this.#prepareAndCacheClient(credential);
         }
         if (await this._checkIsGCE()) {
-          options.scopes = this.getAnyScopes();
-          return await this.#prepareAndCacheClient(new computeclient_1.Compute(options));
+          mergedOptions.scopes = this.getAnyScopes();
+          return await this.#prepareAndCacheClient(new computeclient_1.Compute(mergedOptions));
         }
         throw new Error(exports2.GoogleAuthExceptionMessages.NO_ADC_FOUND);
       }
       async #prepareAndCacheClient(credential, quotaProjectIdOverride = process.env["GOOGLE_CLOUD_QUOTA_PROJECT"] || null) {
-        const projectId = await this.getProjectIdOptional();
+        const projectId = await this.getProjectIdOptional(credential);
         if (quotaProjectIdOverride) {
           credential.quotaProjectId = quotaProjectIdOverride;
+        }
+        const loadedJson = this.#loadedJsonContent.get(credential);
+        if (loadedJson) {
+          this.jsonContent = loadedJson;
         }
         this.cachedCredential = credential;
         return { credential, projectId };
@@ -36585,13 +37393,13 @@ var require_googleauth = __commonJS({
        * @returns Promise that resolves with the OAuth2Client or null.
        * @api private
        */
-      async _tryGetApplicationCredentialsFromEnvironmentVariable(options) {
+      async _tryGetApplicationCredentialsFromEnvironmentVariable(options, cacheCredential = true) {
         const credentialsPath = process.env["GOOGLE_APPLICATION_CREDENTIALS"] || process.env["google_application_credentials"];
         if (!credentialsPath || credentialsPath.length === 0) {
           return null;
         }
         try {
-          return await this._getApplicationCredentialsFromFilePath(credentialsPath, options);
+          return await this._getApplicationCredentialsFromFilePath(credentialsPath, options, cacheCredential);
         } catch (e2) {
           if (e2 instanceof Error) {
             e2.message = `Unable to read the credential file specified by the GOOGLE_APPLICATION_CREDENTIALS environment variable: ${e2.message}`;
@@ -36604,7 +37412,7 @@ var require_googleauth = __commonJS({
        * @return Promise that resolves with the OAuth2Client or null.
        * @api private
        */
-      async _tryGetApplicationCredentialsFromWellKnownFile(options) {
+      async _tryGetApplicationCredentialsFromWellKnownFile(options, cacheCredential = true) {
         let configDir = process.env["CLOUDSDK_CONFIG"];
         if (!configDir) {
           if (this._isWindows()) {
@@ -36625,7 +37433,7 @@ var require_googleauth = __commonJS({
         if (!fs6.existsSync(location)) {
           return null;
         }
-        const client = await this._getApplicationCredentialsFromFilePath(location, options);
+        const client = await this._getApplicationCredentialsFromFilePath(location, options, cacheCredential);
         return client;
       }
       /**
@@ -36634,7 +37442,7 @@ var require_googleauth = __commonJS({
        * @returns Promise that resolves with the OAuth2Client
        * @api private
        */
-      async _getApplicationCredentialsFromFilePath(filePath, options = {}) {
+      async _getApplicationCredentialsFromFilePath(filePath, options = {}, cacheCredential = true) {
         if (!filePath || filePath.length === 0) {
           throw new Error("The file path is invalid.");
         }
@@ -36650,7 +37458,10 @@ var require_googleauth = __commonJS({
           throw err;
         }
         const readStream = fs6.createReadStream(filePath);
-        return this.fromStream(readStream, options);
+        if (!cacheCredential) {
+          return this.fromStreamAsync(readStream, options, true, false);
+        }
+        return (0, util_1.suppressAdcWarning)(() => this.fromStream(readStream, options));
       }
       /**
        * Create a credentials instance using a given impersonated input options.
@@ -36670,7 +37481,7 @@ var require_googleauth = __commonJS({
         if (!json.service_account_impersonation_url) {
           throw new Error("The incoming JSON object does not contain a service_account_impersonation_url field");
         }
-        const sourceClient = this.fromJSON(json.source_credentials);
+        const sourceClient = (0, util_1.suppressFromJsonWarning)(() => this.fromJSON(json.source_credentials));
         if (json.service_account_impersonation_url?.length > 256) {
           throw new RangeError(`Target principal is too long: ${json.service_account_impersonation_url}`);
         }
@@ -36679,8 +37490,10 @@ var require_googleauth = __commonJS({
           throw new RangeError(`Cannot extract target principal from ${json.service_account_impersonation_url}`);
         }
         const targetScopes = (this.scopes || json.scopes || this.defaultScopes) ?? [];
+        const endpoint = new URL(json.service_account_impersonation_url).origin;
         return new impersonated_1.Impersonated({
           ...json,
+          endpoint,
           sourceClient,
           targetPrincipal,
           targetScopes: Array.isArray(targetScopes) ? targetScopes : [targetScopes]
@@ -36730,6 +37543,9 @@ var require_googleauth = __commonJS({
        */
       fromJSON(json, options = {}) {
         let client;
+        if (!(0, util_1.isFromJsonWarningSuppressed)()) {
+          console.warn("The `fromJSON` method is deprecated. Please use the `JWT` constructor instead. For more details, see https://cloud.google.com/docs/authentication/external/externally-sourced-credentials.");
+        }
         const preferredUniverseDomain = (0, util_1.originalOrCamelOptions)(options).get("universe_domain");
         if (json.type === refreshclient_1.USER_REFRESH_ACCOUNT_TYPE) {
           client = new refreshclient_1.UserRefreshClient(options);
@@ -36769,12 +37585,16 @@ var require_googleauth = __commonJS({
        * @returns JWT or UserRefresh Client with data
        */
       _cacheClientFromJSON(json, options) {
-        const client = this.fromJSON(json, options);
+        const client = (0, util_1.suppressFromJsonWarning)(() => this.fromJSON(json, options));
         this.jsonContent = json;
         this.cachedCredential = client;
         return client;
       }
       fromStream(inputStream, optionsOrCallback = {}, callback) {
+        const isADC = (0, util_1.isAdcWarningSuppressed)();
+        if (!isADC) {
+          console.warn("The `fromStream` method is deprecated. Please use the `JWT` constructor with a parsed stream instead. For more details, see https://cloud.google.com/docs/authentication/external/externally-sourced-credentials.");
+        }
         let options = {};
         if (typeof optionsOrCallback === "function") {
           callback = optionsOrCallback;
@@ -36782,12 +37602,12 @@ var require_googleauth = __commonJS({
           options = optionsOrCallback;
         }
         if (callback) {
-          this.fromStreamAsync(inputStream, options).then((r2) => callback(null, r2), callback);
+          void this.fromStreamAsync(inputStream, options, isADC).then((r2) => callback(null, r2), callback);
         } else {
-          return this.fromStreamAsync(inputStream, options);
+          return this.fromStreamAsync(inputStream, options, isADC);
         }
       }
-      fromStreamAsync(inputStream, options) {
+      fromStreamAsync(inputStream, options, isADC = false, cacheCredential = true) {
         return new Promise((resolve, reject) => {
           if (!inputStream) {
             throw new Error("Must pass in a stream containing the Google auth settings.");
@@ -36797,7 +37617,15 @@ var require_googleauth = __commonJS({
             try {
               try {
                 const data = JSON.parse(chunks.join(""));
-                const r2 = this._cacheClientFromJSON(data, options);
+                const createClient = () => {
+                  if (cacheCredential) {
+                    return this._cacheClientFromJSON(data, options);
+                  }
+                  const client = (0, util_1.suppressFromJsonWarning)(() => this.fromJSON(data, options));
+                  this.#loadedJsonContent.set(client, data);
+                  return client;
+                };
+                const r2 = isADC ? (0, util_1.suppressAdcWarning)(createClient) : createClient();
                 return resolve(r2);
               } catch (err) {
                 if (!this.keyFilename)
@@ -36806,7 +37634,9 @@ var require_googleauth = __commonJS({
                   ...this.clientOptions,
                   keyFile: this.keyFilename
                 });
-                this.cachedCredential = client;
+                if (cacheCredential) {
+                  this.cachedCredential = client;
+                }
                 this.setGapicJWTValues(client);
                 return resolve(client);
               }
@@ -36869,9 +37699,10 @@ var require_googleauth = __commonJS({
        * Loads the project id from the GOOGLE_APPLICATION_CREDENTIALS json file.
        * @api private
        */
-      async getFileProjectId() {
-        if (this.cachedCredential) {
-          return this.cachedCredential.projectId;
+      async getFileProjectId(pendingCredential) {
+        const activeCredential = pendingCredential || this.cachedCredential;
+        if (activeCredential) {
+          return activeCredential.projectId;
         }
         if (this.keyFilename) {
           const creds = await this.getClient();
@@ -36879,7 +37710,10 @@ var require_googleauth = __commonJS({
             return creds.projectId;
           }
         }
-        const r2 = await this._tryGetApplicationCredentialsFromEnvironmentVariable();
+        if (pendingCredential === null) {
+          return null;
+        }
+        const r2 = await this._tryGetApplicationCredentialsFromEnvironmentVariable({ ...this.clientOptions }, false);
         if (r2) {
           return r2.projectId;
         } else {
@@ -36889,7 +37723,11 @@ var require_googleauth = __commonJS({
       /**
        * Gets the project ID from external account client if available.
        */
-      async getExternalAccountClientProjectId() {
+      async getExternalAccountClientProjectId(pendingCredential) {
+        const activeCredential = pendingCredential || this.cachedCredential;
+        if (activeCredential instanceof baseexternalclient_1.BaseExternalAccountClient) {
+          return await activeCredential.getProjectId();
+        }
         if (!this.jsonContent || this.jsonContent.type !== baseexternalclient_1.EXTERNAL_ACCOUNT_TYPE) {
           return null;
         }
@@ -36909,7 +37747,7 @@ var require_googleauth = __commonJS({
       }
       getCredentials(callback) {
         if (callback) {
-          this.getCredentialsAsync().then((r2) => callback(null, r2), callback);
+          void this.getCredentialsAsync().then((r2) => callback(null, r2), callback);
         } else {
           return this.getCredentialsAsync();
         }
@@ -36951,11 +37789,17 @@ var require_googleauth = __commonJS({
        */
       async getClient() {
         if (this.cachedCredential) {
+          if (this.cachedCredential instanceof jwtclient_1.JWT) {
+            this.setGapicJWTValues(this.cachedCredential);
+          }
           return this.cachedCredential;
         }
         this.#pendingAuthClient = this.#pendingAuthClient || this.#determineClient();
         try {
           const client = await this.#pendingAuthClient;
+          if (client instanceof jwtclient_1.JWT) {
+            this.setGapicJWTValues(client);
+          }
           if (client instanceof gdchclient_1.GdchClient && !client.apiAudience) {
             const opts = this.clientOptions;
             const endpoint = opts.apiEndpoint || opts.servicePath;
@@ -37163,10 +38007,11 @@ var require_downscopedclient = __commonJS({
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.DownscopedClient = exports2.EXPIRATION_TIME_OFFSET = exports2.MAX_ACCESS_BOUNDARY_RULES_COUNT = void 0;
-    var gaxios_1 = require_src2();
+    var gaxios_1 = require_src4();
     var stream = require("stream");
     var authclient_1 = require_authclient();
     var sts = require_stscredentials();
+    var util_1 = require_util10();
     var STS_GRANT_TYPE = "urn:ietf:params:oauth:grant-type:token-exchange";
     var STS_REQUEST_TOKEN_TYPE = "urn:ietf:params:oauth:token-type:access_token";
     var STS_SUBJECT_TOKEN_TYPE = "urn:ietf:params:oauth:token-type:access_token";
@@ -37176,7 +38021,11 @@ var require_downscopedclient = __commonJS({
       authClient;
       credentialAccessBoundary;
       cachedDownscopedAccessToken;
-      stsCredential;
+      get stsCredential() {
+        return new sts.StsCredentials({
+          tokenExchangeEndpoint: `https://sts.${this.universeDomain}/v1/token`
+        });
+      }
       /**
        * Instantiates a downscoped client object using the provided source
        * AuthClient and credential access boundary rules.
@@ -37211,9 +38060,9 @@ var require_downscopedclient = __commonJS({
             throw new Error("At least one permission should be defined in access boundary rules.");
           }
         }
-        this.stsCredential = new sts.StsCredentials({
-          tokenExchangeEndpoint: `https://sts.${this.universeDomain}/v1/token`
-        });
+        const explicitUniverseDomain = options instanceof authclient_1.AuthClient ? void 0 : (0, util_1.originalOrCamelOptions)(options).get("universe_domain");
+        this.universeDomain = explicitUniverseDomain || this.authClient.universeDomain || authclient_1.DEFAULT_UNIVERSE;
+        this.assertMatchingUniverseDomain();
         this.cachedDownscopedAccessToken = null;
       }
       /**
@@ -37256,7 +38105,7 @@ var require_downscopedclient = __commonJS({
       }
       request(opts, callback) {
         if (callback) {
-          this.requestAsync(opts).then((r2) => callback(null, r2), (e2) => {
+          void this.requestAsync(opts).then((r2) => callback(null, r2), (e2) => {
             return callback(e2, e2.response);
           });
         } else {
@@ -37292,6 +38141,12 @@ var require_downscopedclient = __commonJS({
         }
         return response;
       }
+      assertMatchingUniverseDomain() {
+        const sourceUniverse = this.authClient.universeDomain || authclient_1.DEFAULT_UNIVERSE;
+        if (sourceUniverse !== this.universeDomain) {
+          throw new RangeError(`Universe domain ${sourceUniverse} in source credentials does not match ${this.universeDomain} universe domain set for downscoped credentials.`);
+        }
+      }
       /**
        * Forces token refresh, even if unexpired tokens are currently cached.
        * GCP access tokens are retrieved from authclient object/source credential.
@@ -37300,7 +38155,9 @@ var require_downscopedclient = __commonJS({
        * @return A promise that resolves with the fresh downscoped access token.
        */
       async refreshAccessTokenAsync() {
+        this.assertMatchingUniverseDomain();
         const subjectToken = (await this.authClient.getAccessToken()).token;
+        this.assertMatchingUniverseDomain();
         const stsCredentialsOptions = {
           grantType: STS_GRANT_TYPE,
           requestedTokenType: STS_REQUEST_TOKEN_TYPE,
@@ -37349,7 +38206,7 @@ var require_passthrough = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.PassThroughClient = void 0;
     var authclient_1 = require_authclient();
-    var PassThroughClient = class extends authclient_1.AuthClient {
+    var PassThroughClient2 = class extends authclient_1.AuthClient {
       /**
        * Creates a request without any authentication headers or checks.
        *
@@ -37383,12 +38240,12 @@ var require_passthrough = __commonJS({
         return new Headers();
       }
     };
-    exports2.PassThroughClient = PassThroughClient;
+    exports2.PassThroughClient = PassThroughClient2;
   }
 });
 
 // node_modules/google-auth-library/build/src/index.js
-var require_src5 = __commonJS({
+var require_src7 = __commonJS({
   "node_modules/google-auth-library/build/src/index.js"(exports2) {
     "use strict";
     var __createBinding = exports2 && exports2.__createBinding || (Object.create ? (function(o, m2, k, k2) {
@@ -37413,8 +38270,8 @@ var require_src5 = __commonJS({
     Object.defineProperty(exports2, "GoogleAuth", { enumerable: true, get: function() {
       return googleauth_1.GoogleAuth;
     } });
-    exports2.gcpMetadata = require_src4();
-    exports2.gaxios = require_src2();
+    exports2.gcpMetadata = require_src6();
+    exports2.gaxios = require_src4();
     var authclient_1 = require_authclient();
     Object.defineProperty(exports2, "AuthClient", { enumerable: true, get: function() {
       return authclient_1.AuthClient;
@@ -37523,849 +38380,13 @@ var require_src5 = __commonJS({
   }
 });
 
-// node_modules/@google-cloud/projectify/build/src/index.js
-var require_src6 = __commonJS({
-  "node_modules/@google-cloud/projectify/build/src/index.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.MissingProjectIdError = void 0;
-    exports2.replaceProjectIdToken = replaceProjectIdToken2;
-    var stream_1 = require("stream");
-    function replaceProjectIdToken2(value, projectId) {
-      if (Array.isArray(value)) {
-        value = value.map((v) => replaceProjectIdToken2(v, projectId));
-      }
-      if (value !== null && typeof value === "object" && !(value instanceof Buffer) && !(value instanceof stream_1.Stream) && typeof value.hasOwnProperty === "function") {
-        for (const opt in value) {
-          if (value.hasOwnProperty(opt)) {
-            value[opt] = replaceProjectIdToken2(value[opt], projectId);
-          }
-        }
-      }
-      if (typeof value === "string" && value.indexOf("{{projectId}}") > -1) {
-        if (!projectId || projectId === "{{projectId}}") {
-          throw new MissingProjectIdError2();
-        }
-        value = value.replace(/{{projectId}}/g, projectId);
-      }
-      return value;
-    }
-    var MissingProjectIdError2 = class extends Error {
-      message = `Sorry, we cannot connect to Cloud Services without a project
-    ID. You may specify one with an environment variable named
-    "GOOGLE_CLOUD_PROJECT".`.replace(/ +/g, " ");
-    };
-    exports2.MissingProjectIdError = MissingProjectIdError2;
-  }
-});
-
-// node_modules/http-proxy-agent/dist/index.js
-var require_dist3 = __commonJS({
-  "node_modules/http-proxy-agent/dist/index.js"(exports2) {
-    "use strict";
-    var __createBinding = exports2 && exports2.__createBinding || (Object.create ? (function(o, m2, k, k2) {
-      if (k2 === void 0) k2 = k;
-      var desc = Object.getOwnPropertyDescriptor(m2, k);
-      if (!desc || ("get" in desc ? !m2.__esModule : desc.writable || desc.configurable)) {
-        desc = { enumerable: true, get: function() {
-          return m2[k];
-        } };
-      }
-      Object.defineProperty(o, k2, desc);
-    }) : (function(o, m2, k, k2) {
-      if (k2 === void 0) k2 = k;
-      o[k2] = m2[k];
-    }));
-    var __setModuleDefault = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
-      Object.defineProperty(o, "default", { enumerable: true, value: v });
-    }) : function(o, v) {
-      o["default"] = v;
-    });
-    var __importStar = exports2 && exports2.__importStar || function(mod) {
-      if (mod && mod.__esModule) return mod;
-      var result = {};
-      if (mod != null) {
-        for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
-      }
-      __setModuleDefault(result, mod);
-      return result;
-    };
-    var __importDefault = exports2 && exports2.__importDefault || function(mod) {
-      return mod && mod.__esModule ? mod : { "default": mod };
-    };
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.HttpProxyAgent = void 0;
-    var net = __importStar(require("net"));
-    var tls = __importStar(require("tls"));
-    var debug_1 = __importDefault(require_src());
-    var events_1 = require("events");
-    var agent_base_1 = require_dist();
-    var url_1 = require("url");
-    var debug2 = (0, debug_1.default)("http-proxy-agent");
-    var HttpProxyAgent = class extends agent_base_1.Agent {
-      constructor(proxy, opts) {
-        super(opts);
-        this.proxy = typeof proxy === "string" ? new url_1.URL(proxy) : proxy;
-        this.proxyHeaders = opts?.headers ?? {};
-        debug2("Creating new HttpProxyAgent instance: %o", this.proxy.href);
-        const host2 = (this.proxy.hostname || this.proxy.host).replace(/^\[|\]$/g, "");
-        const port = this.proxy.port ? parseInt(this.proxy.port, 10) : this.proxy.protocol === "https:" ? 443 : 80;
-        this.connectOpts = {
-          ...opts ? omit(opts, "headers") : null,
-          host: host2,
-          port
-        };
-      }
-      addRequest(req, opts) {
-        req._header = null;
-        this.setRequestProps(req, opts);
-        super.addRequest(req, opts);
-      }
-      setRequestProps(req, opts) {
-        const { proxy } = this;
-        const protocol = opts.secureEndpoint ? "https:" : "http:";
-        const hostname = req.getHeader("host") || "localhost";
-        const base = `${protocol}//${hostname}`;
-        const url2 = new url_1.URL(req.path, base);
-        if (opts.port !== 80) {
-          url2.port = String(opts.port);
-        }
-        req.path = String(url2);
-        const headers = typeof this.proxyHeaders === "function" ? this.proxyHeaders() : { ...this.proxyHeaders };
-        if (proxy.username || proxy.password) {
-          const auth = `${decodeURIComponent(proxy.username)}:${decodeURIComponent(proxy.password)}`;
-          headers["Proxy-Authorization"] = `Basic ${Buffer.from(auth).toString("base64")}`;
-        }
-        if (!headers["Proxy-Connection"]) {
-          headers["Proxy-Connection"] = this.keepAlive ? "Keep-Alive" : "close";
-        }
-        for (const name of Object.keys(headers)) {
-          const value = headers[name];
-          if (value) {
-            req.setHeader(name, value);
-          }
-        }
-      }
-      async connect(req, opts) {
-        req._header = null;
-        if (!req.path.includes("://")) {
-          this.setRequestProps(req, opts);
-        }
-        let first;
-        let endOfHeaders;
-        debug2("Regenerating stored HTTP header string for request");
-        req._implicitHeader();
-        if (req.outputData && req.outputData.length > 0) {
-          debug2("Patching connection write() output buffer with updated header");
-          first = req.outputData[0].data;
-          endOfHeaders = first.indexOf("\r\n\r\n") + 4;
-          req.outputData[0].data = req._header + first.substring(endOfHeaders);
-          debug2("Output buffer: %o", req.outputData[0].data);
-        }
-        let socket;
-        if (this.proxy.protocol === "https:") {
-          debug2("Creating `tls.Socket`: %o", this.connectOpts);
-          socket = tls.connect(this.connectOpts);
-        } else {
-          debug2("Creating `net.Socket`: %o", this.connectOpts);
-          socket = net.connect(this.connectOpts);
-        }
-        await (0, events_1.once)(socket, "connect");
-        return socket;
-      }
-    };
-    HttpProxyAgent.protocols = ["http", "https"];
-    exports2.HttpProxyAgent = HttpProxyAgent;
-    function omit(obj, ...keys) {
-      const ret = {};
-      let key;
-      for (key in obj) {
-        if (!keys.includes(key)) {
-          ret[key] = obj[key];
-        }
-      }
-      return ret;
-    }
-  }
-});
-
-// node_modules/teeny-request/build/src/agents.js
-var require_agents = __commonJS({
-  "node_modules/teeny-request/build/src/agents.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.pool = void 0;
-    exports2.getAgent = getAgent;
-    var http_1 = require("http");
-    var https_1 = require("https");
-    exports2.pool = /* @__PURE__ */ new Map();
-    function shouldUseProxyForURI(uri) {
-      const noProxyEnv = process.env.NO_PROXY || process.env.no_proxy;
-      if (!noProxyEnv) {
-        return true;
-      }
-      const givenURI = new URL(uri);
-      for (const noProxyRaw of noProxyEnv.split(",")) {
-        const noProxy = noProxyRaw.trim();
-        if (noProxy === givenURI.origin || noProxy === givenURI.hostname) {
-          return false;
-        } else if (noProxy.startsWith("*.") || noProxy.startsWith(".")) {
-          const noProxyWildcard = noProxy.replace(/^\*\./, ".");
-          if (givenURI.hostname.endsWith(noProxyWildcard)) {
-            return false;
-          }
-        }
-      }
-      return true;
-    }
-    function getAgent(uri, reqOpts) {
-      const isHttp = uri.startsWith("http://");
-      const proxy = reqOpts.proxy || process.env.HTTP_PROXY || process.env.http_proxy || process.env.HTTPS_PROXY || process.env.https_proxy;
-      const poolOptions = Object.assign({}, reqOpts.pool);
-      const manuallyProvidedProxy = !!reqOpts.proxy;
-      const shouldUseProxy = manuallyProvidedProxy || shouldUseProxyForURI(uri);
-      if (proxy && shouldUseProxy) {
-        const { HttpProxyAgent } = require_dist3();
-        const { HttpsProxyAgent } = require_dist2();
-        const Agent = isHttp ? HttpProxyAgent : HttpsProxyAgent;
-        return new Agent(proxy, poolOptions);
-      }
-      let key = isHttp ? "http" : "https";
-      if (reqOpts.forever) {
-        key += ":forever";
-        if (!exports2.pool.has(key)) {
-          const Agent = isHttp ? http_1.Agent : https_1.Agent;
-          exports2.pool.set(key, new Agent({ ...poolOptions, keepAlive: true }));
-        }
-      }
-      return exports2.pool.get(key);
-    }
-  }
-});
-
-// node_modules/teeny-request/build/src/TeenyStatistics.js
-var require_TeenyStatistics = __commonJS({
-  "node_modules/teeny-request/build/src/TeenyStatistics.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.TeenyStatistics = exports2.TeenyStatisticsWarning = void 0;
-    var TeenyStatisticsWarning = class extends Error {
-      static CONCURRENT_REQUESTS = "ConcurrentRequestsExceededWarning";
-      threshold = 0;
-      type = "";
-      value = 0;
-      /**
-       * @param {string} message
-       */
-      constructor(message) {
-        super(message);
-        this.name = this.constructor.name;
-        Error.captureStackTrace(this, this.constructor);
-      }
-    };
-    exports2.TeenyStatisticsWarning = TeenyStatisticsWarning;
-    var TeenyStatistics = class _TeenyStatistics {
-      /**
-       * @description A default threshold representing when to warn about excessive
-       *   in-flight/concurrent requests.
-       * @type {number}
-       * @static
-       * @readonly
-       * @default 5000
-       */
-      static DEFAULT_WARN_CONCURRENT_REQUESTS = 5e3;
-      /**
-       * @type {TeenyStatisticsConfig}
-       * @private
-       */
-      _options;
-      /**
-       * @type {number}
-       * @private
-       * @default 0
-       */
-      _concurrentRequests = 0;
-      /**
-       * @type {boolean}
-       * @private
-       * @default false
-       */
-      _didConcurrentRequestWarn = false;
-      /**
-       * @param {TeenyStatisticsOptions} [opts]
-       */
-      constructor(opts) {
-        this._options = _TeenyStatistics._prepareOptions(opts);
-      }
-      /**
-       * Returns a copy of the current options.
-       * @return {TeenyStatisticsOptions}
-       */
-      getOptions() {
-        return Object.assign({}, this._options);
-      }
-      /**
-       * Change configured statistics options. This will not preserve unspecified
-       *   options that were previously specified, i.e. this is a reset of options.
-       * @param {TeenyStatisticsOptions} [opts]
-       * @returns {TeenyStatisticsConfig} The previous options.
-       * @see _prepareOptions
-       */
-      setOptions(opts) {
-        const oldOpts = this._options;
-        this._options = _TeenyStatistics._prepareOptions(opts);
-        return oldOpts;
-      }
-      /**
-       * @readonly
-       * @return {TeenyStatisticsCounters}
-       */
-      get counters() {
-        return {
-          concurrentRequests: this._concurrentRequests
-        };
-      }
-      /**
-       * @description Should call this right before making a request.
-       */
-      requestStarting() {
-        this._concurrentRequests++;
-        if (this._options.concurrentRequests > 0 && this._concurrentRequests >= this._options.concurrentRequests && !this._didConcurrentRequestWarn) {
-          this._didConcurrentRequestWarn = true;
-          const warning = new TeenyStatisticsWarning("Possible excessive concurrent requests detected. " + this._concurrentRequests + " requests in-flight, which exceeds the configured threshold of " + this._options.concurrentRequests + ". Use the TEENY_REQUEST_WARN_CONCURRENT_REQUESTS environment variable or the concurrentRequests option of teeny-request to increase or disable (0) this warning.");
-          warning.type = TeenyStatisticsWarning.CONCURRENT_REQUESTS;
-          warning.value = this._concurrentRequests;
-          warning.threshold = this._options.concurrentRequests;
-          process.emitWarning(warning);
-        }
-      }
-      /**
-       * @description When using `requestStarting`, call this after the request
-       *   has finished.
-       */
-      requestFinished() {
-        this._concurrentRequests--;
-      }
-      /**
-       * Configuration Precedence:
-       *   1. Dependency inversion via defined option.
-       *   2. Global numeric environment variable.
-       *   3. Built-in default.
-       * This will not preserve unspecified options previously specified.
-       * @param {TeenyStatisticsOptions} [opts]
-       * @returns {TeenyStatisticsOptions}
-       * @private
-       */
-      static _prepareOptions({ concurrentRequests: diConcurrentRequests } = {}) {
-        let concurrentRequests = this.DEFAULT_WARN_CONCURRENT_REQUESTS;
-        const envConcurrentRequests = Number(process.env.TEENY_REQUEST_WARN_CONCURRENT_REQUESTS);
-        if (diConcurrentRequests !== void 0) {
-          concurrentRequests = diConcurrentRequests;
-        } else if (!Number.isNaN(envConcurrentRequests)) {
-          concurrentRequests = envConcurrentRequests;
-        }
-        return { concurrentRequests };
-      }
-    };
-    exports2.TeenyStatistics = TeenyStatistics;
-  }
-});
-
-// node_modules/stubs/index.js
-var require_stubs = __commonJS({
-  "node_modules/stubs/index.js"(exports2, module2) {
-    "use strict";
-    module2.exports = function stubs(obj, method, cfg, stub) {
-      if (!obj || !method || !obj[method])
-        throw new Error("You must provide an object and a key for an existing method");
-      if (!stub) {
-        stub = cfg;
-        cfg = {};
-      }
-      stub = stub || function() {
-      };
-      cfg.callthrough = cfg.callthrough || false;
-      cfg.calls = cfg.calls || 0;
-      var norevert = cfg.calls === 0;
-      var cached = obj[method].bind(obj);
-      obj[method] = function() {
-        var args = [].slice.call(arguments);
-        var returnVal;
-        if (cfg.callthrough)
-          returnVal = cached.apply(obj, args);
-        returnVal = stub.apply(obj, args) || returnVal;
-        if (!norevert && --cfg.calls === 0)
-          obj[method] = cached;
-        return returnVal;
-      };
-    };
-  }
-});
-
-// node_modules/stream-events/index.js
-var require_stream_events = __commonJS({
-  "node_modules/stream-events/index.js"(exports2, module2) {
-    "use strict";
-    var stubs = require_stubs();
-    function StreamEvents(stream) {
-      stream = stream || this;
-      var cfg = {
-        callthrough: true,
-        calls: 1
-      };
-      stubs(stream, "_read", cfg, stream.emit.bind(stream, "reading"));
-      stubs(stream, "_write", cfg, stream.emit.bind(stream, "writing"));
-      return stream;
-    }
-    module2.exports = StreamEvents;
-  }
-});
-
-// node_modules/teeny-request/build/src/index.js
-var require_src7 = __commonJS({
-  "node_modules/teeny-request/build/src/index.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.RequestError = void 0;
-    exports2.teenyRequest = teenyRequest2;
-    var stream_1 = require("stream");
-    var agents_1 = require_agents();
-    var TeenyStatistics_1 = require_TeenyStatistics();
-    var crypto_1 = require("crypto");
-    var streamEvents = require_stream_events();
-    var fetch2 = (...args) => Promise.resolve().then(() => (init_src(), src_exports)).then(({ default: fetch3 }) => fetch3(...args));
-    var RequestError2 = class extends Error {
-      code;
-    };
-    exports2.RequestError = RequestError2;
-    function requestToFetchOptions(reqOpts) {
-      const options = {
-        method: reqOpts.method || "GET",
-        ...reqOpts.timeout && { timeout: reqOpts.timeout },
-        ...typeof reqOpts.gzip === "boolean" && { compress: reqOpts.gzip }
-      };
-      if (typeof reqOpts.json === "object") {
-        reqOpts.headers = reqOpts.headers || {};
-        if (reqOpts.headers instanceof globalThis.Headers) {
-          reqOpts.headers.set("Content-Type", "application/json");
-        } else {
-          reqOpts.headers["Content-Type"] = "application/json";
-        }
-        options.body = JSON.stringify(reqOpts.json);
-      } else {
-        if (Buffer.isBuffer(reqOpts.body)) {
-          options.body = reqOpts.body;
-        } else if (typeof reqOpts.body !== "string") {
-          options.body = JSON.stringify(reqOpts.body);
-        } else {
-          options.body = reqOpts.body;
-        }
-      }
-      if (reqOpts.headers instanceof globalThis.Headers) {
-        options.headers = {};
-        for (const pair of reqOpts.headers.entries()) {
-          options.headers[pair[0]] = pair[1];
-        }
-      } else {
-        options.headers = reqOpts.headers;
-      }
-      let uri = reqOpts.uri || reqOpts.url;
-      if (!uri) {
-        throw new Error("Missing uri or url in reqOpts.");
-      }
-      if (reqOpts.useQuerystring === true || typeof reqOpts.qs === "object") {
-        const qs = require("querystring");
-        const params = qs.stringify(reqOpts.qs);
-        uri = uri + "?" + params;
-      }
-      options.agent = (0, agents_1.getAgent)(uri, reqOpts);
-      return { uri, options };
-    }
-    function fetchToRequestResponse(opts, res) {
-      const request2 = {};
-      request2.agent = opts.agent || false;
-      request2.headers = opts.headers || {};
-      request2.href = res.url;
-      const resHeaders = {};
-      res.headers.forEach((value, key) => resHeaders[key] = value);
-      const response = Object.assign(res.body, {
-        statusCode: res.status,
-        statusMessage: res.statusText,
-        request: request2,
-        body: res.body,
-        headers: resHeaders,
-        toJSON: () => ({ headers: resHeaders })
-      });
-      return response;
-    }
-    function createMultipartStream(boundary, multipart) {
-      const finale = `--${boundary}--`;
-      const stream = new stream_1.PassThrough();
-      for (const part of multipart) {
-        const preamble = `--${boundary}\r
-Content-Type: ${part["Content-Type"]}\r
-\r
-`;
-        stream.write(preamble);
-        if (typeof part.body === "string") {
-          stream.write(part.body);
-          stream.write("\r\n");
-        } else {
-          part.body.pipe(stream, { end: false });
-          part.body.on("end", () => {
-            stream.write("\r\n");
-            stream.write(finale);
-            stream.end();
-          });
-        }
-      }
-      return stream;
-    }
-    function teenyRequest2(reqOpts, callback) {
-      const { uri, options } = requestToFetchOptions(reqOpts);
-      const multipart = reqOpts.multipart;
-      if (reqOpts.multipart && multipart.length === 2) {
-        if (!callback) {
-          throw new Error("Multipart without callback is not implemented.");
-        }
-        const boundary = (0, crypto_1.randomUUID)();
-        options.headers["Content-Type"] = `multipart/related; boundary=${boundary}`;
-        options.body = createMultipartStream(boundary, multipart);
-        teenyRequest2.stats.requestStarting();
-        fetch2(uri, options).then((res) => {
-          teenyRequest2.stats.requestFinished();
-          const header = res.headers.get("content-type");
-          const response = fetchToRequestResponse(options, res);
-          const body = response.body;
-          if (header === "application/json" || header === "application/json; charset=utf-8") {
-            res.json().then((json) => {
-              response.body = json;
-              callback(null, response, json);
-            }, (err) => {
-              callback(err, response, body);
-            });
-            return;
-          }
-          res.text().then((text) => {
-            response.body = text;
-            callback(null, response, text);
-          }, (err) => {
-            callback(err, response, body);
-          });
-        }, (err) => {
-          teenyRequest2.stats.requestFinished();
-          callback(err, null, null);
-        });
-        return;
-      }
-      if (callback === void 0) {
-        const requestStream = streamEvents(new stream_1.PassThrough());
-        let responseStream;
-        requestStream.once("reading", () => {
-          if (responseStream) {
-            (0, stream_1.pipeline)(responseStream, requestStream, () => {
-            });
-          } else {
-            requestStream.once("response", () => {
-              (0, stream_1.pipeline)(responseStream, requestStream, () => {
-              });
-            });
-          }
-        });
-        options.compress = false;
-        teenyRequest2.stats.requestStarting();
-        fetch2(uri, options).then((res) => {
-          teenyRequest2.stats.requestFinished();
-          responseStream = res.body;
-          responseStream.on("error", (err) => {
-            requestStream.emit("error", err);
-          });
-          const response = fetchToRequestResponse(options, res);
-          requestStream.emit("response", response);
-        }, (err) => {
-          teenyRequest2.stats.requestFinished();
-          requestStream.emit("error", err);
-        });
-        return requestStream;
-      }
-      teenyRequest2.stats.requestStarting();
-      fetch2(uri, options).then((res) => {
-        teenyRequest2.stats.requestFinished();
-        const header = res.headers.get("content-type");
-        const response = fetchToRequestResponse(options, res);
-        const body = response.body;
-        if (header === "application/json" || header === "application/json; charset=utf-8") {
-          if (response.statusCode === 204) {
-            callback(null, response, body);
-            return;
-          }
-          res.json().then((json) => {
-            response.body = json;
-            callback(null, response, json);
-          }, (err) => {
-            callback(err, response, body);
-          });
-          return;
-        }
-        res.text().then((text) => {
-          const response2 = fetchToRequestResponse(options, res);
-          response2.body = text;
-          callback(null, response2, text);
-        }, (err) => {
-          callback(err, response, body);
-        });
-      }, (err) => {
-        teenyRequest2.stats.requestFinished();
-        callback(err, null, null);
-      });
-      return;
-    }
-    teenyRequest2.defaults = (defaults) => {
-      return (reqOpts, callback) => {
-        const opts = { ...defaults, ...reqOpts };
-        if (callback === void 0) {
-          return teenyRequest2(opts);
-        }
-        teenyRequest2(opts, callback);
-      };
-    };
-    teenyRequest2.stats = new TeenyStatistics_1.TeenyStatistics();
-    teenyRequest2.resetStats = () => {
-      teenyRequest2.stats = new TeenyStatistics_1.TeenyStatistics(teenyRequest2.stats.getOptions());
-    };
-  }
-});
-
-// node_modules/retry-request/index.js
-var require_retry_request = __commonJS({
-  "node_modules/retry-request/index.js"(exports2, module2) {
-    "use strict";
-    var { PassThrough: PassThrough4 } = require("stream");
-    var extend3 = require_extend();
-    var debug2 = () => {
-    };
-    if (typeof process !== "undefined" && "env" in process && typeof process.env === "object" && process.env.DEBUG === "retry-request") {
-      debug2 = (message) => {
-        console.log("retry-request:", message);
-      };
-    }
-    var DEFAULTS = {
-      objectMode: false,
-      retries: 2,
-      /*
-        The maximum time to delay in seconds. If retryDelayMultiplier results in a
-        delay greater than maxRetryDelay, retries should delay by maxRetryDelay
-        seconds instead.
-      */
-      maxRetryDelay: 64,
-      /*
-        The multiplier by which to increase the delay time between the completion of
-        failed requests, and the initiation of the subsequent retrying request.
-      */
-      retryDelayMultiplier: 2,
-      /*
-        The length of time to keep retrying in seconds. The last sleep period will
-        be shortened as necessary, so that the last retry runs at deadline (and not
-        considerably beyond it).  The total time starting from when the initial
-        request is sent, after which an error will be returned, regardless of the
-        retrying attempts made meanwhile.
-       */
-      totalTimeout: 600,
-      noResponseRetries: 2,
-      currentRetryAttempt: 0,
-      shouldRetryFn: function(response) {
-        const retryRanges = [
-          // https://en.wikipedia.org/wiki/List_of_HTTP_status_codes
-          // 1xx - Retry (Informational, request still processing)
-          // 2xx - Do not retry (Success)
-          // 3xx - Do not retry (Redirect)
-          // 4xx - Do not retry (Client errors)
-          // 429 - Retry ("Too Many Requests")
-          // 5xx - Retry (Server errors)
-          [100, 199],
-          [429, 429],
-          [500, 599]
-        ];
-        const statusCode = response.statusCode;
-        debug2(`Response status: ${statusCode}`);
-        let range;
-        while (range = retryRanges.shift()) {
-          if (statusCode >= range[0] && statusCode <= range[1]) {
-            return true;
-          }
-        }
-      }
-    };
-    function retryRequest2(requestOpts, opts, callback) {
-      if (typeof requestOpts === "string") {
-        requestOpts = { url: requestOpts };
-      }
-      const streamMode = typeof arguments[arguments.length - 1] !== "function";
-      if (typeof opts === "function") {
-        callback = opts;
-      }
-      const manualCurrentRetryAttemptWasSet = opts && typeof opts.currentRetryAttempt === "number";
-      opts = extend3({}, DEFAULTS, opts);
-      if (typeof opts.request === "undefined") {
-        throw new Error("A request library must be provided to retry-request.");
-      }
-      let currentRetryAttempt = opts.currentRetryAttempt;
-      let numNoResponseAttempts = 0;
-      let streamResponseHandled = false;
-      let retryStream;
-      let requestStream;
-      let delayStream;
-      let activeRequest;
-      const retryRequest3 = {
-        abort: function() {
-          if (activeRequest && activeRequest.abort) {
-            activeRequest.abort();
-          }
-        }
-      };
-      if (streamMode) {
-        retryStream = new PassThrough4({ objectMode: opts.objectMode });
-        retryStream.abort = resetStreams;
-      }
-      const timeOfFirstRequest = Date.now();
-      if (currentRetryAttempt > 0) {
-        retryAfterDelay(currentRetryAttempt);
-      } else {
-        makeRequest();
-      }
-      if (streamMode) {
-        return retryStream;
-      } else {
-        return retryRequest3;
-      }
-      function resetStreams() {
-        delayStream = null;
-        if (requestStream) {
-          requestStream.abort && requestStream.abort();
-          requestStream.cancel && requestStream.cancel();
-          if (requestStream.destroy) {
-            requestStream.destroy();
-          } else if (requestStream.end) {
-            requestStream.end();
-          }
-        }
-      }
-      function makeRequest() {
-        let finishHandled = false;
-        currentRetryAttempt++;
-        debug2(`Current retry attempt: ${currentRetryAttempt}`);
-        function handleFinish(args = []) {
-          if (!finishHandled) {
-            finishHandled = true;
-            retryStream.emit("complete", ...args);
-          }
-        }
-        if (streamMode) {
-          streamResponseHandled = false;
-          delayStream = new PassThrough4({ objectMode: opts.objectMode });
-          requestStream = opts.request(requestOpts);
-          setImmediate(() => {
-            retryStream.emit("request");
-          });
-          requestStream.on("error", (err) => {
-            if (streamResponseHandled) {
-              return;
-            }
-            streamResponseHandled = true;
-            onResponse(err);
-          }).on("response", (resp, body) => {
-            if (streamResponseHandled) {
-              return;
-            }
-            streamResponseHandled = true;
-            onResponse(null, resp, body);
-          }).on("complete", (...params) => handleFinish(params)).on("finish", (...params) => handleFinish(params));
-          requestStream.pipe(delayStream);
-        } else {
-          activeRequest = opts.request(requestOpts, onResponse);
-        }
-      }
-      function retryAfterDelay(currentRetryAttempt2) {
-        if (streamMode) {
-          resetStreams();
-        }
-        const nextRetryDelay = getNextRetryDelay2({
-          maxRetryDelay: opts.maxRetryDelay,
-          retryDelayMultiplier: opts.retryDelayMultiplier,
-          retryNumber: currentRetryAttempt2,
-          timeOfFirstRequest,
-          totalTimeout: opts.totalTimeout
-        });
-        debug2(`Next retry delay: ${nextRetryDelay}`);
-        if (nextRetryDelay <= 0) {
-          numNoResponseAttempts = opts.noResponseRetries + 1;
-          return;
-        }
-        setTimeout(makeRequest, nextRetryDelay);
-      }
-      function onResponse(err, response, body) {
-        if (err) {
-          numNoResponseAttempts++;
-          if (numNoResponseAttempts <= opts.noResponseRetries) {
-            retryAfterDelay(numNoResponseAttempts);
-          } else {
-            if (streamMode) {
-              retryStream.emit("error", err);
-              retryStream.end();
-            } else {
-              callback(err, response, body);
-            }
-          }
-          return;
-        }
-        const adjustedCurrentRetryAttempt = manualCurrentRetryAttemptWasSet ? currentRetryAttempt : currentRetryAttempt - 1;
-        if (adjustedCurrentRetryAttempt < opts.retries && opts.shouldRetryFn(response)) {
-          retryAfterDelay(currentRetryAttempt);
-          return;
-        }
-        if (streamMode) {
-          retryStream.emit("response", response);
-          delayStream.pipe(retryStream);
-          requestStream.on("error", (err2) => {
-            retryStream.destroy(err2);
-          });
-        } else {
-          callback(err, response, body);
-        }
-      }
-    }
-    module2.exports = retryRequest2;
-    function getNextRetryDelay2(config) {
-      const {
-        maxRetryDelay,
-        retryDelayMultiplier,
-        retryNumber,
-        timeOfFirstRequest,
-        totalTimeout
-      } = config;
-      const maxRetryDelayMs = maxRetryDelay * 1e3;
-      const totalTimeoutMs = totalTimeout * 1e3;
-      const jitter = Math.floor(Math.random() * 1e3);
-      const calculatedNextRetryDelay = Math.pow(retryDelayMultiplier, retryNumber) * 1e3 + jitter;
-      const maxAllowableDelayMs = totalTimeoutMs - (Date.now() - timeOfFirstRequest);
-      return Math.min(
-        calculatedNextRetryDelay,
-        maxAllowableDelayMs,
-        maxRetryDelayMs
-      );
-    }
-    module2.exports.defaults = DEFAULTS;
-    module2.exports.getNextRetryDelay = getNextRetryDelay2;
-  }
-});
-
 // node_modules/@google-cloud/storage/package.json
 var require_package3 = __commonJS({
   "node_modules/@google-cloud/storage/package.json"(exports2, module2) {
     module2.exports = {
       name: "@google-cloud/storage",
       description: "Cloud Storage Client Library for Node.js",
-      version: "8.4.0",
+      version: "9.1.0",
       license: "Apache-2.0",
       author: "Google Inc.",
       engines: {
@@ -38410,15 +38431,57 @@ var require_package3 = __commonJS({
         "google storage",
         "storage"
       ],
+      dependencies: {
+        "@google-cloud/paginator": "^7.2.0",
+        "@google-cloud/promisify": "^6.2.0",
+        "async-retry": "^1.3.3",
+        duplexify: "^4.1.3",
+        "fast-xml-parser": "^5.12.1",
+        gaxios: "^8.3.1",
+        "google-auth-library": "^11.3.1",
+        mime: "^3.0.0",
+        "p-limit": "^3.0.1"
+      },
+      devDependencies: {
+        "@babel/cli": "^7.27.0",
+        "@babel/core": "^7.29.6",
+        "@google-cloud/pubsub": "^6.0.0",
+        "@types/async-retry": "^1.4.9",
+        "@types/duplexify": "^3.6.4",
+        "@types/mime": "3.0.0",
+        "@types/mocha": "^10.0.10",
+        "@types/mockery": "^1.4.33",
+        "@types/node": "^24.0.0",
+        "@types/retry": "^0.12.5",
+        "@types/sinon": "^17.0.4",
+        "@types/tmp": "^0.2.6",
+        "@types/yargs": "^17.0.35",
+        c8: "^10.1.3",
+        "gapic-tools": "^2.2.0",
+        "google-test-utils": "^0.4.0",
+        gts: "^6.0.2",
+        jsdoc: "^4.0.4",
+        "jsdoc-fresh": "^6.1.0",
+        "jsdoc-region-tag": "^5.1.0",
+        linkinator: "^8.1.0",
+        mocha: "^11.1.0",
+        mockery: "^2.1.0",
+        nock: "^14.0.5",
+        "pack-n-play": "^5.3.0",
+        sinon: "^18.0.0",
+        tmp: "^0.2.3",
+        typescript: "^5.8.3",
+        yargs: "^17.7.2"
+      },
+      homepage: "https://github.com/googleapis/google-cloud-node/tree/main/handwritten/storage",
       scripts: {
         "all-test": "pnpm test && pnpm run system-test",
-        benchwrapper: "node bin/benchwrapper.js",
         check: "gts check",
         clean: "rm -rf build/",
         "compile:cjs": "tsc -p ./tsconfig.cjs.json",
         "compile:esm": "tsc -p .",
         compile: "npm run compile:cjs && npm run compile:esm",
-        "conformance-test": 'cross-env NODE_OPTIONS="--no-deprecation" node ../../bin/run-test.cjs --parallel build/cjs/conformance-test/ --require build/cjs/conformance-test/globalHooks.js',
+        "conformance-test": "node ../../bin/run-test.cjs --parallel build/cjs/conformance-test/ --require build/cjs/conformance-test/globalHooks.js",
         docs: "jsdoc -c .jsdoc.json",
         "docs-test": "linkinator docs",
         fix: "gts fix",
@@ -38429,69 +38492,13 @@ var require_package3 = __commonJS({
         "preconformance-test": "pnpm run compile:cjs --sourceMap",
         predocs: "pnpm run compile:cjs --sourceMap",
         "predocs-test": "pnpm run docs",
-        prepare: "npm run compile",
         "presystem-test:esm": "pnpm run compile:esm",
         "presystem-test": "pnpm run compile --sourceMap",
         pretest: "pnpm run compile --sourceMap",
         "system-test:esm": "mkdir -p $HOME/.config && node ../../bin/run-test.cjs --no-parallel build/esm/system-test --timeout 600000 --exit",
         "system-test": "mkdir -p $HOME/.config && node ../../bin/run-test.cjs --no-parallel build/cjs/system-test --timeout 600000 --exit",
-        test: 'cross-env NODE_OPTIONS="--require ./scripts/preload-yargs.cjs --no-deprecation" node ../../bin/run-test.cjs --fetch-shim --gaxios-shim --proxyquire-shim --require-shim build/cjs/test'
-      },
-      dependencies: {
-        "@google-cloud/paginator": "^7.0.1",
-        "@google-cloud/projectify": "^6.0.1",
-        "@google-cloud/promisify": "^6.0.1",
-        "abort-controller": "^3.0.0",
-        "async-retry": "^1.3.3",
-        duplexify: "^4.1.3",
-        "fast-xml-parser": "^5.3.4",
-        gaxios: "^7.1.4",
-        "google-auth-library": "^11.0.0",
-        "html-entities": "^2.5.2",
-        mime: "^3.0.0",
-        "p-limit": "^3.0.1",
-        "retry-request": "^9.0.1",
-        "teeny-request": "^11.0.1"
-      },
-      devDependencies: {
-        "@babel/cli": "^7.22.10",
-        "@babel/core": "^7.22.11",
-        "@google-cloud/pubsub": "^6.0.0",
-        "@grpc/grpc-js": "^1.0.3",
-        "@grpc/proto-loader": "^0.8.0",
-        "@types/async-retry": "^1.4.3",
-        "@types/duplexify": "^3.6.4",
-        "@types/mime": "^3.0.0",
-        "@types/mocha": "^9.1.1",
-        "@types/mockery": "^1.4.29",
-        "@types/node": "^24.0.0",
-        "@types/proxyquire": "^1.3.28",
-        "@types/request": "^2.48.12",
-        "@types/sinon": "^17.0.0",
-        "@types/tmp": "0.2.6",
-        "@types/yargs": "^17.0.35",
-        c8: "^10.1.3",
-        "cross-env": "^7.0.3",
-        "form-data": "^4.0.4",
-        "gapic-tools": "^2.0.1",
-        gts: "^5.0.0",
-        jsdoc: "^4.0.4",
-        "jsdoc-fresh": "^6.0.0",
-        "jsdoc-region-tag": "^5.0.0",
-        linkinator: "^8.1.0",
-        mocha: "^11.1.0",
-        mockery: "^2.1.0",
-        nise: "6.0.0",
-        nock: "~13.5.0",
-        "pack-n-play": "^5.0.1",
-        "path-to-regexp": "6.3.0",
-        proxyquire: "^2.1.3",
-        sinon: "^18.0.0",
-        tmp: "^0.2.0",
-        typescript: "^5.1.6",
-        yargs: "^17.7.2"
-      },
-      homepage: "https://github.com/googleapis/google-cloud-node/tree/main/handwritten/storage"
+        test: "node ../../bin/run-test.cjs build/cjs/test"
+      }
     };
   }
 });
@@ -38499,10 +38506,10 @@ var require_package3 = __commonJS({
 // node_modules/@google-cloud/storage/build/esm/src/package-json-helper.cjs
 var require_package_json_helper = __commonJS({
   "node_modules/@google-cloud/storage/build/esm/src/package-json-helper.cjs"(exports2) {
-    function getPackageJSON5() {
+    function getPackageJSON6() {
       return require_package3();
     }
-    exports2.getPackageJSON = getPackageJSON5;
+    exports2.getPackageJSON = getPackageJSON6;
   }
 });
 
@@ -38697,6 +38704,288 @@ var require_p_limit = __commonJS({
       return generator;
     };
     module2.exports = pLimit;
+  }
+});
+
+// node_modules/retry/lib/retry_operation.js
+var require_retry_operation = __commonJS({
+  "node_modules/retry/lib/retry_operation.js"(exports2, module2) {
+    function RetryOperation(timeouts, options) {
+      if (typeof options === "boolean") {
+        options = { forever: options };
+      }
+      this._originalTimeouts = JSON.parse(JSON.stringify(timeouts));
+      this._timeouts = timeouts;
+      this._options = options || {};
+      this._maxRetryTime = options && options.maxRetryTime || Infinity;
+      this._fn = null;
+      this._errors = [];
+      this._attempts = 1;
+      this._operationTimeout = null;
+      this._operationTimeoutCb = null;
+      this._timeout = null;
+      this._operationStart = null;
+      this._timer = null;
+      if (this._options.forever) {
+        this._cachedTimeouts = this._timeouts.slice(0);
+      }
+    }
+    module2.exports = RetryOperation;
+    RetryOperation.prototype.reset = function() {
+      this._attempts = 1;
+      this._timeouts = this._originalTimeouts.slice(0);
+    };
+    RetryOperation.prototype.stop = function() {
+      if (this._timeout) {
+        clearTimeout(this._timeout);
+      }
+      if (this._timer) {
+        clearTimeout(this._timer);
+      }
+      this._timeouts = [];
+      this._cachedTimeouts = null;
+    };
+    RetryOperation.prototype.retry = function(err) {
+      if (this._timeout) {
+        clearTimeout(this._timeout);
+      }
+      if (!err) {
+        return false;
+      }
+      var currentTime = (/* @__PURE__ */ new Date()).getTime();
+      if (err && currentTime - this._operationStart >= this._maxRetryTime) {
+        this._errors.push(err);
+        this._errors.unshift(new Error("RetryOperation timeout occurred"));
+        return false;
+      }
+      this._errors.push(err);
+      var timeout = this._timeouts.shift();
+      if (timeout === void 0) {
+        if (this._cachedTimeouts) {
+          this._errors.splice(0, this._errors.length - 1);
+          timeout = this._cachedTimeouts.slice(-1);
+        } else {
+          return false;
+        }
+      }
+      var self2 = this;
+      this._timer = setTimeout(function() {
+        self2._attempts++;
+        if (self2._operationTimeoutCb) {
+          self2._timeout = setTimeout(function() {
+            self2._operationTimeoutCb(self2._attempts);
+          }, self2._operationTimeout);
+          if (self2._options.unref) {
+            self2._timeout.unref();
+          }
+        }
+        self2._fn(self2._attempts);
+      }, timeout);
+      if (this._options.unref) {
+        this._timer.unref();
+      }
+      return true;
+    };
+    RetryOperation.prototype.attempt = function(fn, timeoutOps) {
+      this._fn = fn;
+      if (timeoutOps) {
+        if (timeoutOps.timeout) {
+          this._operationTimeout = timeoutOps.timeout;
+        }
+        if (timeoutOps.cb) {
+          this._operationTimeoutCb = timeoutOps.cb;
+        }
+      }
+      var self2 = this;
+      if (this._operationTimeoutCb) {
+        this._timeout = setTimeout(function() {
+          self2._operationTimeoutCb();
+        }, self2._operationTimeout);
+      }
+      this._operationStart = (/* @__PURE__ */ new Date()).getTime();
+      this._fn(this._attempts);
+    };
+    RetryOperation.prototype.try = function(fn) {
+      console.log("Using RetryOperation.try() is deprecated");
+      this.attempt(fn);
+    };
+    RetryOperation.prototype.start = function(fn) {
+      console.log("Using RetryOperation.start() is deprecated");
+      this.attempt(fn);
+    };
+    RetryOperation.prototype.start = RetryOperation.prototype.try;
+    RetryOperation.prototype.errors = function() {
+      return this._errors;
+    };
+    RetryOperation.prototype.attempts = function() {
+      return this._attempts;
+    };
+    RetryOperation.prototype.mainError = function() {
+      if (this._errors.length === 0) {
+        return null;
+      }
+      var counts = {};
+      var mainError = null;
+      var mainErrorCount = 0;
+      for (var i2 = 0; i2 < this._errors.length; i2++) {
+        var error2 = this._errors[i2];
+        var message = error2.message;
+        var count = (counts[message] || 0) + 1;
+        counts[message] = count;
+        if (count >= mainErrorCount) {
+          mainError = error2;
+          mainErrorCount = count;
+        }
+      }
+      return mainError;
+    };
+  }
+});
+
+// node_modules/retry/lib/retry.js
+var require_retry3 = __commonJS({
+  "node_modules/retry/lib/retry.js"(exports2) {
+    var RetryOperation = require_retry_operation();
+    exports2.operation = function(options) {
+      var timeouts = exports2.timeouts(options);
+      return new RetryOperation(timeouts, {
+        forever: options && (options.forever || options.retries === Infinity),
+        unref: options && options.unref,
+        maxRetryTime: options && options.maxRetryTime
+      });
+    };
+    exports2.timeouts = function(options) {
+      if (options instanceof Array) {
+        return [].concat(options);
+      }
+      var opts = {
+        retries: 10,
+        factor: 2,
+        minTimeout: 1 * 1e3,
+        maxTimeout: Infinity,
+        randomize: false
+      };
+      for (var key in options) {
+        opts[key] = options[key];
+      }
+      if (opts.minTimeout > opts.maxTimeout) {
+        throw new Error("minTimeout is greater than maxTimeout");
+      }
+      var timeouts = [];
+      for (var i2 = 0; i2 < opts.retries; i2++) {
+        timeouts.push(this.createTimeout(i2, opts));
+      }
+      if (options && options.forever && !timeouts.length) {
+        timeouts.push(this.createTimeout(i2, opts));
+      }
+      timeouts.sort(function(a, b) {
+        return a - b;
+      });
+      return timeouts;
+    };
+    exports2.createTimeout = function(attempt, opts) {
+      var random = opts.randomize ? Math.random() + 1 : 1;
+      var timeout = Math.round(random * Math.max(opts.minTimeout, 1) * Math.pow(opts.factor, attempt));
+      timeout = Math.min(timeout, opts.maxTimeout);
+      return timeout;
+    };
+    exports2.wrap = function(obj, options, methods) {
+      if (options instanceof Array) {
+        methods = options;
+        options = null;
+      }
+      if (!methods) {
+        methods = [];
+        for (var key in obj) {
+          if (typeof obj[key] === "function") {
+            methods.push(key);
+          }
+        }
+      }
+      for (var i2 = 0; i2 < methods.length; i2++) {
+        var method = methods[i2];
+        var original = obj[method];
+        obj[method] = function retryWrapper(original2) {
+          var op = exports2.operation(options);
+          var args = Array.prototype.slice.call(arguments, 1);
+          var callback = args.pop();
+          args.push(function(err) {
+            if (op.retry(err)) {
+              return;
+            }
+            if (err) {
+              arguments[0] = op.mainError();
+            }
+            callback.apply(this, arguments);
+          });
+          op.attempt(function() {
+            original2.apply(obj, args);
+          });
+        }.bind(obj, original);
+        obj[method].options = options;
+      }
+    };
+  }
+});
+
+// node_modules/retry/index.js
+var require_retry4 = __commonJS({
+  "node_modules/retry/index.js"(exports2, module2) {
+    module2.exports = require_retry3();
+  }
+});
+
+// node_modules/async-retry/lib/index.js
+var require_lib = __commonJS({
+  "node_modules/async-retry/lib/index.js"(exports2, module2) {
+    var retrier = require_retry4();
+    function retry(fn, opts) {
+      function run(resolve, reject) {
+        var options = opts || {};
+        var op;
+        if (!("randomize" in options)) {
+          options.randomize = true;
+        }
+        op = retrier.operation(options);
+        function bail(err) {
+          reject(err || new Error("Aborted"));
+        }
+        function onError(err, num) {
+          if (err.bail) {
+            bail(err);
+            return;
+          }
+          if (!op.retry(err)) {
+            reject(op.mainError());
+          } else if (options.onRetry) {
+            options.onRetry(err, num);
+          }
+        }
+        function runAttempt(num) {
+          var val;
+          try {
+            val = fn(bail, num);
+          } catch (err) {
+            onError(err, num);
+            return;
+          }
+          Promise.resolve(val).then(resolve).catch(function catchIt(err) {
+            onError(err, num);
+          });
+        }
+        op.attempt(runAttempt);
+      }
+      return new Promise(run);
+    }
+    module2.exports = retry;
+  }
+});
+
+// node_modules/gaxios/build/esm/src/util.cjs
+var require_util11 = __commonJS({
+  "node_modules/gaxios/build/esm/src/util.cjs"(exports2, module2) {
+    var pkg2 = require_package();
+    module2.exports = { pkg: pkg2 };
   }
 });
 
@@ -41249,14 +41538,14 @@ var require_stream_transform = __commonJS({
 var require_stream_passthrough = __commonJS({
   "node_modules/readable-stream/lib/_stream_passthrough.js"(exports2, module2) {
     "use strict";
-    module2.exports = PassThrough4;
+    module2.exports = PassThrough5;
     var Transform3 = require_stream_transform();
-    require_inherits()(PassThrough4, Transform3);
-    function PassThrough4(options) {
-      if (!(this instanceof PassThrough4)) return new PassThrough4(options);
+    require_inherits()(PassThrough5, Transform3);
+    function PassThrough5(options) {
+      if (!(this instanceof PassThrough5)) return new PassThrough5(options);
       Transform3.call(this, options);
     }
-    PassThrough4.prototype._transform = function(chunk, encoding, cb) {
+    PassThrough5.prototype._transform = function(chunk, encoding, cb) {
       cb(null, chunk);
     };
   }
@@ -41320,7 +41609,7 @@ var require_pipeline = __commonJS({
       if (typeof streams[streams.length - 1] !== "function") return noop2;
       return streams.pop();
     }
-    function pipeline3() {
+    function pipeline4() {
       for (var _len = arguments.length, streams = new Array(_len), _key = 0; _key < _len; _key++) {
         streams[_key] = arguments[_key];
       }
@@ -41343,7 +41632,7 @@ var require_pipeline = __commonJS({
       });
       return streams.reduce(pipe);
     }
-    module2.exports = pipeline3;
+    module2.exports = pipeline4;
   }
 });
 
@@ -41739,635 +42028,6 @@ var require_duplexify = __commonJS({
       return stream.Writable.prototype.end.call(this, cb);
     };
     module2.exports = Duplexify;
-  }
-});
-
-// node_modules/@google-cloud/promisify/build/src/index.js
-var require_src8 = __commonJS({
-  "node_modules/@google-cloud/promisify/build/src/index.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.promisify = promisify3;
-    exports2.promisifyAll = promisifyAll10;
-    exports2.callbackify = callbackify;
-    exports2.callbackifyAll = callbackifyAll;
-    function promisify3(originalMethod, options) {
-      if (originalMethod.promisified_) {
-        return originalMethod;
-      }
-      options = options || {};
-      const slice = Array.prototype.slice;
-      const wrapper = function() {
-        let last;
-        for (last = arguments.length - 1; last >= 0; last--) {
-          const arg = arguments[last];
-          if (typeof arg === "undefined") {
-            continue;
-          }
-          if (typeof arg !== "function") {
-            break;
-          }
-          return originalMethod.apply(this, arguments);
-        }
-        const args = slice.call(arguments, 0, last + 1);
-        let PromiseCtor = Promise;
-        if (this && this.Promise) {
-          PromiseCtor = this.Promise;
-        }
-        return new PromiseCtor((resolve, reject) => {
-          args.push((...args2) => {
-            const callbackArgs = slice.call(args2);
-            const err = callbackArgs.shift();
-            if (err) {
-              return reject(err);
-            }
-            if (options.singular && callbackArgs.length === 1) {
-              resolve(callbackArgs[0]);
-            } else {
-              resolve(callbackArgs);
-            }
-          });
-          originalMethod.apply(this, args);
-        });
-      };
-      wrapper.promisified_ = true;
-      return wrapper;
-    }
-    function promisifyAll10(Class, options) {
-      const exclude = options && options.exclude || [];
-      const ownPropertyNames = Object.getOwnPropertyNames(Class.prototype);
-      const methods = ownPropertyNames.filter((methodName) => {
-        return !exclude.includes(methodName) && typeof Class.prototype[methodName] === "function" && // is it a function?
-        !/(^_|(Stream|_)|promise$)|^constructor$/.test(methodName);
-      });
-      methods.forEach((methodName) => {
-        const originalMethod = Class.prototype[methodName];
-        if (!originalMethod.promisified_) {
-          Class.prototype[methodName] = exports2.promisify(originalMethod, options);
-        }
-      });
-    }
-    function callbackify(originalMethod) {
-      if (originalMethod.callbackified_) {
-        return originalMethod;
-      }
-      const wrapper = function() {
-        if (typeof arguments[arguments.length - 1] !== "function") {
-          return originalMethod.apply(this, arguments);
-        }
-        const cb = Array.prototype.pop.call(arguments);
-        originalMethod.apply(this, arguments).then(
-          // tslint:disable-next-line:no-any
-          (res) => {
-            res = Array.isArray(res) ? res : [res];
-            cb(null, ...res);
-          },
-          (err) => cb(err)
-        );
-      };
-      wrapper.callbackified_ = true;
-      return wrapper;
-    }
-    function callbackifyAll(Class, options) {
-      const exclude = options && options.exclude || [];
-      const ownPropertyNames = Object.getOwnPropertyNames(Class.prototype);
-      const methods = ownPropertyNames.filter((methodName) => {
-        return !exclude.includes(methodName) && typeof Class.prototype[methodName] === "function" && // is it a function?
-        !/^_|(Stream|_)|^constructor$/.test(methodName);
-      });
-      methods.forEach((methodName) => {
-        const originalMethod = Class.prototype[methodName];
-        if (!originalMethod.callbackified_) {
-          Class.prototype[methodName] = exports2.callbackify(originalMethod);
-        }
-      });
-    }
-  }
-});
-
-// node_modules/@google-cloud/paginator/build/src/resource-stream.js
-var require_resource_stream = __commonJS({
-  "node_modules/@google-cloud/paginator/build/src/resource-stream.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.ResourceStream = void 0;
-    var stream_1 = require("stream");
-    var ResourceStream = class extends stream_1.Transform {
-      _ended;
-      _maxApiCalls;
-      _nextQuery;
-      _otherArgs;
-      _reading;
-      _requestFn;
-      _requestsMade;
-      _resultsToSend;
-      constructor(args, requestFn) {
-        const options = Object.assign({ objectMode: true }, args.streamOptions);
-        super(options);
-        this._ended = false;
-        this._maxApiCalls = args.maxApiCalls === -1 ? Infinity : args.maxApiCalls;
-        this._nextQuery = args.query;
-        this._reading = false;
-        this._requestFn = requestFn;
-        this._requestsMade = 0;
-        this._resultsToSend = args.maxResults === -1 ? Infinity : args.maxResults;
-        this._otherArgs = [];
-      }
-      /* eslint-disable  @typescript-eslint/no-explicit-any */
-      end(...args) {
-        this._ended = true;
-        return super.end(...args);
-      }
-      _read() {
-        if (this._reading) {
-          return;
-        }
-        this._reading = true;
-        try {
-          this._requestFn(this._nextQuery, (err, results, nextQuery, ...otherArgs) => {
-            if (err) {
-              this.destroy(err);
-              return;
-            }
-            this._otherArgs = otherArgs;
-            this._nextQuery = nextQuery;
-            if (this._resultsToSend !== Infinity) {
-              results = results.splice(0, this._resultsToSend);
-              this._resultsToSend -= results.length;
-            }
-            let more = true;
-            for (const result of results) {
-              if (this._ended) {
-                break;
-              }
-              more = this.push(result);
-            }
-            const isFinished = !this._nextQuery || this._resultsToSend < 1;
-            const madeMaxCalls = ++this._requestsMade >= this._maxApiCalls;
-            if (isFinished || madeMaxCalls) {
-              this.end();
-            }
-            if (more && !this._ended) {
-              setImmediate(() => this._read());
-            }
-            this._reading = false;
-          });
-        } catch (e2) {
-          this.destroy(e2);
-        }
-      }
-    };
-    exports2.ResourceStream = ResourceStream;
-  }
-});
-
-// node_modules/@google-cloud/paginator/build/src/index.js
-var require_src9 = __commonJS({
-  "node_modules/@google-cloud/paginator/build/src/index.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.ResourceStream = exports2.paginator = exports2.Paginator = void 0;
-    var extend3 = require_extend();
-    var resource_stream_1 = require_resource_stream();
-    Object.defineProperty(exports2, "ResourceStream", { enumerable: true, get: function() {
-      return resource_stream_1.ResourceStream;
-    } });
-    var Paginator = class {
-      /**
-       * Cache the original method, then overwrite it on the Class's prototype.
-       *
-       * @param {function} Class - The parent class of the methods to extend.
-       * @param {string|string[]} methodNames - Name(s) of the methods to extend.
-       */
-      // tslint:disable-next-line:variable-name
-      extend(Class, methodNames) {
-        if (typeof methodNames === "string") {
-          methodNames = [methodNames];
-        }
-        methodNames.forEach((methodName) => {
-          const originalMethod = Class.prototype[methodName];
-          Class.prototype[methodName + "_"] = originalMethod;
-          Class.prototype[methodName] = function(...args) {
-            const parsedArguments = paginator3.parseArguments_(args);
-            return paginator3.run_(parsedArguments, originalMethod.bind(this));
-          };
-        });
-      }
-      /**
-       * Wraps paginated API calls in a readable object stream.
-       *
-       * This method simply calls the nextQuery recursively, emitting results to a
-       * stream. The stream ends when `nextQuery` is null.
-       *
-       * `maxResults` will act as a cap for how many results are fetched and emitted
-       * to the stream.
-       *
-       * @param {string} methodName - Name of the method to streamify.
-       * @return {function} - Wrapped function.
-       */
-      /* eslint-disable  @typescript-eslint/no-explicit-any */
-      streamify(methodName) {
-        return function(...args) {
-          const parsedArguments = paginator3.parseArguments_(args);
-          const originalMethod = this[methodName + "_"] || this[methodName];
-          return paginator3.runAsStream_(parsedArguments, originalMethod.bind(this));
-        };
-      }
-      /**
-       * Parse a pseudo-array `arguments` for a query and callback.
-       *
-       * @param {array} args - The original `arguments` pseduo-array that the original
-       *     method received.
-       */
-      /* eslint-disable  @typescript-eslint/no-explicit-any */
-      parseArguments_(args) {
-        let query;
-        let autoPaginate = true;
-        let maxApiCalls = -1;
-        let maxResults = -1;
-        let callback;
-        const firstArgument = args[0];
-        const lastArgument = args[args.length - 1];
-        if (typeof firstArgument === "function") {
-          callback = firstArgument;
-        } else {
-          query = firstArgument;
-        }
-        if (typeof lastArgument === "function") {
-          callback = lastArgument;
-        }
-        if (typeof query === "object") {
-          query = extend3(true, {}, query);
-          if (query.maxResults && typeof query.maxResults === "number") {
-            maxResults = query.maxResults;
-          } else if (typeof query.pageSize === "number") {
-            maxResults = query.pageSize;
-          }
-          if (query.maxApiCalls && typeof query.maxApiCalls === "number") {
-            maxApiCalls = query.maxApiCalls;
-            delete query.maxApiCalls;
-          }
-          if (maxResults !== -1 || query.autoPaginate === false) {
-            autoPaginate = false;
-          }
-        }
-        const parsedArguments = {
-          query: query || {},
-          autoPaginate,
-          maxApiCalls,
-          maxResults,
-          callback
-        };
-        parsedArguments.streamOptions = extend3(true, {}, parsedArguments.query);
-        delete parsedArguments.streamOptions.autoPaginate;
-        delete parsedArguments.streamOptions.maxResults;
-        delete parsedArguments.streamOptions.pageSize;
-        return parsedArguments;
-      }
-      /**
-       * This simply checks to see if `autoPaginate` is set or not, if it's true
-       * then we buffer all results, otherwise simply call the original method.
-       *
-       * @param {array} parsedArguments - Parsed arguments from the original method
-       *     call.
-       * @param {object=|string=} parsedArguments.query - Query object. This is most
-       *     commonly an object, but to make the API more simple, it can also be a
-       *     string in some places.
-       * @param {function=} parsedArguments.callback - Callback function.
-       * @param {boolean} parsedArguments.autoPaginate - Auto-pagination enabled.
-       * @param {boolean} parsedArguments.maxApiCalls - Maximum API calls to make.
-       * @param {number} parsedArguments.maxResults - Maximum results to return.
-       * @param {function} originalMethod - The cached method that accepts a callback
-       *     and returns `nextQuery` to receive more results.
-       */
-      run_(parsedArguments, originalMethod) {
-        const query = parsedArguments.query;
-        const callback = parsedArguments.callback;
-        if (!parsedArguments.autoPaginate) {
-          return originalMethod(query, callback);
-        }
-        const results = new Array();
-        let otherArgs = [];
-        const promise = new Promise((resolve, reject) => {
-          const stream = paginator3.runAsStream_(parsedArguments, originalMethod);
-          stream.on("error", reject).on("data", (data) => results.push(data)).on("end", () => {
-            otherArgs = stream._otherArgs || [];
-            resolve(results);
-          });
-        });
-        if (!callback) {
-          return promise.then((results2) => [results2, query, ...otherArgs]);
-        }
-        promise.then((results2) => callback(null, results2, query, ...otherArgs), (err) => callback(err));
-      }
-      /**
-       * This method simply calls the nextQuery recursively, emitting results to a
-       * stream. The stream ends when `nextQuery` is null.
-       *
-       * `maxResults` will act as a cap for how many results are fetched and emitted
-       * to the stream.
-       *
-       * @param {object=|string=} parsedArguments.query - Query object. This is most
-       *     commonly an object, but to make the API more simple, it can also be a
-       *     string in some places.
-       * @param {function=} parsedArguments.callback - Callback function.
-       * @param {boolean} parsedArguments.autoPaginate - Auto-pagination enabled.
-       * @param {boolean} parsedArguments.maxApiCalls - Maximum API calls to make.
-       * @param {number} parsedArguments.maxResults - Maximum results to return.
-       * @param {function} originalMethod - The cached method that accepts a callback
-       *     and returns `nextQuery` to receive more results.
-       * @return {stream} - Readable object stream.
-       */
-      /* eslint-disable  @typescript-eslint/no-explicit-any */
-      runAsStream_(parsedArguments, originalMethod) {
-        return new resource_stream_1.ResourceStream(parsedArguments, originalMethod);
-      }
-    };
-    exports2.Paginator = Paginator;
-    var paginator3 = new Paginator();
-    exports2.paginator = paginator3;
-  }
-});
-
-// node_modules/retry/lib/retry_operation.js
-var require_retry_operation = __commonJS({
-  "node_modules/retry/lib/retry_operation.js"(exports2, module2) {
-    function RetryOperation(timeouts, options) {
-      if (typeof options === "boolean") {
-        options = { forever: options };
-      }
-      this._originalTimeouts = JSON.parse(JSON.stringify(timeouts));
-      this._timeouts = timeouts;
-      this._options = options || {};
-      this._maxRetryTime = options && options.maxRetryTime || Infinity;
-      this._fn = null;
-      this._errors = [];
-      this._attempts = 1;
-      this._operationTimeout = null;
-      this._operationTimeoutCb = null;
-      this._timeout = null;
-      this._operationStart = null;
-      this._timer = null;
-      if (this._options.forever) {
-        this._cachedTimeouts = this._timeouts.slice(0);
-      }
-    }
-    module2.exports = RetryOperation;
-    RetryOperation.prototype.reset = function() {
-      this._attempts = 1;
-      this._timeouts = this._originalTimeouts.slice(0);
-    };
-    RetryOperation.prototype.stop = function() {
-      if (this._timeout) {
-        clearTimeout(this._timeout);
-      }
-      if (this._timer) {
-        clearTimeout(this._timer);
-      }
-      this._timeouts = [];
-      this._cachedTimeouts = null;
-    };
-    RetryOperation.prototype.retry = function(err) {
-      if (this._timeout) {
-        clearTimeout(this._timeout);
-      }
-      if (!err) {
-        return false;
-      }
-      var currentTime = (/* @__PURE__ */ new Date()).getTime();
-      if (err && currentTime - this._operationStart >= this._maxRetryTime) {
-        this._errors.push(err);
-        this._errors.unshift(new Error("RetryOperation timeout occurred"));
-        return false;
-      }
-      this._errors.push(err);
-      var timeout = this._timeouts.shift();
-      if (timeout === void 0) {
-        if (this._cachedTimeouts) {
-          this._errors.splice(0, this._errors.length - 1);
-          timeout = this._cachedTimeouts.slice(-1);
-        } else {
-          return false;
-        }
-      }
-      var self2 = this;
-      this._timer = setTimeout(function() {
-        self2._attempts++;
-        if (self2._operationTimeoutCb) {
-          self2._timeout = setTimeout(function() {
-            self2._operationTimeoutCb(self2._attempts);
-          }, self2._operationTimeout);
-          if (self2._options.unref) {
-            self2._timeout.unref();
-          }
-        }
-        self2._fn(self2._attempts);
-      }, timeout);
-      if (this._options.unref) {
-        this._timer.unref();
-      }
-      return true;
-    };
-    RetryOperation.prototype.attempt = function(fn, timeoutOps) {
-      this._fn = fn;
-      if (timeoutOps) {
-        if (timeoutOps.timeout) {
-          this._operationTimeout = timeoutOps.timeout;
-        }
-        if (timeoutOps.cb) {
-          this._operationTimeoutCb = timeoutOps.cb;
-        }
-      }
-      var self2 = this;
-      if (this._operationTimeoutCb) {
-        this._timeout = setTimeout(function() {
-          self2._operationTimeoutCb();
-        }, self2._operationTimeout);
-      }
-      this._operationStart = (/* @__PURE__ */ new Date()).getTime();
-      this._fn(this._attempts);
-    };
-    RetryOperation.prototype.try = function(fn) {
-      console.log("Using RetryOperation.try() is deprecated");
-      this.attempt(fn);
-    };
-    RetryOperation.prototype.start = function(fn) {
-      console.log("Using RetryOperation.start() is deprecated");
-      this.attempt(fn);
-    };
-    RetryOperation.prototype.start = RetryOperation.prototype.try;
-    RetryOperation.prototype.errors = function() {
-      return this._errors;
-    };
-    RetryOperation.prototype.attempts = function() {
-      return this._attempts;
-    };
-    RetryOperation.prototype.mainError = function() {
-      if (this._errors.length === 0) {
-        return null;
-      }
-      var counts = {};
-      var mainError = null;
-      var mainErrorCount = 0;
-      for (var i2 = 0; i2 < this._errors.length; i2++) {
-        var error2 = this._errors[i2];
-        var message = error2.message;
-        var count = (counts[message] || 0) + 1;
-        counts[message] = count;
-        if (count >= mainErrorCount) {
-          mainError = error2;
-          mainErrorCount = count;
-        }
-      }
-      return mainError;
-    };
-  }
-});
-
-// node_modules/retry/lib/retry.js
-var require_retry3 = __commonJS({
-  "node_modules/retry/lib/retry.js"(exports2) {
-    var RetryOperation = require_retry_operation();
-    exports2.operation = function(options) {
-      var timeouts = exports2.timeouts(options);
-      return new RetryOperation(timeouts, {
-        forever: options && (options.forever || options.retries === Infinity),
-        unref: options && options.unref,
-        maxRetryTime: options && options.maxRetryTime
-      });
-    };
-    exports2.timeouts = function(options) {
-      if (options instanceof Array) {
-        return [].concat(options);
-      }
-      var opts = {
-        retries: 10,
-        factor: 2,
-        minTimeout: 1 * 1e3,
-        maxTimeout: Infinity,
-        randomize: false
-      };
-      for (var key in options) {
-        opts[key] = options[key];
-      }
-      if (opts.minTimeout > opts.maxTimeout) {
-        throw new Error("minTimeout is greater than maxTimeout");
-      }
-      var timeouts = [];
-      for (var i2 = 0; i2 < opts.retries; i2++) {
-        timeouts.push(this.createTimeout(i2, opts));
-      }
-      if (options && options.forever && !timeouts.length) {
-        timeouts.push(this.createTimeout(i2, opts));
-      }
-      timeouts.sort(function(a, b) {
-        return a - b;
-      });
-      return timeouts;
-    };
-    exports2.createTimeout = function(attempt, opts) {
-      var random = opts.randomize ? Math.random() + 1 : 1;
-      var timeout = Math.round(random * Math.max(opts.minTimeout, 1) * Math.pow(opts.factor, attempt));
-      timeout = Math.min(timeout, opts.maxTimeout);
-      return timeout;
-    };
-    exports2.wrap = function(obj, options, methods) {
-      if (options instanceof Array) {
-        methods = options;
-        options = null;
-      }
-      if (!methods) {
-        methods = [];
-        for (var key in obj) {
-          if (typeof obj[key] === "function") {
-            methods.push(key);
-          }
-        }
-      }
-      for (var i2 = 0; i2 < methods.length; i2++) {
-        var method = methods[i2];
-        var original = obj[method];
-        obj[method] = function retryWrapper(original2) {
-          var op = exports2.operation(options);
-          var args = Array.prototype.slice.call(arguments, 1);
-          var callback = args.pop();
-          args.push(function(err) {
-            if (op.retry(err)) {
-              return;
-            }
-            if (err) {
-              arguments[0] = op.mainError();
-            }
-            callback.apply(this, arguments);
-          });
-          op.attempt(function() {
-            original2.apply(obj, args);
-          });
-        }.bind(obj, original);
-        obj[method].options = options;
-      }
-    };
-  }
-});
-
-// node_modules/retry/index.js
-var require_retry4 = __commonJS({
-  "node_modules/retry/index.js"(exports2, module2) {
-    module2.exports = require_retry3();
-  }
-});
-
-// node_modules/async-retry/lib/index.js
-var require_lib = __commonJS({
-  "node_modules/async-retry/lib/index.js"(exports2, module2) {
-    var retrier = require_retry4();
-    function retry(fn, opts) {
-      function run(resolve, reject) {
-        var options = opts || {};
-        var op;
-        if (!("randomize" in options)) {
-          options.randomize = true;
-        }
-        op = retrier.operation(options);
-        function bail(err) {
-          reject(err || new Error("Aborted"));
-        }
-        function onError(err, num) {
-          if (err.bail) {
-            bail(err);
-            return;
-          }
-          if (!op.retry(err)) {
-            reject(op.mainError());
-          } else if (options.onRetry) {
-            options.onRetry(err, num);
-          }
-        }
-        function runAttempt(num) {
-          var val;
-          try {
-            val = fn(bail, num);
-          } catch (err) {
-            onError(err, num);
-            return;
-          }
-          Promise.resolve(val).then(resolve).catch(function catchIt(err) {
-            onError(err, num);
-          });
-        }
-        op.attempt(runAttempt);
-      }
-      return new Promise(run);
-    }
-    module2.exports = retry;
-  }
-});
-
-// node_modules/gaxios/build/esm/src/util.cjs
-var require_util11 = __commonJS({
-  "node_modules/gaxios/build/esm/src/util.cjs"(exports2, module2) {
-    var pkg2 = require_package();
-    module2.exports = { pkg: pkg2 };
   }
 });
 
@@ -42873,181 +42533,23 @@ var import_node_child_process = require("node:child_process");
 var import_node_crypto2 = require("node:crypto");
 var import_node_events = require("node:events");
 
-// node_modules/@google-cloud/storage/build/esm/src/nodejs-common/service.js
-var import_google_auth_library2 = __toESM(require_src5(), 1);
+// node_modules/@google-cloud/storage/build/esm/src/storage.js
+var import_paginator2 = __toESM(require_src(), 1);
+var import_promisify9 = __toESM(require_src2(), 1);
+var import_stream8 = require("stream");
+
+// node_modules/@google-cloud/storage/build/esm/src/nodejs-common/service-object.js
+var import_promisify = __toESM(require_src2(), 1);
+var import_events = require("events");
 
 // node_modules/@google-cloud/storage/build/esm/src/nodejs-common/util.js
-var import_projectify = __toESM(require_src6(), 1);
-
-// node_modules/html-entities/dist/esm/named-references.js
-var __assign = function() {
-  __assign = Object.assign || function(t2) {
-    for (var s2, i2 = 1, n = arguments.length; i2 < n; i2++) {
-      s2 = arguments[i2];
-      for (var p in s2) if (Object.prototype.hasOwnProperty.call(s2, p))
-        t2[p] = s2[p];
-    }
-    return t2;
-  };
-  return __assign.apply(this, arguments);
-};
-var pairDivider = "~";
-var blockDivider = "~~";
-function generateNamedReferences(input, prev) {
-  var entities = {};
-  var characters = {};
-  var blocks = input.split(blockDivider);
-  var isOptionalBlock = false;
-  for (var i2 = 0; blocks.length > i2; i2++) {
-    var entries = blocks[i2].split(pairDivider);
-    for (var j = 0; j < entries.length; j += 2) {
-      var entity = entries[j];
-      var character = entries[j + 1];
-      var fullEntity = "&" + entity + ";";
-      entities[fullEntity] = character;
-      if (isOptionalBlock) {
-        entities["&" + entity] = character;
-      }
-      characters[character] = fullEntity;
-    }
-    isOptionalBlock = true;
-  }
-  return prev ? { entities: __assign(__assign({}, entities), prev.entities), characters: __assign(__assign({}, characters), prev.characters) } : { entities, characters };
-}
-var bodyRegExps = {
-  xml: /&(?:#\d+|#[xX][\da-fA-F]+|[0-9a-zA-Z]+);?/g,
-  html4: /&notin;|&(?:nbsp|iexcl|cent|pound|curren|yen|brvbar|sect|uml|copy|ordf|laquo|not|shy|reg|macr|deg|plusmn|sup2|sup3|acute|micro|para|middot|cedil|sup1|ordm|raquo|frac14|frac12|frac34|iquest|Agrave|Aacute|Acirc|Atilde|Auml|Aring|AElig|Ccedil|Egrave|Eacute|Ecirc|Euml|Igrave|Iacute|Icirc|Iuml|ETH|Ntilde|Ograve|Oacute|Ocirc|Otilde|Ouml|times|Oslash|Ugrave|Uacute|Ucirc|Uuml|Yacute|THORN|szlig|agrave|aacute|acirc|atilde|auml|aring|aelig|ccedil|egrave|eacute|ecirc|euml|igrave|iacute|icirc|iuml|eth|ntilde|ograve|oacute|ocirc|otilde|ouml|divide|oslash|ugrave|uacute|ucirc|uuml|yacute|thorn|yuml|quot|amp|lt|gt|#\d+|#[xX][\da-fA-F]+|[0-9a-zA-Z]+);?/g,
-  html5: /&centerdot;|&copysr;|&divideontimes;|&gtcc;|&gtcir;|&gtdot;|&gtlPar;|&gtquest;|&gtrapprox;|&gtrarr;|&gtrdot;|&gtreqless;|&gtreqqless;|&gtrless;|&gtrsim;|&ltcc;|&ltcir;|&ltdot;|&lthree;|&ltimes;|&ltlarr;|&ltquest;|&ltrPar;|&ltri;|&ltrie;|&ltrif;|&notin;|&notinE;|&notindot;|&notinva;|&notinvb;|&notinvc;|&notni;|&notniva;|&notnivb;|&notnivc;|&parallel;|&timesb;|&timesbar;|&timesd;|&(?:AElig|AMP|Aacute|Acirc|Agrave|Aring|Atilde|Auml|COPY|Ccedil|ETH|Eacute|Ecirc|Egrave|Euml|GT|Iacute|Icirc|Igrave|Iuml|LT|Ntilde|Oacute|Ocirc|Ograve|Oslash|Otilde|Ouml|QUOT|REG|THORN|Uacute|Ucirc|Ugrave|Uuml|Yacute|aacute|acirc|acute|aelig|agrave|amp|aring|atilde|auml|brvbar|ccedil|cedil|cent|copy|curren|deg|divide|eacute|ecirc|egrave|eth|euml|frac12|frac14|frac34|gt|iacute|icirc|iexcl|igrave|iquest|iuml|laquo|lt|macr|micro|middot|nbsp|not|ntilde|oacute|ocirc|ograve|ordf|ordm|oslash|otilde|ouml|para|plusmn|pound|quot|raquo|reg|sect|shy|sup1|sup2|sup3|szlig|thorn|times|uacute|ucirc|ugrave|uml|uuml|yacute|yen|yuml|#\d+|#[xX][\da-fA-F]+|[0-9a-zA-Z]+);?/g
-};
-var namedReferences = {};
-namedReferences["xml"] = generateNamedReferences(`lt~<~gt~>~quot~"~apos~'~amp~&`);
-namedReferences["html4"] = generateNamedReferences(`apos~'~OElig~\u0152~oelig~\u0153~Scaron~\u0160~scaron~\u0161~Yuml~\u0178~circ~\u02C6~tilde~\u02DC~ensp~\u2002~emsp~\u2003~thinsp~\u2009~zwnj~\u200C~zwj~\u200D~lrm~\u200E~rlm~\u200F~ndash~\u2013~mdash~\u2014~lsquo~\u2018~rsquo~\u2019~sbquo~\u201A~ldquo~\u201C~rdquo~\u201D~bdquo~\u201E~dagger~\u2020~Dagger~\u2021~permil~\u2030~lsaquo~\u2039~rsaquo~\u203A~euro~\u20AC~fnof~\u0192~Alpha~\u0391~Beta~\u0392~Gamma~\u0393~Delta~\u0394~Epsilon~\u0395~Zeta~\u0396~Eta~\u0397~Theta~\u0398~Iota~\u0399~Kappa~\u039A~Lambda~\u039B~Mu~\u039C~Nu~\u039D~Xi~\u039E~Omicron~\u039F~Pi~\u03A0~Rho~\u03A1~Sigma~\u03A3~Tau~\u03A4~Upsilon~\u03A5~Phi~\u03A6~Chi~\u03A7~Psi~\u03A8~Omega~\u03A9~alpha~\u03B1~beta~\u03B2~gamma~\u03B3~delta~\u03B4~epsilon~\u03B5~zeta~\u03B6~eta~\u03B7~theta~\u03B8~iota~\u03B9~kappa~\u03BA~lambda~\u03BB~mu~\u03BC~nu~\u03BD~xi~\u03BE~omicron~\u03BF~pi~\u03C0~rho~\u03C1~sigmaf~\u03C2~sigma~\u03C3~tau~\u03C4~upsilon~\u03C5~phi~\u03C6~chi~\u03C7~psi~\u03C8~omega~\u03C9~thetasym~\u03D1~upsih~\u03D2~piv~\u03D6~bull~\u2022~hellip~\u2026~prime~\u2032~Prime~\u2033~oline~\u203E~frasl~\u2044~weierp~\u2118~image~\u2111~real~\u211C~trade~\u2122~alefsym~\u2135~larr~\u2190~uarr~\u2191~rarr~\u2192~darr~\u2193~harr~\u2194~crarr~\u21B5~lArr~\u21D0~uArr~\u21D1~rArr~\u21D2~dArr~\u21D3~hArr~\u21D4~forall~\u2200~part~\u2202~exist~\u2203~empty~\u2205~nabla~\u2207~isin~\u2208~notin~\u2209~ni~\u220B~prod~\u220F~sum~\u2211~minus~\u2212~lowast~\u2217~radic~\u221A~prop~\u221D~infin~\u221E~ang~\u2220~and~\u2227~or~\u2228~cap~\u2229~cup~\u222A~int~\u222B~there4~\u2234~sim~\u223C~cong~\u2245~asymp~\u2248~ne~\u2260~equiv~\u2261~le~\u2264~ge~\u2265~sub~\u2282~sup~\u2283~nsub~\u2284~sube~\u2286~supe~\u2287~oplus~\u2295~otimes~\u2297~perp~\u22A5~sdot~\u22C5~lceil~\u2308~rceil~\u2309~lfloor~\u230A~rfloor~\u230B~lang~\u2329~rang~\u232A~loz~\u25CA~spades~\u2660~clubs~\u2663~hearts~\u2665~diams~\u2666~~nbsp~\xA0~iexcl~\xA1~cent~\xA2~pound~\xA3~curren~\xA4~yen~\xA5~brvbar~\xA6~sect~\xA7~uml~\xA8~copy~\xA9~ordf~\xAA~laquo~\xAB~not~\xAC~shy~\xAD~reg~\xAE~macr~\xAF~deg~\xB0~plusmn~\xB1~sup2~\xB2~sup3~\xB3~acute~\xB4~micro~\xB5~para~\xB6~middot~\xB7~cedil~\xB8~sup1~\xB9~ordm~\xBA~raquo~\xBB~frac14~\xBC~frac12~\xBD~frac34~\xBE~iquest~\xBF~Agrave~\xC0~Aacute~\xC1~Acirc~\xC2~Atilde~\xC3~Auml~\xC4~Aring~\xC5~AElig~\xC6~Ccedil~\xC7~Egrave~\xC8~Eacute~\xC9~Ecirc~\xCA~Euml~\xCB~Igrave~\xCC~Iacute~\xCD~Icirc~\xCE~Iuml~\xCF~ETH~\xD0~Ntilde~\xD1~Ograve~\xD2~Oacute~\xD3~Ocirc~\xD4~Otilde~\xD5~Ouml~\xD6~times~\xD7~Oslash~\xD8~Ugrave~\xD9~Uacute~\xDA~Ucirc~\xDB~Uuml~\xDC~Yacute~\xDD~THORN~\xDE~szlig~\xDF~agrave~\xE0~aacute~\xE1~acirc~\xE2~atilde~\xE3~auml~\xE4~aring~\xE5~aelig~\xE6~ccedil~\xE7~egrave~\xE8~eacute~\xE9~ecirc~\xEA~euml~\xEB~igrave~\xEC~iacute~\xED~icirc~\xEE~iuml~\xEF~eth~\xF0~ntilde~\xF1~ograve~\xF2~oacute~\xF3~ocirc~\xF4~otilde~\xF5~ouml~\xF6~divide~\xF7~oslash~\xF8~ugrave~\xF9~uacute~\xFA~ucirc~\xFB~uuml~\xFC~yacute~\xFD~thorn~\xFE~yuml~\xFF~quot~"~amp~&~lt~<~gt~>`);
-namedReferences["html5"] = generateNamedReferences('Abreve~\u0102~Acy~\u0410~Afr~\u{1D504}~Amacr~\u0100~And~\u2A53~Aogon~\u0104~Aopf~\u{1D538}~ApplyFunction~\u2061~Ascr~\u{1D49C}~Assign~\u2254~Backslash~\u2216~Barv~\u2AE7~Barwed~\u2306~Bcy~\u0411~Because~\u2235~Bernoullis~\u212C~Bfr~\u{1D505}~Bopf~\u{1D539}~Breve~\u02D8~Bscr~\u212C~Bumpeq~\u224E~CHcy~\u0427~Cacute~\u0106~Cap~\u22D2~CapitalDifferentialD~\u2145~Cayleys~\u212D~Ccaron~\u010C~Ccirc~\u0108~Cconint~\u2230~Cdot~\u010A~Cedilla~\xB8~CenterDot~\xB7~Cfr~\u212D~CircleDot~\u2299~CircleMinus~\u2296~CirclePlus~\u2295~CircleTimes~\u2297~ClockwiseContourIntegral~\u2232~CloseCurlyDoubleQuote~\u201D~CloseCurlyQuote~\u2019~Colon~\u2237~Colone~\u2A74~Congruent~\u2261~Conint~\u222F~ContourIntegral~\u222E~Copf~\u2102~Coproduct~\u2210~CounterClockwiseContourIntegral~\u2233~Cross~\u2A2F~Cscr~\u{1D49E}~Cup~\u22D3~CupCap~\u224D~DD~\u2145~DDotrahd~\u2911~DJcy~\u0402~DScy~\u0405~DZcy~\u040F~Darr~\u21A1~Dashv~\u2AE4~Dcaron~\u010E~Dcy~\u0414~Del~\u2207~Dfr~\u{1D507}~DiacriticalAcute~\xB4~DiacriticalDot~\u02D9~DiacriticalDoubleAcute~\u02DD~DiacriticalGrave~`~DiacriticalTilde~\u02DC~Diamond~\u22C4~DifferentialD~\u2146~Dopf~\u{1D53B}~Dot~\xA8~DotDot~\u20DC~DotEqual~\u2250~DoubleContourIntegral~\u222F~DoubleDot~\xA8~DoubleDownArrow~\u21D3~DoubleLeftArrow~\u21D0~DoubleLeftRightArrow~\u21D4~DoubleLeftTee~\u2AE4~DoubleLongLeftArrow~\u27F8~DoubleLongLeftRightArrow~\u27FA~DoubleLongRightArrow~\u27F9~DoubleRightArrow~\u21D2~DoubleRightTee~\u22A8~DoubleUpArrow~\u21D1~DoubleUpDownArrow~\u21D5~DoubleVerticalBar~\u2225~DownArrow~\u2193~DownArrowBar~\u2913~DownArrowUpArrow~\u21F5~DownBreve~\u0311~DownLeftRightVector~\u2950~DownLeftTeeVector~\u295E~DownLeftVector~\u21BD~DownLeftVectorBar~\u2956~DownRightTeeVector~\u295F~DownRightVector~\u21C1~DownRightVectorBar~\u2957~DownTee~\u22A4~DownTeeArrow~\u21A7~Downarrow~\u21D3~Dscr~\u{1D49F}~Dstrok~\u0110~ENG~\u014A~Ecaron~\u011A~Ecy~\u042D~Edot~\u0116~Efr~\u{1D508}~Element~\u2208~Emacr~\u0112~EmptySmallSquare~\u25FB~EmptyVerySmallSquare~\u25AB~Eogon~\u0118~Eopf~\u{1D53C}~Equal~\u2A75~EqualTilde~\u2242~Equilibrium~\u21CC~Escr~\u2130~Esim~\u2A73~Exists~\u2203~ExponentialE~\u2147~Fcy~\u0424~Ffr~\u{1D509}~FilledSmallSquare~\u25FC~FilledVerySmallSquare~\u25AA~Fopf~\u{1D53D}~ForAll~\u2200~Fouriertrf~\u2131~Fscr~\u2131~GJcy~\u0403~Gammad~\u03DC~Gbreve~\u011E~Gcedil~\u0122~Gcirc~\u011C~Gcy~\u0413~Gdot~\u0120~Gfr~\u{1D50A}~Gg~\u22D9~Gopf~\u{1D53E}~GreaterEqual~\u2265~GreaterEqualLess~\u22DB~GreaterFullEqual~\u2267~GreaterGreater~\u2AA2~GreaterLess~\u2277~GreaterSlantEqual~\u2A7E~GreaterTilde~\u2273~Gscr~\u{1D4A2}~Gt~\u226B~HARDcy~\u042A~Hacek~\u02C7~Hat~^~Hcirc~\u0124~Hfr~\u210C~HilbertSpace~\u210B~Hopf~\u210D~HorizontalLine~\u2500~Hscr~\u210B~Hstrok~\u0126~HumpDownHump~\u224E~HumpEqual~\u224F~IEcy~\u0415~IJlig~\u0132~IOcy~\u0401~Icy~\u0418~Idot~\u0130~Ifr~\u2111~Im~\u2111~Imacr~\u012A~ImaginaryI~\u2148~Implies~\u21D2~Int~\u222C~Integral~\u222B~Intersection~\u22C2~InvisibleComma~\u2063~InvisibleTimes~\u2062~Iogon~\u012E~Iopf~\u{1D540}~Iscr~\u2110~Itilde~\u0128~Iukcy~\u0406~Jcirc~\u0134~Jcy~\u0419~Jfr~\u{1D50D}~Jopf~\u{1D541}~Jscr~\u{1D4A5}~Jsercy~\u0408~Jukcy~\u0404~KHcy~\u0425~KJcy~\u040C~Kcedil~\u0136~Kcy~\u041A~Kfr~\u{1D50E}~Kopf~\u{1D542}~Kscr~\u{1D4A6}~LJcy~\u0409~Lacute~\u0139~Lang~\u27EA~Laplacetrf~\u2112~Larr~\u219E~Lcaron~\u013D~Lcedil~\u013B~Lcy~\u041B~LeftAngleBracket~\u27E8~LeftArrow~\u2190~LeftArrowBar~\u21E4~LeftArrowRightArrow~\u21C6~LeftCeiling~\u2308~LeftDoubleBracket~\u27E6~LeftDownTeeVector~\u2961~LeftDownVector~\u21C3~LeftDownVectorBar~\u2959~LeftFloor~\u230A~LeftRightArrow~\u2194~LeftRightVector~\u294E~LeftTee~\u22A3~LeftTeeArrow~\u21A4~LeftTeeVector~\u295A~LeftTriangle~\u22B2~LeftTriangleBar~\u29CF~LeftTriangleEqual~\u22B4~LeftUpDownVector~\u2951~LeftUpTeeVector~\u2960~LeftUpVector~\u21BF~LeftUpVectorBar~\u2958~LeftVector~\u21BC~LeftVectorBar~\u2952~Leftarrow~\u21D0~Leftrightarrow~\u21D4~LessEqualGreater~\u22DA~LessFullEqual~\u2266~LessGreater~\u2276~LessLess~\u2AA1~LessSlantEqual~\u2A7D~LessTilde~\u2272~Lfr~\u{1D50F}~Ll~\u22D8~Lleftarrow~\u21DA~Lmidot~\u013F~LongLeftArrow~\u27F5~LongLeftRightArrow~\u27F7~LongRightArrow~\u27F6~Longleftarrow~\u27F8~Longleftrightarrow~\u27FA~Longrightarrow~\u27F9~Lopf~\u{1D543}~LowerLeftArrow~\u2199~LowerRightArrow~\u2198~Lscr~\u2112~Lsh~\u21B0~Lstrok~\u0141~Lt~\u226A~Map~\u2905~Mcy~\u041C~MediumSpace~\u205F~Mellintrf~\u2133~Mfr~\u{1D510}~MinusPlus~\u2213~Mopf~\u{1D544}~Mscr~\u2133~NJcy~\u040A~Nacute~\u0143~Ncaron~\u0147~Ncedil~\u0145~Ncy~\u041D~NegativeMediumSpace~\u200B~NegativeThickSpace~\u200B~NegativeThinSpace~\u200B~NegativeVeryThinSpace~\u200B~NestedGreaterGreater~\u226B~NestedLessLess~\u226A~NewLine~\n~Nfr~\u{1D511}~NoBreak~\u2060~NonBreakingSpace~\xA0~Nopf~\u2115~Not~\u2AEC~NotCongruent~\u2262~NotCupCap~\u226D~NotDoubleVerticalBar~\u2226~NotElement~\u2209~NotEqual~\u2260~NotEqualTilde~\u2242\u0338~NotExists~\u2204~NotGreater~\u226F~NotGreaterEqual~\u2271~NotGreaterFullEqual~\u2267\u0338~NotGreaterGreater~\u226B\u0338~NotGreaterLess~\u2279~NotGreaterSlantEqual~\u2A7E\u0338~NotGreaterTilde~\u2275~NotHumpDownHump~\u224E\u0338~NotHumpEqual~\u224F\u0338~NotLeftTriangle~\u22EA~NotLeftTriangleBar~\u29CF\u0338~NotLeftTriangleEqual~\u22EC~NotLess~\u226E~NotLessEqual~\u2270~NotLessGreater~\u2278~NotLessLess~\u226A\u0338~NotLessSlantEqual~\u2A7D\u0338~NotLessTilde~\u2274~NotNestedGreaterGreater~\u2AA2\u0338~NotNestedLessLess~\u2AA1\u0338~NotPrecedes~\u2280~NotPrecedesEqual~\u2AAF\u0338~NotPrecedesSlantEqual~\u22E0~NotReverseElement~\u220C~NotRightTriangle~\u22EB~NotRightTriangleBar~\u29D0\u0338~NotRightTriangleEqual~\u22ED~NotSquareSubset~\u228F\u0338~NotSquareSubsetEqual~\u22E2~NotSquareSuperset~\u2290\u0338~NotSquareSupersetEqual~\u22E3~NotSubset~\u2282\u20D2~NotSubsetEqual~\u2288~NotSucceeds~\u2281~NotSucceedsEqual~\u2AB0\u0338~NotSucceedsSlantEqual~\u22E1~NotSucceedsTilde~\u227F\u0338~NotSuperset~\u2283\u20D2~NotSupersetEqual~\u2289~NotTilde~\u2241~NotTildeEqual~\u2244~NotTildeFullEqual~\u2247~NotTildeTilde~\u2249~NotVerticalBar~\u2224~Nscr~\u{1D4A9}~Ocy~\u041E~Odblac~\u0150~Ofr~\u{1D512}~Omacr~\u014C~Oopf~\u{1D546}~OpenCurlyDoubleQuote~\u201C~OpenCurlyQuote~\u2018~Or~\u2A54~Oscr~\u{1D4AA}~Otimes~\u2A37~OverBar~\u203E~OverBrace~\u23DE~OverBracket~\u23B4~OverParenthesis~\u23DC~PartialD~\u2202~Pcy~\u041F~Pfr~\u{1D513}~PlusMinus~\xB1~Poincareplane~\u210C~Popf~\u2119~Pr~\u2ABB~Precedes~\u227A~PrecedesEqual~\u2AAF~PrecedesSlantEqual~\u227C~PrecedesTilde~\u227E~Product~\u220F~Proportion~\u2237~Proportional~\u221D~Pscr~\u{1D4AB}~Qfr~\u{1D514}~Qopf~\u211A~Qscr~\u{1D4AC}~RBarr~\u2910~Racute~\u0154~Rang~\u27EB~Rarr~\u21A0~Rarrtl~\u2916~Rcaron~\u0158~Rcedil~\u0156~Rcy~\u0420~Re~\u211C~ReverseElement~\u220B~ReverseEquilibrium~\u21CB~ReverseUpEquilibrium~\u296F~Rfr~\u211C~RightAngleBracket~\u27E9~RightArrow~\u2192~RightArrowBar~\u21E5~RightArrowLeftArrow~\u21C4~RightCeiling~\u2309~RightDoubleBracket~\u27E7~RightDownTeeVector~\u295D~RightDownVector~\u21C2~RightDownVectorBar~\u2955~RightFloor~\u230B~RightTee~\u22A2~RightTeeArrow~\u21A6~RightTeeVector~\u295B~RightTriangle~\u22B3~RightTriangleBar~\u29D0~RightTriangleEqual~\u22B5~RightUpDownVector~\u294F~RightUpTeeVector~\u295C~RightUpVector~\u21BE~RightUpVectorBar~\u2954~RightVector~\u21C0~RightVectorBar~\u2953~Rightarrow~\u21D2~Ropf~\u211D~RoundImplies~\u2970~Rrightarrow~\u21DB~Rscr~\u211B~Rsh~\u21B1~RuleDelayed~\u29F4~SHCHcy~\u0429~SHcy~\u0428~SOFTcy~\u042C~Sacute~\u015A~Sc~\u2ABC~Scedil~\u015E~Scirc~\u015C~Scy~\u0421~Sfr~\u{1D516}~ShortDownArrow~\u2193~ShortLeftArrow~\u2190~ShortRightArrow~\u2192~ShortUpArrow~\u2191~SmallCircle~\u2218~Sopf~\u{1D54A}~Sqrt~\u221A~Square~\u25A1~SquareIntersection~\u2293~SquareSubset~\u228F~SquareSubsetEqual~\u2291~SquareSuperset~\u2290~SquareSupersetEqual~\u2292~SquareUnion~\u2294~Sscr~\u{1D4AE}~Star~\u22C6~Sub~\u22D0~Subset~\u22D0~SubsetEqual~\u2286~Succeeds~\u227B~SucceedsEqual~\u2AB0~SucceedsSlantEqual~\u227D~SucceedsTilde~\u227F~SuchThat~\u220B~Sum~\u2211~Sup~\u22D1~Superset~\u2283~SupersetEqual~\u2287~Supset~\u22D1~TRADE~\u2122~TSHcy~\u040B~TScy~\u0426~Tab~	~Tcaron~\u0164~Tcedil~\u0162~Tcy~\u0422~Tfr~\u{1D517}~Therefore~\u2234~ThickSpace~\u205F\u200A~ThinSpace~\u2009~Tilde~\u223C~TildeEqual~\u2243~TildeFullEqual~\u2245~TildeTilde~\u2248~Topf~\u{1D54B}~TripleDot~\u20DB~Tscr~\u{1D4AF}~Tstrok~\u0166~Uarr~\u219F~Uarrocir~\u2949~Ubrcy~\u040E~Ubreve~\u016C~Ucy~\u0423~Udblac~\u0170~Ufr~\u{1D518}~Umacr~\u016A~UnderBar~_~UnderBrace~\u23DF~UnderBracket~\u23B5~UnderParenthesis~\u23DD~Union~\u22C3~UnionPlus~\u228E~Uogon~\u0172~Uopf~\u{1D54C}~UpArrow~\u2191~UpArrowBar~\u2912~UpArrowDownArrow~\u21C5~UpDownArrow~\u2195~UpEquilibrium~\u296E~UpTee~\u22A5~UpTeeArrow~\u21A5~Uparrow~\u21D1~Updownarrow~\u21D5~UpperLeftArrow~\u2196~UpperRightArrow~\u2197~Upsi~\u03D2~Uring~\u016E~Uscr~\u{1D4B0}~Utilde~\u0168~VDash~\u22AB~Vbar~\u2AEB~Vcy~\u0412~Vdash~\u22A9~Vdashl~\u2AE6~Vee~\u22C1~Verbar~\u2016~Vert~\u2016~VerticalBar~\u2223~VerticalLine~|~VerticalSeparator~\u2758~VerticalTilde~\u2240~VeryThinSpace~\u200A~Vfr~\u{1D519}~Vopf~\u{1D54D}~Vscr~\u{1D4B1}~Vvdash~\u22AA~Wcirc~\u0174~Wedge~\u22C0~Wfr~\u{1D51A}~Wopf~\u{1D54E}~Wscr~\u{1D4B2}~Xfr~\u{1D51B}~Xopf~\u{1D54F}~Xscr~\u{1D4B3}~YAcy~\u042F~YIcy~\u0407~YUcy~\u042E~Ycirc~\u0176~Ycy~\u042B~Yfr~\u{1D51C}~Yopf~\u{1D550}~Yscr~\u{1D4B4}~ZHcy~\u0416~Zacute~\u0179~Zcaron~\u017D~Zcy~\u0417~Zdot~\u017B~ZeroWidthSpace~\u200B~Zfr~\u2128~Zopf~\u2124~Zscr~\u{1D4B5}~abreve~\u0103~ac~\u223E~acE~\u223E\u0333~acd~\u223F~acy~\u0430~af~\u2061~afr~\u{1D51E}~aleph~\u2135~amacr~\u0101~amalg~\u2A3F~andand~\u2A55~andd~\u2A5C~andslope~\u2A58~andv~\u2A5A~ange~\u29A4~angle~\u2220~angmsd~\u2221~angmsdaa~\u29A8~angmsdab~\u29A9~angmsdac~\u29AA~angmsdad~\u29AB~angmsdae~\u29AC~angmsdaf~\u29AD~angmsdag~\u29AE~angmsdah~\u29AF~angrt~\u221F~angrtvb~\u22BE~angrtvbd~\u299D~angsph~\u2222~angst~\xC5~angzarr~\u237C~aogon~\u0105~aopf~\u{1D552}~ap~\u2248~apE~\u2A70~apacir~\u2A6F~ape~\u224A~apid~\u224B~approx~\u2248~approxeq~\u224A~ascr~\u{1D4B6}~ast~*~asympeq~\u224D~awconint~\u2233~awint~\u2A11~bNot~\u2AED~backcong~\u224C~backepsilon~\u03F6~backprime~\u2035~backsim~\u223D~backsimeq~\u22CD~barvee~\u22BD~barwed~\u2305~barwedge~\u2305~bbrk~\u23B5~bbrktbrk~\u23B6~bcong~\u224C~bcy~\u0431~becaus~\u2235~because~\u2235~bemptyv~\u29B0~bepsi~\u03F6~bernou~\u212C~beth~\u2136~between~\u226C~bfr~\u{1D51F}~bigcap~\u22C2~bigcirc~\u25EF~bigcup~\u22C3~bigodot~\u2A00~bigoplus~\u2A01~bigotimes~\u2A02~bigsqcup~\u2A06~bigstar~\u2605~bigtriangledown~\u25BD~bigtriangleup~\u25B3~biguplus~\u2A04~bigvee~\u22C1~bigwedge~\u22C0~bkarow~\u290D~blacklozenge~\u29EB~blacksquare~\u25AA~blacktriangle~\u25B4~blacktriangledown~\u25BE~blacktriangleleft~\u25C2~blacktriangleright~\u25B8~blank~\u2423~blk12~\u2592~blk14~\u2591~blk34~\u2593~block~\u2588~bne~=\u20E5~bnequiv~\u2261\u20E5~bnot~\u2310~bopf~\u{1D553}~bot~\u22A5~bottom~\u22A5~bowtie~\u22C8~boxDL~\u2557~boxDR~\u2554~boxDl~\u2556~boxDr~\u2553~boxH~\u2550~boxHD~\u2566~boxHU~\u2569~boxHd~\u2564~boxHu~\u2567~boxUL~\u255D~boxUR~\u255A~boxUl~\u255C~boxUr~\u2559~boxV~\u2551~boxVH~\u256C~boxVL~\u2563~boxVR~\u2560~boxVh~\u256B~boxVl~\u2562~boxVr~\u255F~boxbox~\u29C9~boxdL~\u2555~boxdR~\u2552~boxdl~\u2510~boxdr~\u250C~boxh~\u2500~boxhD~\u2565~boxhU~\u2568~boxhd~\u252C~boxhu~\u2534~boxminus~\u229F~boxplus~\u229E~boxtimes~\u22A0~boxuL~\u255B~boxuR~\u2558~boxul~\u2518~boxur~\u2514~boxv~\u2502~boxvH~\u256A~boxvL~\u2561~boxvR~\u255E~boxvh~\u253C~boxvl~\u2524~boxvr~\u251C~bprime~\u2035~breve~\u02D8~bscr~\u{1D4B7}~bsemi~\u204F~bsim~\u223D~bsime~\u22CD~bsol~\\~bsolb~\u29C5~bsolhsub~\u27C8~bullet~\u2022~bump~\u224E~bumpE~\u2AAE~bumpe~\u224F~bumpeq~\u224F~cacute~\u0107~capand~\u2A44~capbrcup~\u2A49~capcap~\u2A4B~capcup~\u2A47~capdot~\u2A40~caps~\u2229\uFE00~caret~\u2041~caron~\u02C7~ccaps~\u2A4D~ccaron~\u010D~ccirc~\u0109~ccups~\u2A4C~ccupssm~\u2A50~cdot~\u010B~cemptyv~\u29B2~centerdot~\xB7~cfr~\u{1D520}~chcy~\u0447~check~\u2713~checkmark~\u2713~cir~\u25CB~cirE~\u29C3~circeq~\u2257~circlearrowleft~\u21BA~circlearrowright~\u21BB~circledR~\xAE~circledS~\u24C8~circledast~\u229B~circledcirc~\u229A~circleddash~\u229D~cire~\u2257~cirfnint~\u2A10~cirmid~\u2AEF~cirscir~\u29C2~clubsuit~\u2663~colon~:~colone~\u2254~coloneq~\u2254~comma~,~commat~@~comp~\u2201~compfn~\u2218~complement~\u2201~complexes~\u2102~congdot~\u2A6D~conint~\u222E~copf~\u{1D554}~coprod~\u2210~copysr~\u2117~cross~\u2717~cscr~\u{1D4B8}~csub~\u2ACF~csube~\u2AD1~csup~\u2AD0~csupe~\u2AD2~ctdot~\u22EF~cudarrl~\u2938~cudarrr~\u2935~cuepr~\u22DE~cuesc~\u22DF~cularr~\u21B6~cularrp~\u293D~cupbrcap~\u2A48~cupcap~\u2A46~cupcup~\u2A4A~cupdot~\u228D~cupor~\u2A45~cups~\u222A\uFE00~curarr~\u21B7~curarrm~\u293C~curlyeqprec~\u22DE~curlyeqsucc~\u22DF~curlyvee~\u22CE~curlywedge~\u22CF~curvearrowleft~\u21B6~curvearrowright~\u21B7~cuvee~\u22CE~cuwed~\u22CF~cwconint~\u2232~cwint~\u2231~cylcty~\u232D~dHar~\u2965~daleth~\u2138~dash~\u2010~dashv~\u22A3~dbkarow~\u290F~dblac~\u02DD~dcaron~\u010F~dcy~\u0434~dd~\u2146~ddagger~\u2021~ddarr~\u21CA~ddotseq~\u2A77~demptyv~\u29B1~dfisht~\u297F~dfr~\u{1D521}~dharl~\u21C3~dharr~\u21C2~diam~\u22C4~diamond~\u22C4~diamondsuit~\u2666~die~\xA8~digamma~\u03DD~disin~\u22F2~div~\xF7~divideontimes~\u22C7~divonx~\u22C7~djcy~\u0452~dlcorn~\u231E~dlcrop~\u230D~dollar~$~dopf~\u{1D555}~dot~\u02D9~doteq~\u2250~doteqdot~\u2251~dotminus~\u2238~dotplus~\u2214~dotsquare~\u22A1~doublebarwedge~\u2306~downarrow~\u2193~downdownarrows~\u21CA~downharpoonleft~\u21C3~downharpoonright~\u21C2~drbkarow~\u2910~drcorn~\u231F~drcrop~\u230C~dscr~\u{1D4B9}~dscy~\u0455~dsol~\u29F6~dstrok~\u0111~dtdot~\u22F1~dtri~\u25BF~dtrif~\u25BE~duarr~\u21F5~duhar~\u296F~dwangle~\u29A6~dzcy~\u045F~dzigrarr~\u27FF~eDDot~\u2A77~eDot~\u2251~easter~\u2A6E~ecaron~\u011B~ecir~\u2256~ecolon~\u2255~ecy~\u044D~edot~\u0117~ee~\u2147~efDot~\u2252~efr~\u{1D522}~eg~\u2A9A~egs~\u2A96~egsdot~\u2A98~el~\u2A99~elinters~\u23E7~ell~\u2113~els~\u2A95~elsdot~\u2A97~emacr~\u0113~emptyset~\u2205~emptyv~\u2205~emsp13~\u2004~emsp14~\u2005~eng~\u014B~eogon~\u0119~eopf~\u{1D556}~epar~\u22D5~eparsl~\u29E3~eplus~\u2A71~epsi~\u03B5~epsiv~\u03F5~eqcirc~\u2256~eqcolon~\u2255~eqsim~\u2242~eqslantgtr~\u2A96~eqslantless~\u2A95~equals~=~equest~\u225F~equivDD~\u2A78~eqvparsl~\u29E5~erDot~\u2253~erarr~\u2971~escr~\u212F~esdot~\u2250~esim~\u2242~excl~!~expectation~\u2130~exponentiale~\u2147~fallingdotseq~\u2252~fcy~\u0444~female~\u2640~ffilig~\uFB03~fflig~\uFB00~ffllig~\uFB04~ffr~\u{1D523}~filig~\uFB01~fjlig~fj~flat~\u266D~fllig~\uFB02~fltns~\u25B1~fopf~\u{1D557}~fork~\u22D4~forkv~\u2AD9~fpartint~\u2A0D~frac13~\u2153~frac15~\u2155~frac16~\u2159~frac18~\u215B~frac23~\u2154~frac25~\u2156~frac35~\u2157~frac38~\u215C~frac45~\u2158~frac56~\u215A~frac58~\u215D~frac78~\u215E~frown~\u2322~fscr~\u{1D4BB}~gE~\u2267~gEl~\u2A8C~gacute~\u01F5~gammad~\u03DD~gap~\u2A86~gbreve~\u011F~gcirc~\u011D~gcy~\u0433~gdot~\u0121~gel~\u22DB~geq~\u2265~geqq~\u2267~geqslant~\u2A7E~ges~\u2A7E~gescc~\u2AA9~gesdot~\u2A80~gesdoto~\u2A82~gesdotol~\u2A84~gesl~\u22DB\uFE00~gesles~\u2A94~gfr~\u{1D524}~gg~\u226B~ggg~\u22D9~gimel~\u2137~gjcy~\u0453~gl~\u2277~glE~\u2A92~gla~\u2AA5~glj~\u2AA4~gnE~\u2269~gnap~\u2A8A~gnapprox~\u2A8A~gne~\u2A88~gneq~\u2A88~gneqq~\u2269~gnsim~\u22E7~gopf~\u{1D558}~grave~`~gscr~\u210A~gsim~\u2273~gsime~\u2A8E~gsiml~\u2A90~gtcc~\u2AA7~gtcir~\u2A7A~gtdot~\u22D7~gtlPar~\u2995~gtquest~\u2A7C~gtrapprox~\u2A86~gtrarr~\u2978~gtrdot~\u22D7~gtreqless~\u22DB~gtreqqless~\u2A8C~gtrless~\u2277~gtrsim~\u2273~gvertneqq~\u2269\uFE00~gvnE~\u2269\uFE00~hairsp~\u200A~half~\xBD~hamilt~\u210B~hardcy~\u044A~harrcir~\u2948~harrw~\u21AD~hbar~\u210F~hcirc~\u0125~heartsuit~\u2665~hercon~\u22B9~hfr~\u{1D525}~hksearow~\u2925~hkswarow~\u2926~hoarr~\u21FF~homtht~\u223B~hookleftarrow~\u21A9~hookrightarrow~\u21AA~hopf~\u{1D559}~horbar~\u2015~hscr~\u{1D4BD}~hslash~\u210F~hstrok~\u0127~hybull~\u2043~hyphen~\u2010~ic~\u2063~icy~\u0438~iecy~\u0435~iff~\u21D4~ifr~\u{1D526}~ii~\u2148~iiiint~\u2A0C~iiint~\u222D~iinfin~\u29DC~iiota~\u2129~ijlig~\u0133~imacr~\u012B~imagline~\u2110~imagpart~\u2111~imath~\u0131~imof~\u22B7~imped~\u01B5~in~\u2208~incare~\u2105~infintie~\u29DD~inodot~\u0131~intcal~\u22BA~integers~\u2124~intercal~\u22BA~intlarhk~\u2A17~intprod~\u2A3C~iocy~\u0451~iogon~\u012F~iopf~\u{1D55A}~iprod~\u2A3C~iscr~\u{1D4BE}~isinE~\u22F9~isindot~\u22F5~isins~\u22F4~isinsv~\u22F3~isinv~\u2208~it~\u2062~itilde~\u0129~iukcy~\u0456~jcirc~\u0135~jcy~\u0439~jfr~\u{1D527}~jmath~\u0237~jopf~\u{1D55B}~jscr~\u{1D4BF}~jsercy~\u0458~jukcy~\u0454~kappav~\u03F0~kcedil~\u0137~kcy~\u043A~kfr~\u{1D528}~kgreen~\u0138~khcy~\u0445~kjcy~\u045C~kopf~\u{1D55C}~kscr~\u{1D4C0}~lAarr~\u21DA~lAtail~\u291B~lBarr~\u290E~lE~\u2266~lEg~\u2A8B~lHar~\u2962~lacute~\u013A~laemptyv~\u29B4~lagran~\u2112~langd~\u2991~langle~\u27E8~lap~\u2A85~larrb~\u21E4~larrbfs~\u291F~larrfs~\u291D~larrhk~\u21A9~larrlp~\u21AB~larrpl~\u2939~larrsim~\u2973~larrtl~\u21A2~lat~\u2AAB~latail~\u2919~late~\u2AAD~lates~\u2AAD\uFE00~lbarr~\u290C~lbbrk~\u2772~lbrace~{~lbrack~[~lbrke~\u298B~lbrksld~\u298F~lbrkslu~\u298D~lcaron~\u013E~lcedil~\u013C~lcub~{~lcy~\u043B~ldca~\u2936~ldquor~\u201E~ldrdhar~\u2967~ldrushar~\u294B~ldsh~\u21B2~leftarrow~\u2190~leftarrowtail~\u21A2~leftharpoondown~\u21BD~leftharpoonup~\u21BC~leftleftarrows~\u21C7~leftrightarrow~\u2194~leftrightarrows~\u21C6~leftrightharpoons~\u21CB~leftrightsquigarrow~\u21AD~leftthreetimes~\u22CB~leg~\u22DA~leq~\u2264~leqq~\u2266~leqslant~\u2A7D~les~\u2A7D~lescc~\u2AA8~lesdot~\u2A7F~lesdoto~\u2A81~lesdotor~\u2A83~lesg~\u22DA\uFE00~lesges~\u2A93~lessapprox~\u2A85~lessdot~\u22D6~lesseqgtr~\u22DA~lesseqqgtr~\u2A8B~lessgtr~\u2276~lesssim~\u2272~lfisht~\u297C~lfr~\u{1D529}~lg~\u2276~lgE~\u2A91~lhard~\u21BD~lharu~\u21BC~lharul~\u296A~lhblk~\u2584~ljcy~\u0459~ll~\u226A~llarr~\u21C7~llcorner~\u231E~llhard~\u296B~lltri~\u25FA~lmidot~\u0140~lmoust~\u23B0~lmoustache~\u23B0~lnE~\u2268~lnap~\u2A89~lnapprox~\u2A89~lne~\u2A87~lneq~\u2A87~lneqq~\u2268~lnsim~\u22E6~loang~\u27EC~loarr~\u21FD~lobrk~\u27E6~longleftarrow~\u27F5~longleftrightarrow~\u27F7~longmapsto~\u27FC~longrightarrow~\u27F6~looparrowleft~\u21AB~looparrowright~\u21AC~lopar~\u2985~lopf~\u{1D55D}~loplus~\u2A2D~lotimes~\u2A34~lowbar~_~lozenge~\u25CA~lozf~\u29EB~lpar~(~lparlt~\u2993~lrarr~\u21C6~lrcorner~\u231F~lrhar~\u21CB~lrhard~\u296D~lrtri~\u22BF~lscr~\u{1D4C1}~lsh~\u21B0~lsim~\u2272~lsime~\u2A8D~lsimg~\u2A8F~lsqb~[~lsquor~\u201A~lstrok~\u0142~ltcc~\u2AA6~ltcir~\u2A79~ltdot~\u22D6~lthree~\u22CB~ltimes~\u22C9~ltlarr~\u2976~ltquest~\u2A7B~ltrPar~\u2996~ltri~\u25C3~ltrie~\u22B4~ltrif~\u25C2~lurdshar~\u294A~luruhar~\u2966~lvertneqq~\u2268\uFE00~lvnE~\u2268\uFE00~mDDot~\u223A~male~\u2642~malt~\u2720~maltese~\u2720~map~\u21A6~mapsto~\u21A6~mapstodown~\u21A7~mapstoleft~\u21A4~mapstoup~\u21A5~marker~\u25AE~mcomma~\u2A29~mcy~\u043C~measuredangle~\u2221~mfr~\u{1D52A}~mho~\u2127~mid~\u2223~midast~*~midcir~\u2AF0~minusb~\u229F~minusd~\u2238~minusdu~\u2A2A~mlcp~\u2ADB~mldr~\u2026~mnplus~\u2213~models~\u22A7~mopf~\u{1D55E}~mp~\u2213~mscr~\u{1D4C2}~mstpos~\u223E~multimap~\u22B8~mumap~\u22B8~nGg~\u22D9\u0338~nGt~\u226B\u20D2~nGtv~\u226B\u0338~nLeftarrow~\u21CD~nLeftrightarrow~\u21CE~nLl~\u22D8\u0338~nLt~\u226A\u20D2~nLtv~\u226A\u0338~nRightarrow~\u21CF~nVDash~\u22AF~nVdash~\u22AE~nacute~\u0144~nang~\u2220\u20D2~nap~\u2249~napE~\u2A70\u0338~napid~\u224B\u0338~napos~\u0149~napprox~\u2249~natur~\u266E~natural~\u266E~naturals~\u2115~nbump~\u224E\u0338~nbumpe~\u224F\u0338~ncap~\u2A43~ncaron~\u0148~ncedil~\u0146~ncong~\u2247~ncongdot~\u2A6D\u0338~ncup~\u2A42~ncy~\u043D~neArr~\u21D7~nearhk~\u2924~nearr~\u2197~nearrow~\u2197~nedot~\u2250\u0338~nequiv~\u2262~nesear~\u2928~nesim~\u2242\u0338~nexist~\u2204~nexists~\u2204~nfr~\u{1D52B}~ngE~\u2267\u0338~nge~\u2271~ngeq~\u2271~ngeqq~\u2267\u0338~ngeqslant~\u2A7E\u0338~nges~\u2A7E\u0338~ngsim~\u2275~ngt~\u226F~ngtr~\u226F~nhArr~\u21CE~nharr~\u21AE~nhpar~\u2AF2~nis~\u22FC~nisd~\u22FA~niv~\u220B~njcy~\u045A~nlArr~\u21CD~nlE~\u2266\u0338~nlarr~\u219A~nldr~\u2025~nle~\u2270~nleftarrow~\u219A~nleftrightarrow~\u21AE~nleq~\u2270~nleqq~\u2266\u0338~nleqslant~\u2A7D\u0338~nles~\u2A7D\u0338~nless~\u226E~nlsim~\u2274~nlt~\u226E~nltri~\u22EA~nltrie~\u22EC~nmid~\u2224~nopf~\u{1D55F}~notinE~\u22F9\u0338~notindot~\u22F5\u0338~notinva~\u2209~notinvb~\u22F7~notinvc~\u22F6~notni~\u220C~notniva~\u220C~notnivb~\u22FE~notnivc~\u22FD~npar~\u2226~nparallel~\u2226~nparsl~\u2AFD\u20E5~npart~\u2202\u0338~npolint~\u2A14~npr~\u2280~nprcue~\u22E0~npre~\u2AAF\u0338~nprec~\u2280~npreceq~\u2AAF\u0338~nrArr~\u21CF~nrarr~\u219B~nrarrc~\u2933\u0338~nrarrw~\u219D\u0338~nrightarrow~\u219B~nrtri~\u22EB~nrtrie~\u22ED~nsc~\u2281~nsccue~\u22E1~nsce~\u2AB0\u0338~nscr~\u{1D4C3}~nshortmid~\u2224~nshortparallel~\u2226~nsim~\u2241~nsime~\u2244~nsimeq~\u2244~nsmid~\u2224~nspar~\u2226~nsqsube~\u22E2~nsqsupe~\u22E3~nsubE~\u2AC5\u0338~nsube~\u2288~nsubset~\u2282\u20D2~nsubseteq~\u2288~nsubseteqq~\u2AC5\u0338~nsucc~\u2281~nsucceq~\u2AB0\u0338~nsup~\u2285~nsupE~\u2AC6\u0338~nsupe~\u2289~nsupset~\u2283\u20D2~nsupseteq~\u2289~nsupseteqq~\u2AC6\u0338~ntgl~\u2279~ntlg~\u2278~ntriangleleft~\u22EA~ntrianglelefteq~\u22EC~ntriangleright~\u22EB~ntrianglerighteq~\u22ED~num~#~numero~\u2116~numsp~\u2007~nvDash~\u22AD~nvHarr~\u2904~nvap~\u224D\u20D2~nvdash~\u22AC~nvge~\u2265\u20D2~nvgt~>\u20D2~nvinfin~\u29DE~nvlArr~\u2902~nvle~\u2264\u20D2~nvlt~<\u20D2~nvltrie~\u22B4\u20D2~nvrArr~\u2903~nvrtrie~\u22B5\u20D2~nvsim~\u223C\u20D2~nwArr~\u21D6~nwarhk~\u2923~nwarr~\u2196~nwarrow~\u2196~nwnear~\u2927~oS~\u24C8~oast~\u229B~ocir~\u229A~ocy~\u043E~odash~\u229D~odblac~\u0151~odiv~\u2A38~odot~\u2299~odsold~\u29BC~ofcir~\u29BF~ofr~\u{1D52C}~ogon~\u02DB~ogt~\u29C1~ohbar~\u29B5~ohm~\u03A9~oint~\u222E~olarr~\u21BA~olcir~\u29BE~olcross~\u29BB~olt~\u29C0~omacr~\u014D~omid~\u29B6~ominus~\u2296~oopf~\u{1D560}~opar~\u29B7~operp~\u29B9~orarr~\u21BB~ord~\u2A5D~order~\u2134~orderof~\u2134~origof~\u22B6~oror~\u2A56~orslope~\u2A57~orv~\u2A5B~oscr~\u2134~osol~\u2298~otimesas~\u2A36~ovbar~\u233D~par~\u2225~parallel~\u2225~parsim~\u2AF3~parsl~\u2AFD~pcy~\u043F~percnt~%~period~.~pertenk~\u2031~pfr~\u{1D52D}~phiv~\u03D5~phmmat~\u2133~phone~\u260E~pitchfork~\u22D4~planck~\u210F~planckh~\u210E~plankv~\u210F~plus~+~plusacir~\u2A23~plusb~\u229E~pluscir~\u2A22~plusdo~\u2214~plusdu~\u2A25~pluse~\u2A72~plussim~\u2A26~plustwo~\u2A27~pm~\xB1~pointint~\u2A15~popf~\u{1D561}~pr~\u227A~prE~\u2AB3~prap~\u2AB7~prcue~\u227C~pre~\u2AAF~prec~\u227A~precapprox~\u2AB7~preccurlyeq~\u227C~preceq~\u2AAF~precnapprox~\u2AB9~precneqq~\u2AB5~precnsim~\u22E8~precsim~\u227E~primes~\u2119~prnE~\u2AB5~prnap~\u2AB9~prnsim~\u22E8~profalar~\u232E~profline~\u2312~profsurf~\u2313~propto~\u221D~prsim~\u227E~prurel~\u22B0~pscr~\u{1D4C5}~puncsp~\u2008~qfr~\u{1D52E}~qint~\u2A0C~qopf~\u{1D562}~qprime~\u2057~qscr~\u{1D4C6}~quaternions~\u210D~quatint~\u2A16~quest~?~questeq~\u225F~rAarr~\u21DB~rAtail~\u291C~rBarr~\u290F~rHar~\u2964~race~\u223D\u0331~racute~\u0155~raemptyv~\u29B3~rangd~\u2992~range~\u29A5~rangle~\u27E9~rarrap~\u2975~rarrb~\u21E5~rarrbfs~\u2920~rarrc~\u2933~rarrfs~\u291E~rarrhk~\u21AA~rarrlp~\u21AC~rarrpl~\u2945~rarrsim~\u2974~rarrtl~\u21A3~rarrw~\u219D~ratail~\u291A~ratio~\u2236~rationals~\u211A~rbarr~\u290D~rbbrk~\u2773~rbrace~}~rbrack~]~rbrke~\u298C~rbrksld~\u298E~rbrkslu~\u2990~rcaron~\u0159~rcedil~\u0157~rcub~}~rcy~\u0440~rdca~\u2937~rdldhar~\u2969~rdquor~\u201D~rdsh~\u21B3~realine~\u211B~realpart~\u211C~reals~\u211D~rect~\u25AD~rfisht~\u297D~rfr~\u{1D52F}~rhard~\u21C1~rharu~\u21C0~rharul~\u296C~rhov~\u03F1~rightarrow~\u2192~rightarrowtail~\u21A3~rightharpoondown~\u21C1~rightharpoonup~\u21C0~rightleftarrows~\u21C4~rightleftharpoons~\u21CC~rightrightarrows~\u21C9~rightsquigarrow~\u219D~rightthreetimes~\u22CC~ring~\u02DA~risingdotseq~\u2253~rlarr~\u21C4~rlhar~\u21CC~rmoust~\u23B1~rmoustache~\u23B1~rnmid~\u2AEE~roang~\u27ED~roarr~\u21FE~robrk~\u27E7~ropar~\u2986~ropf~\u{1D563}~roplus~\u2A2E~rotimes~\u2A35~rpar~)~rpargt~\u2994~rppolint~\u2A12~rrarr~\u21C9~rscr~\u{1D4C7}~rsh~\u21B1~rsqb~]~rsquor~\u2019~rthree~\u22CC~rtimes~\u22CA~rtri~\u25B9~rtrie~\u22B5~rtrif~\u25B8~rtriltri~\u29CE~ruluhar~\u2968~rx~\u211E~sacute~\u015B~sc~\u227B~scE~\u2AB4~scap~\u2AB8~sccue~\u227D~sce~\u2AB0~scedil~\u015F~scirc~\u015D~scnE~\u2AB6~scnap~\u2ABA~scnsim~\u22E9~scpolint~\u2A13~scsim~\u227F~scy~\u0441~sdotb~\u22A1~sdote~\u2A66~seArr~\u21D8~searhk~\u2925~searr~\u2198~searrow~\u2198~semi~;~seswar~\u2929~setminus~\u2216~setmn~\u2216~sext~\u2736~sfr~\u{1D530}~sfrown~\u2322~sharp~\u266F~shchcy~\u0449~shcy~\u0448~shortmid~\u2223~shortparallel~\u2225~sigmav~\u03C2~simdot~\u2A6A~sime~\u2243~simeq~\u2243~simg~\u2A9E~simgE~\u2AA0~siml~\u2A9D~simlE~\u2A9F~simne~\u2246~simplus~\u2A24~simrarr~\u2972~slarr~\u2190~smallsetminus~\u2216~smashp~\u2A33~smeparsl~\u29E4~smid~\u2223~smile~\u2323~smt~\u2AAA~smte~\u2AAC~smtes~\u2AAC\uFE00~softcy~\u044C~sol~/~solb~\u29C4~solbar~\u233F~sopf~\u{1D564}~spadesuit~\u2660~spar~\u2225~sqcap~\u2293~sqcaps~\u2293\uFE00~sqcup~\u2294~sqcups~\u2294\uFE00~sqsub~\u228F~sqsube~\u2291~sqsubset~\u228F~sqsubseteq~\u2291~sqsup~\u2290~sqsupe~\u2292~sqsupset~\u2290~sqsupseteq~\u2292~squ~\u25A1~square~\u25A1~squarf~\u25AA~squf~\u25AA~srarr~\u2192~sscr~\u{1D4C8}~ssetmn~\u2216~ssmile~\u2323~sstarf~\u22C6~star~\u2606~starf~\u2605~straightepsilon~\u03F5~straightphi~\u03D5~strns~\xAF~subE~\u2AC5~subdot~\u2ABD~subedot~\u2AC3~submult~\u2AC1~subnE~\u2ACB~subne~\u228A~subplus~\u2ABF~subrarr~\u2979~subset~\u2282~subseteq~\u2286~subseteqq~\u2AC5~subsetneq~\u228A~subsetneqq~\u2ACB~subsim~\u2AC7~subsub~\u2AD5~subsup~\u2AD3~succ~\u227B~succapprox~\u2AB8~succcurlyeq~\u227D~succeq~\u2AB0~succnapprox~\u2ABA~succneqq~\u2AB6~succnsim~\u22E9~succsim~\u227F~sung~\u266A~supE~\u2AC6~supdot~\u2ABE~supdsub~\u2AD8~supedot~\u2AC4~suphsol~\u27C9~suphsub~\u2AD7~suplarr~\u297B~supmult~\u2AC2~supnE~\u2ACC~supne~\u228B~supplus~\u2AC0~supset~\u2283~supseteq~\u2287~supseteqq~\u2AC6~supsetneq~\u228B~supsetneqq~\u2ACC~supsim~\u2AC8~supsub~\u2AD4~supsup~\u2AD6~swArr~\u21D9~swarhk~\u2926~swarr~\u2199~swarrow~\u2199~swnwar~\u292A~target~\u2316~tbrk~\u23B4~tcaron~\u0165~tcedil~\u0163~tcy~\u0442~tdot~\u20DB~telrec~\u2315~tfr~\u{1D531}~therefore~\u2234~thetav~\u03D1~thickapprox~\u2248~thicksim~\u223C~thkap~\u2248~thksim~\u223C~timesb~\u22A0~timesbar~\u2A31~timesd~\u2A30~tint~\u222D~toea~\u2928~top~\u22A4~topbot~\u2336~topcir~\u2AF1~topf~\u{1D565}~topfork~\u2ADA~tosa~\u2929~tprime~\u2034~triangle~\u25B5~triangledown~\u25BF~triangleleft~\u25C3~trianglelefteq~\u22B4~triangleq~\u225C~triangleright~\u25B9~trianglerighteq~\u22B5~tridot~\u25EC~trie~\u225C~triminus~\u2A3A~triplus~\u2A39~trisb~\u29CD~tritime~\u2A3B~trpezium~\u23E2~tscr~\u{1D4C9}~tscy~\u0446~tshcy~\u045B~tstrok~\u0167~twixt~\u226C~twoheadleftarrow~\u219E~twoheadrightarrow~\u21A0~uHar~\u2963~ubrcy~\u045E~ubreve~\u016D~ucy~\u0443~udarr~\u21C5~udblac~\u0171~udhar~\u296E~ufisht~\u297E~ufr~\u{1D532}~uharl~\u21BF~uharr~\u21BE~uhblk~\u2580~ulcorn~\u231C~ulcorner~\u231C~ulcrop~\u230F~ultri~\u25F8~umacr~\u016B~uogon~\u0173~uopf~\u{1D566}~uparrow~\u2191~updownarrow~\u2195~upharpoonleft~\u21BF~upharpoonright~\u21BE~uplus~\u228E~upsi~\u03C5~upuparrows~\u21C8~urcorn~\u231D~urcorner~\u231D~urcrop~\u230E~uring~\u016F~urtri~\u25F9~uscr~\u{1D4CA}~utdot~\u22F0~utilde~\u0169~utri~\u25B5~utrif~\u25B4~uuarr~\u21C8~uwangle~\u29A7~vArr~\u21D5~vBar~\u2AE8~vBarv~\u2AE9~vDash~\u22A8~vangrt~\u299C~varepsilon~\u03F5~varkappa~\u03F0~varnothing~\u2205~varphi~\u03D5~varpi~\u03D6~varpropto~\u221D~varr~\u2195~varrho~\u03F1~varsigma~\u03C2~varsubsetneq~\u228A\uFE00~varsubsetneqq~\u2ACB\uFE00~varsupsetneq~\u228B\uFE00~varsupsetneqq~\u2ACC\uFE00~vartheta~\u03D1~vartriangleleft~\u22B2~vartriangleright~\u22B3~vcy~\u0432~vdash~\u22A2~vee~\u2228~veebar~\u22BB~veeeq~\u225A~vellip~\u22EE~verbar~|~vert~|~vfr~\u{1D533}~vltri~\u22B2~vnsub~\u2282\u20D2~vnsup~\u2283\u20D2~vopf~\u{1D567}~vprop~\u221D~vrtri~\u22B3~vscr~\u{1D4CB}~vsubnE~\u2ACB\uFE00~vsubne~\u228A\uFE00~vsupnE~\u2ACC\uFE00~vsupne~\u228B\uFE00~vzigzag~\u299A~wcirc~\u0175~wedbar~\u2A5F~wedge~\u2227~wedgeq~\u2259~wfr~\u{1D534}~wopf~\u{1D568}~wp~\u2118~wr~\u2240~wreath~\u2240~wscr~\u{1D4CC}~xcap~\u22C2~xcirc~\u25EF~xcup~\u22C3~xdtri~\u25BD~xfr~\u{1D535}~xhArr~\u27FA~xharr~\u27F7~xlArr~\u27F8~xlarr~\u27F5~xmap~\u27FC~xnis~\u22FB~xodot~\u2A00~xopf~\u{1D569}~xoplus~\u2A01~xotime~\u2A02~xrArr~\u27F9~xrarr~\u27F6~xscr~\u{1D4CD}~xsqcup~\u2A06~xuplus~\u2A04~xutri~\u25B3~xvee~\u22C1~xwedge~\u22C0~yacy~\u044F~ycirc~\u0177~ycy~\u044B~yfr~\u{1D536}~yicy~\u0457~yopf~\u{1D56A}~yscr~\u{1D4CE}~yucy~\u044E~zacute~\u017A~zcaron~\u017E~zcy~\u0437~zdot~\u017C~zeetrf~\u2128~zfr~\u{1D537}~zhcy~\u0436~zigrarr~\u21DD~zopf~\u{1D56B}~zscr~\u{1D4CF}~~AMP~&~COPY~\xA9~GT~>~LT~<~QUOT~"~REG~\xAE', namedReferences["html4"]);
-
-// node_modules/html-entities/dist/esm/numeric-unicode-map.js
-var numericUnicodeMap = {
-  0: 65533,
-  128: 8364,
-  130: 8218,
-  131: 402,
-  132: 8222,
-  133: 8230,
-  134: 8224,
-  135: 8225,
-  136: 710,
-  137: 8240,
-  138: 352,
-  139: 8249,
-  140: 338,
-  142: 381,
-  145: 8216,
-  146: 8217,
-  147: 8220,
-  148: 8221,
-  149: 8226,
-  150: 8211,
-  151: 8212,
-  152: 732,
-  153: 8482,
-  154: 353,
-  155: 8250,
-  156: 339,
-  158: 382,
-  159: 376
-};
-
-// node_modules/html-entities/dist/esm/surrogate-pairs.js
-var fromCodePoint = String.fromCodePoint || function(astralCodePoint) {
-  return String.fromCharCode(Math.floor((astralCodePoint - 65536) / 1024) + 55296, (astralCodePoint - 65536) % 1024 + 56320);
-};
-var getCodePoint = String.prototype.codePointAt ? function(input, position) {
-  return input.codePointAt(position);
-} : function(input, position) {
-  return (input.charCodeAt(position) - 55296) * 1024 + input.charCodeAt(position + 1) - 56320 + 65536;
-};
-
-// node_modules/html-entities/dist/esm/index.js
-var __assign2 = function() {
-  __assign2 = Object.assign || function(t2) {
-    for (var s2, i2 = 1, n = arguments.length; i2 < n; i2++) {
-      s2 = arguments[i2];
-      for (var p in s2) if (Object.prototype.hasOwnProperty.call(s2, p))
-        t2[p] = s2[p];
-    }
-    return t2;
-  };
-  return __assign2.apply(this, arguments);
-};
-var allNamedReferences = __assign2(__assign2({}, namedReferences), { all: namedReferences.html5 });
-var defaultDecodeOptions = {
-  scope: "body",
-  level: "all"
-};
-var strict = /&(?:#\d+|#[xX][\da-fA-F]+|[0-9a-zA-Z]+);/g;
-var attribute = /&(?:#\d+|#[xX][\da-fA-F]+|[0-9a-zA-Z]+)[;=]?/g;
-var baseDecodeRegExps = {
-  xml: {
-    strict,
-    attribute,
-    body: bodyRegExps.xml
-  },
-  html4: {
-    strict,
-    attribute,
-    body: bodyRegExps.html4
-  },
-  html5: {
-    strict,
-    attribute,
-    body: bodyRegExps.html5
-  }
-};
-var decodeRegExps = __assign2(__assign2({}, baseDecodeRegExps), { all: baseDecodeRegExps.html5 });
-var fromCharCode = String.fromCharCode;
-var outOfBoundsChar = fromCharCode(65533);
-function getDecodedEntity(entity, references, isAttribute, isStrict) {
-  var decodeResult = entity;
-  var decodeEntityLastChar = entity[entity.length - 1];
-  if (isAttribute && decodeEntityLastChar === "=") {
-    decodeResult = entity;
-  } else if (isStrict && decodeEntityLastChar !== ";") {
-    decodeResult = entity;
-  } else {
-    var decodeResultByReference = references[entity];
-    if (decodeResultByReference) {
-      decodeResult = decodeResultByReference;
-    } else if (entity[0] === "&" && entity[1] === "#") {
-      var decodeSecondChar = entity[2];
-      var decodeCode = decodeSecondChar == "x" || decodeSecondChar == "X" ? parseInt(entity.substr(3), 16) : parseInt(entity.substr(2));
-      decodeResult = decodeCode >= 1114111 ? outOfBoundsChar : decodeCode > 65535 ? fromCodePoint(decodeCode) : fromCharCode(numericUnicodeMap[decodeCode] || decodeCode);
-    }
-  }
-  return decodeResult;
-}
-function decode(text, _a2) {
-  var _b = _a2 === void 0 ? defaultDecodeOptions : _a2, _c = _b.level, level = _c === void 0 ? "all" : _c, _d = _b.scope, scope = _d === void 0 ? level === "xml" ? "strict" : "body" : _d;
-  if (!text) {
-    return "";
-  }
-  var decodeRegExp = decodeRegExps[level][scope];
-  var references = allNamedReferences[level].entities;
-  var isAttribute = scope === "attribute";
-  var isStrict = scope === "strict";
-  return text.replace(decodeRegExp, function(entity) {
-    return getDecodedEntity(entity, references, isAttribute, isStrict);
-  });
-}
-
-// node_modules/@google-cloud/storage/build/esm/src/nodejs-common/util.js
-var import_google_auth_library = __toESM(require_src5(), 1);
-var import_teeny_request = __toESM(require_src7(), 1);
-var import_retry_request = __toESM(require_retry_request(), 1);
 var import_stream2 = require("stream");
 var crypto3 = __toESM(require("crypto"), 1);
 
 // node_modules/@google-cloud/storage/build/esm/src/util.js
 var querystring = __toESM(require("querystring"), 1);
 var import_stream = require("stream");
+var import_google_auth_library = __toESM(require_src7(), 1);
 var import_package_json_helper = __toESM(require_package_json_helper(), 1);
 var isEsm = true;
 function normalize(optionsOrCallback, cb) {
@@ -43136,11 +42638,8 @@ function getModuleFormat() {
   return isEsm ? "ESM" : "CJS";
 }
 var PassThroughShim = class extends import_stream.PassThrough {
-  constructor() {
-    super(...arguments);
-    this.shouldEmitReading = true;
-    this.shouldEmitWriting = true;
-  }
+  shouldEmitReading = true;
+  shouldEmitWriting = true;
   _read(size) {
     if (this.shouldEmitReading) {
       this.emit("reading");
@@ -43170,14 +42669,14 @@ var PassThroughShim = class extends import_stream.PassThrough {
   }
 };
 function validateContexts(contexts) {
-  const custom = contexts === null || contexts === void 0 ? void 0 : contexts.custom;
+  const custom = contexts?.custom;
   if (!custom)
     return;
   for (const [key, context] of Object.entries(custom)) {
     if (key.includes('"')) {
       throw new Error(`Invalid context key "${key}": Forbidden character (") detected.`);
     }
-    if ((context === null || context === void 0 ? void 0 : context.value) && context.value.includes('"')) {
+    if (context?.value && context.value.includes('"')) {
       throw new Error(`Invalid context value for key "${key}": Forbidden character (") detected.`);
     }
   }
@@ -43220,87 +42719,153 @@ function getPLimit() {
   }
   return pLimitPromise;
 }
+var PROTOCOL_REGEX = /^(\w*):\/\//;
+function sanitizeEndpoint(url2) {
+  if (!PROTOCOL_REGEX.test(url2)) {
+    url2 = `https://${url2}`;
+  }
+  return url2.replace(/\/+$/, "");
+}
+function isCustomEndpoint(apiEndpoint, universeDomain) {
+  if (!apiEndpoint) {
+    return false;
+  }
+  const normalizedUniverse = (normalizeUniverseDomain(universeDomain) || import_google_auth_library.DEFAULT_UNIVERSE).toLowerCase();
+  const sanitized = sanitizeEndpoint(apiEndpoint);
+  try {
+    const parsed = new URL(sanitized);
+    return !(parsed.protocol === "https:" && parsed.username === "" && parsed.password === "" && parsed.hostname === `storage.${normalizedUniverse}` && parsed.port === "" && parsed.pathname === "/" && parsed.search === "" && parsed.hash === "");
+  } catch {
+    return sanitized !== `https://storage.${normalizedUniverse}`;
+  }
+}
+function normalizeUniverseDomain(value) {
+  if (typeof value !== "string") {
+    return void 0;
+  }
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : void 0;
+}
+function trimUniverseDomain(universeDomain) {
+  return normalizeUniverseDomain(universeDomain) || universeDomain;
+}
+function resolveConfiguredUniverseDomain(universeDomain) {
+  const explicitUniverse = normalizeUniverseDomain(universeDomain);
+  if (explicitUniverse) {
+    return explicitUniverse;
+  }
+  return typeof process === "object" && typeof process.env === "object" ? normalizeUniverseDomain(process.env["GOOGLE_CLOUD_UNIVERSE_DOMAIN"]) : void 0;
+}
+function buildGoogleAuthOptions(options, configuredUniverse) {
+  const clientOptions = options.clientOptions ? { ...options.clientOptions } : void 0;
+  const normalizedConfigured = normalizeUniverseDomain(configuredUniverse);
+  const resolvedUniverse = normalizedConfigured || import_google_auth_library.DEFAULT_UNIVERSE;
+  const clientOptionsRecord = clientOptions;
+  let hasClientOptionsUniverse = false;
+  if (clientOptionsRecord) {
+    if (options.authClient) {
+      delete clientOptionsRecord.universeDomain;
+      delete clientOptionsRecord.universe_domain;
+    } else {
+      const clientUniverseDomain = normalizeUniverseDomain(clientOptionsRecord.universeDomain);
+      const clientUniverseDomainSnake = normalizeUniverseDomain(clientOptionsRecord.universe_domain);
+      const conflictingClientUniverse = [
+        clientUniverseDomain,
+        clientUniverseDomainSnake
+      ].find((domain) => domain && domain !== resolvedUniverse);
+      if (conflictingClientUniverse) {
+        const defaultUniverseNote = normalizedConfigured ? "" : " If you haven't configured the universe domain explicitly, googleapis.com is the default.";
+        throw new Error(`The configured universe domain (${resolvedUniverse}) does not match the universe domain in clientOptions (${conflictingClientUniverse}).${defaultUniverseNote} Set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN instead of clientOptions.`);
+      }
+      if (clientUniverseDomain) {
+        clientOptionsRecord.universeDomain = clientUniverseDomain;
+        hasClientOptionsUniverse = true;
+      } else {
+        delete clientOptionsRecord.universeDomain;
+      }
+      if (clientUniverseDomainSnake) {
+        clientOptionsRecord.universe_domain = clientUniverseDomainSnake;
+        hasClientOptionsUniverse = true;
+      } else {
+        delete clientOptionsRecord.universe_domain;
+      }
+    }
+  }
+  const apiKey = options.apiKey || clientOptionsRecord?.apiKey;
+  const isApiKeyOnly = Boolean(typeof apiKey === "string" && apiKey.trim().length > 0 && !options.authClient && !options.credentials && !clientOptionsRecord?.credentials && !options.keyFilename && !options.keyFile && !options.auth && !hasClientOptionsUniverse);
+  const authOptions = {
+    ...options,
+    clientOptions
+  };
+  delete authOptions.universe_domain;
+  if (isApiKeyOnly) {
+    authOptions.universeDomain = resolvedUniverse;
+  } else {
+    delete authOptions.universeDomain;
+  }
+  return authOptions;
+}
+function universeDomainOfFile(file) {
+  if (!file)
+    return void 0;
+  const universeDomain = file.universe_domain || file.universeDomain;
+  if (universeDomain)
+    return universeDomain;
+  return file.type === "impersonated_service_account" ? universeDomainOfFile(file.source_credentials) : import_google_auth_library.DEFAULT_UNIVERSE;
+}
+function universeDomainsOfCompute(googleAuth, client) {
+  const clientOptions = googleAuth?.clientOptions;
+  return [
+    typeof clientOptions?.universeDomain === "string" ? clientOptions.universeDomain : void 0,
+    typeof clientOptions?.universe_domain === "string" ? clientOptions.universe_domain : void 0,
+    typeof client?.universeDomain === "string" && client.universeDomain !== import_google_auth_library.DEFAULT_UNIVERSE ? client.universeDomain : void 0
+  ];
+}
+function isA(client, type) {
+  return client instanceof type || client?.constructor?.name === type.name;
+}
+var UniverseDomainMismatchError = class extends Error {
+};
+async function assertUniverseDomain(auth, universeDomain, options) {
+  const normalizedTarget = trimUniverseDomain(universeDomain);
+  let googleAuth = auth;
+  let client = await googleAuth?.getClient?.() ?? auth;
+  const nested = client;
+  if (typeof nested?.getClient === "function" && nested !== googleAuth) {
+    googleAuth = nested;
+    client = await nested.getClient();
+  }
+  if (isA(client, import_google_auth_library.PassThroughClient))
+    return normalizedTarget;
+  const isVm = isA(client, import_google_auth_library.Compute);
+  const found = [
+    universeDomainOfFile(googleAuth?.jsonContent),
+    ...isVm ? universeDomainsOfCompute(googleAuth, client) : [client?.universeDomain]
+  ].find((domain) => domain !== void 0 && domain !== normalizedTarget);
+  if (found !== void 0) {
+    const customEndpointHint = options?.showCustomEndpointHint ? " Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint." : "";
+    throw new UniverseDomainMismatchError(`The configured universe domain (${normalizedTarget}) does not match the universe domain found in the credentials (${found}). If you haven't configured the universe domain explicitly, googleapis.com is the default.` + customEndpointHint);
+  }
+  return normalizedTarget;
+}
+async function assertUniverseDomainIfKnown(auth, universeDomain, options) {
+  try {
+    await assertUniverseDomain(auth, universeDomain, options);
+  } catch (e2) {
+    if (e2 instanceof UniverseDomainMismatchError)
+      throw e2;
+  }
+}
+async function signBlob(auth, universeDomain, data, endpoint, options) {
+  const normalizedUniverse = await assertUniverseDomain(auth, universeDomain, options);
+  return auth.sign(data, endpoint || `https://iamcredentials.${normalizedUniverse}/v1/projects/-/serviceAccounts/`);
+}
 
 // node_modules/@google-cloud/storage/build/esm/src/nodejs-common/util.js
-var import_duplexify = __toESM(require_duplexify(), 1);
 var import_package_json_helper2 = __toESM(require_package_json_helper(), 1);
 var packageJson = (0, import_package_json_helper2.getPackageJSON)();
 var GCCL_GCS_CMD_KEY = /* @__PURE__ */ Symbol.for("GCCL_GCS_CMD");
-var requestDefaults = {
-  timeout: 6e4,
-  gzip: true,
-  forever: true,
-  pool: {
-    maxSockets: Infinity
-  }
-};
-var AUTO_RETRY_DEFAULT = true;
-var MAX_RETRY_DEFAULT = 3;
-var ApiError = class _ApiError extends Error {
-  constructor(errorBodyOrMessage) {
-    super();
-    if (typeof errorBodyOrMessage !== "object") {
-      this.message = errorBodyOrMessage || "";
-      return;
-    }
-    const errorBody = errorBodyOrMessage;
-    this.code = errorBody.code;
-    this.errors = errorBody.errors;
-    this.response = errorBody.response;
-    try {
-      this.errors = JSON.parse(this.response.body).error.errors;
-    } catch (e2) {
-      this.errors = errorBody.errors;
-    }
-    this.message = _ApiError.createMultiErrorMessage(errorBody, this.errors);
-    Error.captureStackTrace(this);
-  }
-  /**
-   * Pieces together an error message by combining all unique error messages
-   * returned from a single GoogleError
-   *
-   * @private
-   *
-   * @param {GoogleErrorBody} err The original error.
-   * @param {GoogleInnerError[]} [errors] Inner errors, if any.
-   * @returns {string}
-   */
-  static createMultiErrorMessage(err, errors) {
-    const messages = /* @__PURE__ */ new Set();
-    if (err.message) {
-      messages.add(err.message);
-    }
-    if (errors && errors.length) {
-      errors.forEach(({ message }) => messages.add(message));
-    } else if (err.response && err.response.body) {
-      messages.add(decode(err.response.body.toString()));
-    } else if (!err.message) {
-      messages.add("A failure occurred during this request.");
-    }
-    let messageArr = Array.from(messages);
-    if (messageArr.length > 1) {
-      messageArr = messageArr.map((message, i2) => `    ${i2 + 1}. ${message}`);
-      messageArr.unshift("Multiple errors occurred during the request. Please see the `errors` array for complete details.\n");
-      messageArr.push("\n");
-    }
-    return messageArr.join("\n");
-  }
-};
-var PartialFailureError = class extends Error {
-  constructor(b) {
-    super();
-    const errorObject = b;
-    this.errors = errorObject.errors;
-    this.name = "PartialFailureError";
-    this.response = errorObject.response;
-    this.message = ApiError.createMultiErrorMessage(errorObject, this.errors);
-  }
-};
 var Util = class {
-  constructor() {
-    this.ApiError = ApiError;
-    this.PartialFailureError = PartialFailureError;
-  }
   /**
    * No op.
    *
@@ -43312,145 +42877,6 @@ var Util = class {
   noop() {
   }
   /**
-   * Uniformly process an API response.
-   *
-   * @param {*} err - Error value.
-   * @param {*} resp - Response value.
-   * @param {*} body - Body value.
-   * @param {function} callback - The callback function.
-   */
-  handleResp(err, resp, body, callback) {
-    callback = callback || util.noop;
-    const parsedResp = {
-      err: err || null,
-      ...resp && util.parseHttpRespMessage(resp),
-      ...body && util.parseHttpRespBody(body)
-    };
-    if (!parsedResp.err && resp && typeof parsedResp.body === "object") {
-      parsedResp.resp.body = parsedResp.body;
-    }
-    if (parsedResp.err && resp) {
-      parsedResp.err.response = resp;
-    }
-    callback(parsedResp.err, parsedResp.body, parsedResp.resp);
-  }
-  /**
-   * Sniff an incoming HTTP response message for errors.
-   *
-   * @param {object} httpRespMessage - An incoming HTTP response message from `request`.
-   * @return {object} parsedHttpRespMessage - The parsed response.
-   * @param {?error} parsedHttpRespMessage.err - An error detected.
-   * @param {object} parsedHttpRespMessage.resp - The original response object.
-   */
-  parseHttpRespMessage(httpRespMessage) {
-    const parsedHttpRespMessage = {
-      resp: httpRespMessage
-    };
-    if (httpRespMessage.statusCode < 200 || httpRespMessage.statusCode > 299) {
-      parsedHttpRespMessage.err = new ApiError({
-        errors: new Array(),
-        code: httpRespMessage.statusCode,
-        message: httpRespMessage.statusMessage,
-        response: httpRespMessage
-      });
-    }
-    return parsedHttpRespMessage;
-  }
-  /**
-   * Parse the response body from an HTTP request.
-   *
-   * @param {object} body - The response body.
-   * @return {object} parsedHttpRespMessage - The parsed response.
-   * @param {?error} parsedHttpRespMessage.err - An error detected.
-   * @param {object} parsedHttpRespMessage.body - The original body value provided
-   *     will try to be JSON.parse'd. If it's successful, the parsed value will
-   * be returned here, otherwise the original value and an error will be returned.
-   */
-  parseHttpRespBody(body) {
-    const parsedHttpRespBody = {
-      body
-    };
-    if (typeof body === "string") {
-      try {
-        parsedHttpRespBody.body = JSON.parse(body);
-      } catch (err) {
-        parsedHttpRespBody.body = body;
-      }
-    }
-    if (parsedHttpRespBody.body && parsedHttpRespBody.body.error) {
-      parsedHttpRespBody.err = new ApiError(parsedHttpRespBody.body.error);
-    }
-    return parsedHttpRespBody;
-  }
-  /**
-   * Take a Duplexify stream, fetch an authenticated connection header, and
-   * create an outgoing writable stream.
-   *
-   * @param {Duplexify} dup - Duplexify stream.
-   * @param {object} options - Configuration object.
-   * @param {module:common/connection} options.connection - A connection instance used to get a token with and send the request through.
-   * @param {object} options.metadata - Metadata to send at the head of the request.
-   * @param {object} options.request - Request object, in the format of a standard Node.js http.request() object.
-   * @param {string=} options.request.method - Default: "POST".
-   * @param {string=} options.request.qs.uploadType - Default: "multipart".
-   * @param {string=} options.streamContentType - Default: "application/octet-stream".
-   * @param {function} onComplete - Callback, executed after the writable Request stream has completed.
-   */
-  makeWritableStream(dup, options, onComplete) {
-    var _a2;
-    onComplete = onComplete || util.noop;
-    const writeStream = new ProgressStream();
-    writeStream.on("progress", (evt) => dup.emit("progress", evt));
-    dup.setWritable(writeStream);
-    const defaultReqOpts = {
-      method: "POST",
-      qs: {
-        uploadType: "multipart"
-      },
-      timeout: 0,
-      maxRetries: 0
-    };
-    const metadata = options.metadata || {};
-    const reqOpts = {
-      ...defaultReqOpts,
-      ...options.request,
-      qs: {
-        ...defaultReqOpts.qs,
-        ...(_a2 = options.request) === null || _a2 === void 0 ? void 0 : _a2.qs
-      },
-      multipart: [
-        {
-          "Content-Type": "application/json",
-          body: JSON.stringify(metadata)
-        },
-        {
-          "Content-Type": metadata.contentType || "application/octet-stream",
-          body: writeStream
-        }
-      ]
-    };
-    options.makeAuthenticatedRequest(reqOpts, {
-      onAuthenticated(err, authenticatedReqOpts) {
-        if (err) {
-          dup.destroy(err);
-          return;
-        }
-        requestDefaults.headers = util._getDefaultHeaders(reqOpts[GCCL_GCS_CMD_KEY]);
-        const request2 = import_teeny_request.teenyRequest.defaults(requestDefaults);
-        request2(authenticatedReqOpts, (err2, resp, body) => {
-          util.handleResp(err2, resp, body, (err3, data) => {
-            if (err3) {
-              dup.destroy(err3);
-              return;
-            }
-            dup.emit("response", resp);
-            onComplete(data);
-          });
-        });
-      }
-    });
-  }
-  /**
    * Returns true if the API request should be retried, given the error that was
    * given the first time the request was attempted. This is used for rate limit
    * related errors as well as intermittent server errors.
@@ -43460,278 +42886,23 @@ var Util = class {
    */
   shouldRetryRequest(err) {
     if (err) {
-      if ([408, 429, 500, 502, 503, 504].indexOf(err.code) !== -1) {
+      if ([408, 429, 500, 502, 503, 504].indexOf(err.status) !== -1) {
         return true;
       }
-      if (err.errors) {
-        for (const e2 of err.errors) {
-          const reason = e2.reason;
-          if (reason === "rateLimitExceeded") {
-            return true;
-          }
-          if (reason === "userRateLimitExceeded") {
-            return true;
-          }
-          if (reason && reason.includes("EAI_AGAIN")) {
-            return true;
-          }
+      if (err.error || err.code) {
+        const reason = err.code;
+        if (reason === "rateLimitExceeded") {
+          return true;
+        }
+        if (reason === "userRateLimitExceeded") {
+          return true;
+        }
+        if (reason && typeof reason === "string" && reason.includes("EAI_AGAIN")) {
+          return true;
         }
       }
     }
     return false;
-  }
-  /**
-   * Get a function for making authenticated requests.
-   *
-   * @param {object} config - Configuration object.
-   * @param {boolean=} config.autoRetry - Automatically retry requests if the
-   *     response is related to rate limits or certain intermittent server
-   * errors. We will exponentially backoff subsequent requests by default.
-   * (default: true)
-   * @param {object=} config.credentials - Credentials object.
-   * @param {boolean=} config.customEndpoint - If true, just return the provided request options. Default: false.
-   * @param {boolean=} config.useAuthWithCustomEndpoint - If true, will authenticate when using a custom endpoint. Default: false.
-   * @param {string=} config.email - Account email address, required for PEM/P12 usage.
-   * @param {number=} config.maxRetries - Maximum number of automatic retries attempted before returning the error. (default: 3)
-   * @param {string=} config.keyFile - Path to a .json, .pem, or .p12 keyfile.
-   * @param {array} config.scopes - Array of scopes required for the API.
-   */
-  makeAuthenticatedRequestFactory(config) {
-    const googleAutoAuthConfig = { ...config };
-    if (googleAutoAuthConfig.projectId === DEFAULT_PROJECT_ID_TOKEN) {
-      delete googleAutoAuthConfig.projectId;
-    }
-    let authClient;
-    if (googleAutoAuthConfig.authClient instanceof import_google_auth_library.GoogleAuth) {
-      authClient = googleAutoAuthConfig.authClient;
-    } else {
-      authClient = new import_google_auth_library.GoogleAuth({
-        ...googleAutoAuthConfig,
-        authClient: googleAutoAuthConfig.authClient,
-        clientOptions: googleAutoAuthConfig.clientOptions
-      });
-    }
-    function makeAuthenticatedRequest(reqOpts, optionsOrCallback) {
-      let stream;
-      let projectId;
-      const reqConfig = { ...config };
-      let activeRequest_;
-      if (!optionsOrCallback) {
-        stream = (0, import_duplexify.default)();
-        reqConfig.stream = stream;
-      }
-      const options = typeof optionsOrCallback === "object" ? optionsOrCallback : void 0;
-      const callback = typeof optionsOrCallback === "function" ? optionsOrCallback : void 0;
-      async function setProjectId() {
-        projectId = await authClient.getProjectId();
-      }
-      const onAuthenticated = async (err, authenticatedReqOpts) => {
-        const authLibraryError = err;
-        const autoAuthFailed = err && typeof err.message === "string" && err.message.indexOf("Could not load the default credentials") > -1;
-        if (autoAuthFailed) {
-          authenticatedReqOpts = reqOpts;
-        }
-        if (!err || autoAuthFailed) {
-          try {
-            authenticatedReqOpts = util.decorateRequest(authenticatedReqOpts, projectId);
-            err = null;
-          } catch (e2) {
-            if (e2 instanceof import_projectify.MissingProjectIdError) {
-              try {
-                await setProjectId();
-                authenticatedReqOpts = util.decorateRequest(authenticatedReqOpts, projectId);
-                err = null;
-              } catch (e3) {
-                err = err || e3;
-              }
-            } else {
-              err = err || e2;
-            }
-          }
-        }
-        if (err) {
-          if (stream) {
-            stream.destroy(err);
-          } else {
-            const fn = options && options.onAuthenticated ? options.onAuthenticated : callback;
-            fn(err);
-          }
-          return;
-        }
-        if (options && options.onAuthenticated) {
-          options.onAuthenticated(null, authenticatedReqOpts);
-        } else {
-          activeRequest_ = util.makeRequest(authenticatedReqOpts, reqConfig, (apiResponseError, ...params) => {
-            if (apiResponseError && apiResponseError.code === 401 && authLibraryError) {
-              apiResponseError = authLibraryError;
-            }
-            callback(apiResponseError, ...params);
-          });
-        }
-      };
-      const prepareRequest = async () => {
-        try {
-          const getProjectId = async () => {
-            if (config.projectId && config.projectId !== DEFAULT_PROJECT_ID_TOKEN) {
-              return config.projectId;
-            }
-            if (config.projectIdRequired === false) {
-              return DEFAULT_PROJECT_ID_TOKEN;
-            }
-            return setProjectId();
-          };
-          const authorizeRequest = async () => {
-            if (reqConfig.customEndpoint && !reqConfig.useAuthWithCustomEndpoint) {
-              return reqOpts;
-            } else {
-              return authClient.authorizeRequest(reqOpts);
-            }
-          };
-          const [_projectId, authorizedReqOpts] = await Promise.all([
-            getProjectId(),
-            authorizeRequest()
-          ]);
-          if (_projectId) {
-            projectId = _projectId;
-          }
-          return onAuthenticated(null, authorizedReqOpts);
-        } catch (e2) {
-          return onAuthenticated(e2);
-        }
-      };
-      void prepareRequest();
-      if (stream) {
-        return stream;
-      }
-      return {
-        abort() {
-          setImmediate(() => {
-            if (activeRequest_) {
-              activeRequest_.abort();
-              activeRequest_ = null;
-            }
-          });
-        }
-      };
-    }
-    const mar = makeAuthenticatedRequest;
-    mar.getCredentials = authClient.getCredentials.bind(authClient);
-    mar.authClient = authClient;
-    return mar;
-  }
-  /**
-   * Make a request through the `retryRequest` module with built-in error
-   * handling and exponential back off.
-   *
-   * @param {object} reqOpts - Request options in the format `request` expects.
-   * @param {object=} config - Configuration object.
-   * @param {boolean=} config.autoRetry - Automatically retry requests if the
-   *     response is related to rate limits or certain intermittent server
-   *     errors. We will exponentially backoff subsequent requests by default.
-   *     (default: true)
-   * @param {number=} config.maxRetries - Maximum number of automatic retries
-   *     attempted before returning the error. (default: 3)
-   * @param {object=} config.retryOptions - Configuration for retryRequest.
-   * @param {function} callback - The callback function.
-   */
-  makeRequest(reqOpts, config, callback) {
-    var _a2, _b, _c, _d, _e;
-    let autoRetryValue = AUTO_RETRY_DEFAULT;
-    if (config.autoRetry !== void 0) {
-      autoRetryValue = config.autoRetry;
-    } else if (((_a2 = config.retryOptions) === null || _a2 === void 0 ? void 0 : _a2.autoRetry) !== void 0) {
-      autoRetryValue = config.retryOptions.autoRetry;
-    }
-    let maxRetryValue = MAX_RETRY_DEFAULT;
-    if (config.maxRetries !== void 0) {
-      maxRetryValue = config.maxRetries;
-    } else if (((_b = config.retryOptions) === null || _b === void 0 ? void 0 : _b.maxRetries) !== void 0) {
-      maxRetryValue = config.retryOptions.maxRetries;
-    }
-    requestDefaults.headers = this._getDefaultHeaders(reqOpts[GCCL_GCS_CMD_KEY]);
-    const options = {
-      request: import_teeny_request.teenyRequest.defaults(requestDefaults),
-      retries: autoRetryValue !== false ? maxRetryValue : 0,
-      noResponseRetries: autoRetryValue !== false ? maxRetryValue : 0,
-      shouldRetryFn(httpRespMessage) {
-        var _a3, _b2;
-        const err = util.parseHttpRespMessage(httpRespMessage).err;
-        if ((_a3 = config.retryOptions) === null || _a3 === void 0 ? void 0 : _a3.retryableErrorFn) {
-          return err && ((_b2 = config.retryOptions) === null || _b2 === void 0 ? void 0 : _b2.retryableErrorFn(err));
-        }
-        return err && util.shouldRetryRequest(err);
-      },
-      maxRetryDelay: (_c = config.retryOptions) === null || _c === void 0 ? void 0 : _c.maxRetryDelay,
-      retryDelayMultiplier: (_d = config.retryOptions) === null || _d === void 0 ? void 0 : _d.retryDelayMultiplier,
-      totalTimeout: (_e = config.retryOptions) === null || _e === void 0 ? void 0 : _e.totalTimeout
-    };
-    if (typeof reqOpts.maxRetries === "number") {
-      options.retries = reqOpts.maxRetries;
-      options.noResponseRetries = reqOpts.maxRetries;
-    }
-    if (!config.stream) {
-      return (0, import_retry_request.default)(
-        reqOpts,
-        options,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (err, response, body) => {
-          util.handleResp(err, response, body, callback);
-        }
-      );
-    }
-    const dup = config.stream;
-    let requestStream;
-    const isGetRequest = (reqOpts.method || "GET").toUpperCase() === "GET";
-    if (isGetRequest) {
-      requestStream = (0, import_retry_request.default)(reqOpts, options);
-      dup.setReadable(requestStream);
-    } else {
-      requestStream = options.request(reqOpts);
-      dup.setWritable(requestStream);
-    }
-    requestStream.on("error", dup.destroy.bind(dup)).on("response", dup.emit.bind(dup, "response")).on("complete", dup.emit.bind(dup, "complete"));
-    dup.abort = requestStream.abort;
-    return dup;
-  }
-  /**
-   * Decorate the options about to be made in a request.
-   *
-   * @param {object} reqOpts - The options to be passed to `request`.
-   * @param {string} projectId - The project ID.
-   * @return {object} reqOpts - The decorated reqOpts.
-   */
-  decorateRequest(reqOpts, projectId) {
-    delete reqOpts.autoPaginate;
-    delete reqOpts.autoPaginateVal;
-    delete reqOpts.objectMode;
-    if (reqOpts.qs !== null && typeof reqOpts.qs === "object") {
-      delete reqOpts.qs.autoPaginate;
-      delete reqOpts.qs.autoPaginateVal;
-      reqOpts.qs = (0, import_projectify.replaceProjectIdToken)(reqOpts.qs, projectId);
-    }
-    if (Array.isArray(reqOpts.multipart)) {
-      reqOpts.multipart = reqOpts.multipart.map((part) => {
-        return (0, import_projectify.replaceProjectIdToken)(part, projectId);
-      });
-    }
-    if (reqOpts.json !== null && typeof reqOpts.json === "object") {
-      delete reqOpts.json.autoPaginate;
-      delete reqOpts.json.autoPaginateVal;
-      reqOpts.json = (0, import_projectify.replaceProjectIdToken)(reqOpts.json, projectId);
-      const headers = reqOpts.headers || {};
-      const headerLike = headers;
-      if (typeof headerLike.set === "function" && typeof headerLike.has === "function") {
-        if (!headerLike.has("content-type")) {
-          headerLike.set("Content-Type", "application/json");
-        }
-        reqOpts.headers = headers;
-      } else {
-        const hasContentType = Object.keys(headers).some((key) => key.toLowerCase() === "content-type");
-        reqOpts.headers = hasContentType ? headers : { ...headers, "Content-Type": "application/json" };
-      }
-    }
-    reqOpts.uri = (0, import_projectify.replaceProjectIdToken)(reqOpts.uri, projectId);
-    return reqOpts;
   }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   isCustomType(unknown, module2) {
@@ -43777,14 +42948,14 @@ function decorateHeaders(headers, options) {
   const userTokenKey = Object.keys(sanitizedHeaders).find((key) => key.toLowerCase() === "x-goog-gcs-idempotency-token");
   const userTokenValue = userTokenKey ? sanitizedHeaders[userTokenKey] : void 0;
   const hasValidUserToken = typeof userTokenValue === "string" && userTokenValue.trim() !== "";
-  const idempotencyToken = hasValidUserToken ? userTokenValue : (options === null || options === void 0 ? void 0 : options.idempotencyToken) || crypto3.randomUUID();
+  const idempotencyToken = hasValidUserToken ? userTokenValue : options?.idempotencyToken || crypto3.randomUUID();
   let userAgent = getUserAgentString();
-  if (options === null || options === void 0 ? void 0 : options.providedUserAgent) {
+  if (options?.providedUserAgent) {
     userAgent = `${options.providedUserAgent} ${userAgent}`;
   }
-  const pkg2 = (options === null || options === void 0 ? void 0 : options.packageJson) || packageJson;
+  const pkg2 = options?.packageJson || packageJson;
   let googAPIClient = `${getRuntimeTrackingString()} gccl/${pkg2.version}-${getModuleFormat()} gccl-invocation-id/${idempotencyToken}`;
-  const gcclGcsCmd = options === null || options === void 0 ? void 0 : options.gcclGcsCmd;
+  const gcclGcsCmd = options?.gcclGcsCmd;
   if (gcclGcsCmd) {
     googAPIClient += ` gccl-gcs-cmd/${gcclGcsCmd}`;
   }
@@ -43802,10 +42973,7 @@ function decorateHeaders(headers, options) {
   };
 }
 var ProgressStream = class extends import_stream2.Transform {
-  constructor() {
-    super(...arguments);
-    this.bytesRead = 0;
-  }
+  bytesRead = 0;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   _transform(chunk, encoding, callback) {
     this.bytesRead += chunk.length;
@@ -43816,157 +42984,25 @@ var ProgressStream = class extends import_stream2.Transform {
 };
 var util = new Util();
 
-// node_modules/@google-cloud/storage/build/esm/src/nodejs-common/service.js
-var DEFAULT_PROJECT_ID_TOKEN = "{{projectId}}";
-var Service = class _Service {
-  /**
-   * Service is a base class, meant to be inherited from by a "service," like
-   * BigQuery or Storage.
-   *
-   * This handles making authenticated requests by exposing a `makeReq_`
-   * function.
-   *
-   * @constructor
-   * @alias module:common/service
-   *
-   * @param {object} config - Configuration object.
-   * @param {string} config.baseUrl - The base URL to make API requests to.
-   * @param {string[]} config.scopes - The scopes required for the request.
-   * @param {object=} options - [Configuration object](#/docs).
-   */
-  constructor(config, options = {}) {
-    this.baseUrl = config.baseUrl;
-    this.apiEndpoint = config.apiEndpoint;
-    this.timeout = options.timeout;
-    this.globalInterceptors = Array.isArray(options.interceptors_) ? options.interceptors_ : [];
-    this.interceptors = [];
-    this.packageJson = config.packageJson;
-    this.projectId = options.projectId || DEFAULT_PROJECT_ID_TOKEN;
-    this.projectIdRequired = config.projectIdRequired !== false;
-    this.providedUserAgent = options.userAgent;
-    this.universeDomain = options.universeDomain || import_google_auth_library2.DEFAULT_UNIVERSE;
-    this.customEndpoint = config.customEndpoint || false;
-    this.useAuthWithCustomEndpoint = config.useAuthWithCustomEndpoint;
-    this.makeAuthenticatedRequest = util.makeAuthenticatedRequestFactory({
-      ...config,
-      projectIdRequired: this.projectIdRequired,
-      projectId: this.projectId,
-      authClient: options.authClient || config.authClient,
-      credentials: options.credentials,
-      keyFile: options.keyFilename,
-      email: options.email,
-      clientOptions: {
-        universeDomain: options.universeDomain,
-        ...options.clientOptions
-      }
-    });
-    this.authClient = this.makeAuthenticatedRequest.authClient;
-    const isCloudFunctionEnv = !!process.env.FUNCTION_NAME;
-    if (isCloudFunctionEnv) {
-      this.interceptors.push({
-        request(reqOpts) {
-          reqOpts.forever = false;
-          return reqOpts;
-        }
-      });
-    }
-  }
-  /**
-   * Return the user's custom request interceptors.
-   */
-  getRequestInterceptors() {
-    return [].slice.call(this.globalInterceptors).concat(this.interceptors).filter((interceptor) => typeof interceptor.request === "function").map((interceptor) => interceptor.request);
-  }
-  getProjectId(callback) {
-    if (!callback) {
-      return this.getProjectIdAsync();
-    }
-    void (async () => {
-      try {
-        const p = await this.getProjectIdAsync();
-        callback(null, p);
-      } catch (err) {
-        callback(err);
-      }
-    })();
-  }
-  async getProjectIdAsync() {
-    const projectId = await this.authClient.getProjectId();
-    if (this.projectId === DEFAULT_PROJECT_ID_TOKEN && projectId) {
-      this.projectId = projectId;
-    }
-    return this.projectId;
-  }
-  request_(reqOpts, callback) {
-    reqOpts = { ...reqOpts, timeout: this.timeout };
-    const isAbsoluteUrl = reqOpts.uri.indexOf("http") === 0;
-    const uriComponents = [this.baseUrl];
-    if (this.projectIdRequired) {
-      if (reqOpts.projectId) {
-        uriComponents.push("projects");
-        uriComponents.push(reqOpts.projectId);
-      } else {
-        uriComponents.push("projects");
-        uriComponents.push(this.projectId);
-      }
-    }
-    uriComponents.push(reqOpts.uri);
-    if (isAbsoluteUrl) {
-      uriComponents.splice(0, uriComponents.indexOf(reqOpts.uri));
-    }
-    reqOpts.uri = uriComponents.map((uriComponent) => {
-      const trimSlashesRegex = /^\/*|\/*$/g;
-      return uriComponent.replace(trimSlashesRegex, "");
-    }).join("/").replace(/\/:/g, ":");
-    const requestInterceptors = this.getRequestInterceptors();
-    const interceptorArray = Array.isArray(reqOpts.interceptors_) ? reqOpts.interceptors_ : [];
-    interceptorArray.forEach((interceptor) => {
-      if (typeof interceptor.request === "function") {
-        requestInterceptors.push(interceptor.request);
-      }
-    });
-    requestInterceptors.forEach((requestInterceptor) => {
-      reqOpts = requestInterceptor(reqOpts);
-    });
-    delete reqOpts.interceptors_;
-    const { headers } = decorateHeaders(reqOpts.headers, {
-      packageJson: this.packageJson,
-      providedUserAgent: this.providedUserAgent,
-      gcclGcsCmd: reqOpts[GCCL_GCS_CMD_KEY]
-    });
-    reqOpts.headers = headers;
-    if (reqOpts.shouldReturnStream) {
-      return this.makeAuthenticatedRequest(reqOpts);
-    } else {
-      this.makeAuthenticatedRequest(reqOpts, callback);
-    }
-  }
-  /**
-   * Make an authenticated API request.
-   *
-   * @param {object} reqOpts - Request options that are passed to `request`.
-   * @param {string} reqOpts.uri - A URI relative to the baseUrl.
-   * @param {function} callback - The callback function passed to `request`.
-   */
-  request(reqOpts, callback) {
-    _Service.prototype.request_.call(this, reqOpts, callback);
-  }
-  /**
-   * Make an authenticated API request.
-   *
-   * @param {object} reqOpts - Request options that are passed to `request`.
-   * @param {string} reqOpts.uri - A URI relative to the baseUrl.
-   */
-  requestStream(reqOpts) {
-    const opts = { ...reqOpts, shouldReturnStream: true };
-    return _Service.prototype.request_.call(this, opts);
-  }
-};
-
 // node_modules/@google-cloud/storage/build/esm/src/nodejs-common/service-object.js
-var import_promisify = __toESM(require_src8(), 1);
-var import_events = require("events");
+function isBucket(parent) {
+  if (!parent || typeof parent !== "object") {
+    return false;
+  }
+  const obj = parent;
+  return typeof obj.getFiles === "function" && typeof obj.upload === "function" && typeof obj.exists === "function";
+}
 var ServiceObject = class _ServiceObject extends import_events.EventEmitter {
+  metadata;
+  baseUrl;
+  storageTransport;
+  parent;
+  id;
+  name;
+  createMethod;
+  methods;
+  interceptors;
+  projectId;
   /*
    * @constructor
    * @alias module:common/service-object
@@ -43995,6 +43031,7 @@ var ServiceObject = class _ServiceObject extends import_events.EventEmitter {
     this.methods = config.methods || {};
     this.interceptors = [];
     this.projectId = config.projectId;
+    this.storageTransport = config.storageTransport;
     if (config.methods) {
       Object.getOwnPropertyNames(_ServiceObject.prototype).filter((methodName) => {
         return (
@@ -44036,34 +43073,47 @@ var ServiceObject = class _ServiceObject extends import_events.EventEmitter {
     this.createMethod.apply(null, args);
   }
   delete(optionsOrCallback, cb) {
-    var _a2;
     const [options, callback] = util.maybeOptionsOrCallback(optionsOrCallback, cb);
     const ignoreNotFound = options.ignoreNotFound;
     delete options.ignoreNotFound;
     const methodConfig = typeof this.methods.delete === "object" && this.methods.delete || {};
-    const reqOpts = {
+    let url2 = `${this.baseUrl}/${this.id}`;
+    if (isBucket(this.parent)) {
+      url2 = `${this.parent.baseUrl}/${this.parent.id}${url2}`;
+    }
+    const req = {
       method: "DELETE",
-      uri: "",
+      responseType: "json",
+      url: url2,
       ...methodConfig.reqOpts,
-      qs: {
-        ...(_a2 = methodConfig.reqOpts) === null || _a2 === void 0 ? void 0 : _a2.qs,
+      queryParameters: {
+        ...methodConfig.reqOpts?.queryParameters,
         ...options
       }
     };
-    _ServiceObject.prototype.request.call(this, reqOpts, (err, body, res) => {
-      if (err) {
-        if (err.code === 404 && ignoreNotFound) {
-          err = null;
+    if (callback) {
+      this.storageTransport.makeRequest(req, (err, data, resp) => {
+        if (err) {
+          if (err.status === 404 && ignoreNotFound) {
+            err = null;
+          }
         }
+        callback(err, resp);
+      }).catch((err) => callback(err));
+      return;
+    }
+    return this.storageTransport.makeRequest(req).then((resp) => [resp]).catch((err) => {
+      if (err.status === 404 && ignoreNotFound) {
+        return [err.response];
       }
-      callback(err, res);
+      throw err;
     });
   }
   exists(optionsOrCallback, cb) {
     const [options, callback] = util.maybeOptionsOrCallback(optionsOrCallback, cb);
     this.get(options, (err) => {
       if (err) {
-        if (err.code === 404) {
+        if (err.status === 404) {
           callback(null, false);
         } else {
           callback(err);
@@ -44079,613 +43129,131 @@ var ServiceObject = class _ServiceObject extends import_events.EventEmitter {
     const options = Object.assign({}, opts);
     const autoCreate = options.autoCreate && typeof this.create === "function";
     delete options.autoCreate;
-    function onCreate(err, instance2, apiResponse) {
+    function onCreate(err, instance2) {
       if (err) {
-        if (err.code === 409) {
+        if (err.status === 409) {
           self2.get(options, callback);
           return;
         }
-        callback(err, null, apiResponse);
+        callback(err);
         return;
       }
-      callback(null, instance2, apiResponse);
+      callback(null, instance2);
     }
-    this.getMetadata(options, (err, metadata) => {
+    this.getMetadata(options, async (err) => {
       if (err) {
-        if (err.code === 404 && autoCreate) {
+        if (err.status === 404 && autoCreate) {
           const args = [];
           if (Object.keys(options).length > 0) {
             args.push(options);
           }
           args.push(onCreate);
-          void self2.create(...args);
+          await self2.create(...args);
           return;
         }
-        callback(err, null, metadata);
+        callback(err);
         return;
       }
-      callback(null, self2, metadata);
+      callback(null, self2);
     });
   }
   getMetadata(optionsOrCallback, cb) {
-    var _a2;
     const [options, callback] = util.maybeOptionsOrCallback(optionsOrCallback, cb);
     const methodConfig = typeof this.methods.getMetadata === "object" && this.methods.getMetadata || {};
-    const reqOpts = {
-      uri: "",
+    let url2 = `${this.baseUrl}/${this.id}`;
+    if (isBucket(this.parent)) {
+      url2 = `${this.parent.baseUrl}/${this.parent.id}${url2}`;
+    }
+    const encryptionHeaders = this.encryptionKeyHeaders || {};
+    const headers = {
+      ...encryptionHeaders,
+      ...methodConfig.reqOpts?.headers,
+      // TODO: remove any suppression during follow up PR to improve type safety.
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      ...options.headers
+    };
+    const query = { ...options };
+    delete query.headers;
+    const req = {
+      method: "GET",
+      responseType: "json",
+      url: url2,
       ...methodConfig.reqOpts,
-      qs: {
-        ...(_a2 = methodConfig.reqOpts) === null || _a2 === void 0 ? void 0 : _a2.qs,
-        ...options
+      headers,
+      queryParameters: {
+        ...methodConfig.reqOpts?.queryParameters,
+        ...query
       }
     };
-    _ServiceObject.prototype.request.call(this, reqOpts, (err, body, res) => {
-      this.metadata = body;
-      callback(err, this.metadata, res);
+    if (callback) {
+      this.storageTransport.makeRequest(req, (err, data, resp) => {
+        if (!err && data) {
+          this.metadata = data;
+        }
+        callback(err, data, resp);
+      }).catch((err) => callback(err));
+      return;
+    }
+    return this.storageTransport.makeRequest(req).then((resp) => {
+      this.metadata = resp.data;
+      return [this.metadata, resp];
     });
-  }
-  /**
-   * Return the user's custom request interceptors.
-   */
-  getRequestInterceptors() {
-    const localInterceptors = this.interceptors.filter((interceptor) => typeof interceptor.request === "function").map((interceptor) => interceptor.request);
-    return this.parent.getRequestInterceptors().concat(localInterceptors);
   }
   setMetadata(metadata, optionsOrCallback, cb) {
-    var _a2, _b;
     const [options, callback] = util.maybeOptionsOrCallback(optionsOrCallback, cb);
     const methodConfig = typeof this.methods.setMetadata === "object" && this.methods.setMetadata || {};
-    const reqOpts = {
+    let url2 = `${this.baseUrl}/${this.id || this.name}`;
+    if (isBucket(this.parent)) {
+      url2 = `${this.parent.baseUrl}/${this.parent.name}${url2}`;
+    }
+    const body = Object.assign({}, methodConfig.reqOpts?.body, metadata);
+    const req = {
       method: "PATCH",
-      uri: "",
+      responseType: "json",
+      url: url2,
       ...methodConfig.reqOpts,
-      json: {
-        ...(_a2 = methodConfig.reqOpts) === null || _a2 === void 0 ? void 0 : _a2.json,
-        ...metadata
-      },
-      qs: {
-        ...(_b = methodConfig.reqOpts) === null || _b === void 0 ? void 0 : _b.qs,
+      body: JSON.stringify(body),
+      queryParameters: {
+        ...methodConfig.reqOpts?.queryParameters,
         ...options
+      },
+      headers: {
+        "Content-Type": "application/json"
       }
     };
-    _ServiceObject.prototype.request.call(this, reqOpts, (err, body, res) => {
-      this.metadata = body;
-      callback(err, this.metadata, res);
+    if (callback) {
+      this.storageTransport.makeRequest(req, (err, data, resp) => {
+        if (err) {
+          callback(err, void 0, resp);
+          return;
+        }
+        this.metadata = data;
+        callback(null, this.metadata, resp);
+      }).catch((err) => callback(err));
+      return;
+    }
+    return this.storageTransport.makeRequest(req).then((resp) => {
+      this.metadata = resp.data;
+      return [this.metadata];
     });
-  }
-  request_(reqOpts, callback) {
-    reqOpts = { ...reqOpts };
-    if (this.projectId) {
-      reqOpts.projectId = this.projectId;
-    }
-    const isAbsoluteUrl = reqOpts.uri.indexOf("http") === 0;
-    const uriComponents = [this.baseUrl, this.id || "", reqOpts.uri];
-    if (isAbsoluteUrl) {
-      uriComponents.splice(0, uriComponents.indexOf(reqOpts.uri));
-    }
-    reqOpts.uri = uriComponents.filter((x2) => x2.trim()).map((uriComponent) => {
-      const trimSlashesRegex = /^\/*|\/*$/g;
-      return uriComponent.replace(trimSlashesRegex, "");
-    }).join("/");
-    const childInterceptors = Array.isArray(reqOpts.interceptors_) ? reqOpts.interceptors_ : [];
-    const localInterceptors = [].slice.call(this.interceptors);
-    reqOpts.interceptors_ = childInterceptors.concat(localInterceptors);
-    if (reqOpts.shouldReturnStream) {
-      return this.parent.requestStream(reqOpts);
-    }
-    this.parent.request(reqOpts, callback);
-  }
-  request(reqOpts, callback) {
-    this.request_(reqOpts, callback);
-  }
-  /**
-   * Make an authenticated API request.
-   *
-   * @param {object} reqOpts - Request options that are passed to `request`.
-   * @param {string} reqOpts.uri - A URI relative to the baseUrl.
-   */
-  requestStream(reqOpts) {
-    const opts = { ...reqOpts, shouldReturnStream: true };
-    return this.request_(opts);
   }
 };
 (0, import_promisify.promisifyAll)(ServiceObject, { exclude: ["getRequestInterceptors"] });
 
-// node_modules/@google-cloud/storage/build/esm/src/storage.js
-var import_paginator2 = __toESM(require_src9(), 1);
-var import_promisify9 = __toESM(require_src8(), 1);
-var import_stream8 = require("stream");
-
 // node_modules/@google-cloud/storage/build/esm/src/bucket.js
-var import_paginator = __toESM(require_src9(), 1);
-var import_promisify6 = __toESM(require_src8(), 1);
+var import_paginator = __toESM(require_src(), 1);
+var import_promisify6 = __toESM(require_src2(), 1);
 var fs5 = __toESM(require("fs"), 1);
 var path = __toESM(require("path"), 1);
 var import_util11 = require("util");
 var import_async_retry3 = __toESM(require_lib(), 1);
+var import_crypto4 = require("crypto");
 
 // node_modules/@google-cloud/storage/build/esm/src/acl.js
-var import_promisify2 = __toESM(require_src8(), 1);
-var AclRoleAccessorMethods = class _AclRoleAccessorMethods {
-  constructor() {
-    this.owners = {};
-    this.readers = {};
-    this.writers = {};
-    this.owners = {};
-    this.readers = {};
-    this.writers = {};
-    _AclRoleAccessorMethods.roles.forEach(this._assignAccessMethods.bind(this));
-  }
-  _assignAccessMethods(role) {
-    const accessMethods = _AclRoleAccessorMethods.accessMethods;
-    const entities = _AclRoleAccessorMethods.entities;
-    const roleGroup = role.toLowerCase() + "s";
-    this[roleGroup] = entities.reduce((acc, entity) => {
-      const isPrefix = entity.charAt(entity.length - 1) === "-";
-      accessMethods.forEach((accessMethod) => {
-        let method = accessMethod + entity[0].toUpperCase() + entity.substring(1);
-        if (isPrefix) {
-          method = method.replace("-", "");
-        }
-        acc[method] = (entityId, options, callback) => {
-          let apiEntity;
-          if (typeof options === "function") {
-            callback = options;
-            options = {};
-          }
-          if (isPrefix) {
-            apiEntity = entity + entityId;
-          } else {
-            apiEntity = entity;
-            callback = entityId;
-          }
-          options = Object.assign({
-            entity: apiEntity,
-            role
-          }, options);
-          const args = [options];
-          if (typeof callback === "function") {
-            args.push(callback);
-          }
-          return this[accessMethod].apply(this, args);
-        };
-      });
-      return acc;
-    }, {});
-  }
-};
-AclRoleAccessorMethods.accessMethods = ["add", "delete"];
-AclRoleAccessorMethods.entities = [
-  // Special entity groups that do not require further specification.
-  "allAuthenticatedUsers",
-  "allUsers",
-  // Entity groups that require specification, e.g. `user-email@example.com`.
-  "domain-",
-  "group-",
-  "project-",
-  "user-"
-];
-AclRoleAccessorMethods.roles = ["OWNER", "READER", "WRITER"];
-var Acl = class extends AclRoleAccessorMethods {
-  constructor(options) {
-    super();
-    this.pathPrefix = options.pathPrefix;
-    this.request_ = options.request;
-  }
-  /**
-   * @typedef {array} AddAclResponse
-   * @property {object} 0 The Acl Objects.
-   * @property {object} 1 The full API response.
-   */
-  /**
-   * @callback AddAclCallback
-   * @param {?Error} err Request error, if any.
-   * @param {object} acl The Acl Objects.
-   * @param {object} apiResponse The full API response.
-   */
-  /**
-   * Add access controls on a {@link Bucket} or {@link File}.
-   *
-   * See {@link https://cloud.google.com/storage/docs/json_api/v1/bucketAccessControls/insert| BucketAccessControls: insert API Documentation}
-   * See {@link https://cloud.google.com/storage/docs/json_api/v1/objectAccessControls/insert| ObjectAccessControls: insert API Documentation}
-   *
-   * @param {object} options Configuration options.
-   * @param {string} options.entity Whose permissions will be added.
-   * @param {string} options.role Permissions allowed for the defined entity.
-   *     See {@link https://cloud.google.com/storage/docs/access-control Access
-   * Control}.
-   * @param {number} [options.generation] **File Objects Only** Select a specific
-   *     revision of this file (as opposed to the latest version, the default).
-   * @param {string} [options.userProject] The ID of the project which will be
-   *     billed for the request.
-   * @param {AddAclCallback} [callback] Callback function.
-   * @returns {Promise<AddAclResponse>}
-   *
-   * @example
-   * ```
-   * const storage = require('@google-cloud/storage')();
-   * const myBucket = storage.bucket('my-bucket');
-   * const myFile = myBucket.file('my-file');
-   *
-   * const options = {
-   *   entity: 'user-useremail@example.com',
-   *   role: gcs.acl.OWNER_ROLE
-   * };
-   *
-   * myBucket.acl.add(options, function(err, aclObject, apiResponse) {});
-   *
-   * //-
-   * // For file ACL operations, you can also specify a `generation` property.
-   * // Here is how you would grant ownership permissions to a user on a
-   * specific
-   * // revision of a file.
-   * //-
-   * myFile.acl.add({
-   *   entity: 'user-useremail@example.com',
-   *   role: gcs.acl.OWNER_ROLE,
-   *   generation: 1
-   * }, function(err, aclObject, apiResponse) {});
-   *
-   * //-
-   * // If the callback is omitted, we'll return a Promise.
-   * //-
-   * myBucket.acl.add(options).then(function(data) {
-   *   const aclObject = data[0];
-   *   const apiResponse = data[1];
-   * });
-   *
-   * ```
-   * @example <caption>include:samples/acl.js</caption>
-   * region_tag:storage_add_file_owner
-   * Example of adding an owner to a file:
-   *
-   * @example <caption>include:samples/acl.js</caption>
-   * region_tag:storage_add_bucket_owner
-   * Example of adding an owner to a bucket:
-   *
-   * @example <caption>include:samples/acl.js</caption>
-   * region_tag:storage_add_bucket_default_owner
-   * Example of adding a default owner to a bucket:
-   */
-  add(options, callback) {
-    const query = {};
-    if (options.generation) {
-      query.generation = options.generation;
-    }
-    if (options.userProject) {
-      query.userProject = options.userProject;
-    }
-    this.request({
-      method: "POST",
-      uri: "",
-      qs: query,
-      maxRetries: 0,
-      //explicitly set this value since this is a non-idempotent function
-      json: {
-        entity: options.entity,
-        role: options.role.toUpperCase()
-      }
-    }, (err, resp) => {
-      if (err) {
-        callback(err, null, resp);
-        return;
-      }
-      callback(null, this.makeAclObject_(resp), resp);
-    });
-  }
-  /**
-   * @typedef {array} RemoveAclResponse
-   * @property {object} 0 The full API response.
-   */
-  /**
-   * @callback RemoveAclCallback
-   * @param {?Error} err Request error, if any.
-   * @param {object} apiResponse The full API response.
-   */
-  /**
-   * Delete access controls on a {@link Bucket} or {@link File}.
-   *
-   * See {@link https://cloud.google.com/storage/docs/json_api/v1/bucketAccessControls/delete| BucketAccessControls: delete API Documentation}
-   * See {@link https://cloud.google.com/storage/docs/json_api/v1/objectAccessControls/delete| ObjectAccessControls: delete API Documentation}
-   *
-   * @param {object} options Configuration object.
-   * @param {string} options.entity Whose permissions will be revoked.
-   * @param {int} [options.generation] **File Objects Only** Select a specific
-   *     revision of this file (as opposed to the latest version, the default).
-   * @param {string} [options.userProject] The ID of the project which will be
-   *     billed for the request.
-   * @param {RemoveAclCallback} callback The callback function.
-   * @returns {Promise<RemoveAclResponse>}
-   *
-   * @example
-   * ```
-   * const storage = require('@google-cloud/storage')();
-   * const myBucket = storage.bucket('my-bucket');
-   * const myFile = myBucket.file('my-file');
-   *
-   * myBucket.acl.delete({
-   *   entity: 'user-useremail@example.com'
-   * }, function(err, apiResponse) {});
-   *
-   * //-
-   * // For file ACL operations, you can also specify a `generation` property.
-   * //-
-   * myFile.acl.delete({
-   *   entity: 'user-useremail@example.com',
-   *   generation: 1
-   * }, function(err, apiResponse) {});
-   *
-   * //-
-   * // If the callback is omitted, we'll return a Promise.
-   * //-
-   * myFile.acl.delete().then(function(data) {
-   *   const apiResponse = data[0];
-   * });
-   *
-   * ```
-   * @example <caption>include:samples/acl.js</caption>
-   * region_tag:storage_remove_bucket_owner
-   * Example of removing an owner from a bucket:
-   *
-   * @example <caption>include:samples/acl.js</caption>
-   * region_tag:storage_remove_bucket_default_owner
-   * Example of removing a default owner from a bucket:
-   *
-   * @example <caption>include:samples/acl.js</caption>
-   * region_tag:storage_remove_file_owner
-   * Example of removing an owner from a bucket:
-   */
-  delete(options, callback) {
-    const query = {};
-    if (options.generation) {
-      query.generation = options.generation;
-    }
-    if (options.userProject) {
-      query.userProject = options.userProject;
-    }
-    this.request({
-      method: "DELETE",
-      uri: "/" + encodeURIComponent(options.entity),
-      qs: query
-    }, (err, resp) => {
-      callback(err, resp);
-    });
-  }
-  /**
-   * @typedef {array} GetAclResponse
-   * @property {object|object[]} 0 Single or array of Acl Objects.
-   * @property {object} 1 The full API response.
-   */
-  /**
-   * @callback GetAclCallback
-   * @param {?Error} err Request error, if any.
-   * @param {object|object[]} acl Single or array of Acl Objects.
-   * @param {object} apiResponse The full API response.
-   */
-  /**
-   * Get access controls on a {@link Bucket} or {@link File}. If
-   * an entity is omitted, you will receive an array of all applicable access
-   * controls.
-   *
-   * See {@link https://cloud.google.com/storage/docs/json_api/v1/bucketAccessControls/get| BucketAccessControls: get API Documentation}
-   * See {@link https://cloud.google.com/storage/docs/json_api/v1/objectAccessControls/get| ObjectAccessControls: get API Documentation}
-   *
-   * @param {object|function} [options] Configuration options. If you want to
-   *     receive a list of all access controls, pass the callback function as
-   * the only argument.
-   * @param {string} options.entity Whose permissions will be fetched.
-   * @param {number} [options.generation] **File Objects Only** Select a specific
-   *     revision of this file (as opposed to the latest version, the default).
-   * @param {string} [options.userProject] The ID of the project which will be
-   *     billed for the request.
-   * @param {GetAclCallback} [callback] Callback function.
-   * @returns {Promise<GetAclResponse>}
-   *
-   * @example
-   * ```
-   * const storage = require('@google-cloud/storage')();
-   * const myBucket = storage.bucket('my-bucket');
-   * const myFile = myBucket.file('my-file');
-   *
-   * myBucket.acl.get({
-   *   entity: 'user-useremail@example.com'
-   * }, function(err, aclObject, apiResponse) {});
-   *
-   * //-
-   * // Get all access controls.
-   * //-
-   * myBucket.acl.get(function(err, aclObjects, apiResponse) {
-   *   // aclObjects = [
-   *   //   {
-   *   //     entity: 'user-useremail@example.com',
-   *   //     role: 'owner'
-   *   //   }
-   *   // ]
-   * });
-   *
-   * //-
-   * // For file ACL operations, you can also specify a `generation` property.
-   * //-
-   * myFile.acl.get({
-   *   entity: 'user-useremail@example.com',
-   *   generation: 1
-   * }, function(err, aclObject, apiResponse) {});
-   *
-   * //-
-   * // If the callback is omitted, we'll return a Promise.
-   * //-
-   * myBucket.acl.get().then(function(data) {
-   *   const aclObject = data[0];
-   *   const apiResponse = data[1];
-   * });
-   *
-   * ```
-   * @example <caption>include:samples/acl.js</caption>
-   * region_tag:storage_print_file_acl
-   * Example of printing a file's ACL:
-   *
-   * @example <caption>include:samples/acl.js</caption>
-   * region_tag:storage_print_file_acl_for_user
-   * Example of printing a file's ACL for a specific user:
-   *
-   * @example <caption>include:samples/acl.js</caption>
-   * region_tag:storage_print_bucket_acl
-   * Example of printing a bucket's ACL:
-   *
-   * @example <caption>include:samples/acl.js</caption>
-   * region_tag:storage_print_bucket_acl_for_user
-   * Example of printing a bucket's ACL for a specific user:
-   */
-  get(optionsOrCallback, cb) {
-    const options = typeof optionsOrCallback === "object" ? optionsOrCallback : null;
-    const callback = typeof optionsOrCallback === "function" ? optionsOrCallback : cb;
-    let path2 = "";
-    const query = {};
-    if (options) {
-      path2 = "/" + encodeURIComponent(options.entity);
-      if (options.generation) {
-        query.generation = options.generation;
-      }
-      if (options.userProject) {
-        query.userProject = options.userProject;
-      }
-    }
-    this.request({
-      uri: path2,
-      qs: query
-    }, (err, resp) => {
-      if (err) {
-        callback(err, null, resp);
-        return;
-      }
-      let results;
-      if (resp.items) {
-        results = resp.items.map(this.makeAclObject_);
-      } else {
-        results = this.makeAclObject_(resp);
-      }
-      callback(null, results, resp);
-    });
-  }
-  /**
-   * @typedef {array} UpdateAclResponse
-   * @property {object} 0 The updated Acl Objects.
-   * @property {object} 1 The full API response.
-   */
-  /**
-   * @callback UpdateAclCallback
-   * @param {?Error} err Request error, if any.
-   * @param {object} acl The updated Acl Objects.
-   * @param {object} apiResponse The full API response.
-   */
-  /**
-   * Update access controls on a {@link Bucket} or {@link File}.
-   *
-   * See {@link https://cloud.google.com/storage/docs/json_api/v1/bucketAccessControls/update| BucketAccessControls: update API Documentation}
-   * See {@link https://cloud.google.com/storage/docs/json_api/v1/objectAccessControls/update| ObjectAccessControls: update API Documentation}
-   *
-   * @param {object} options Configuration options.
-   * @param {string} options.entity Whose permissions will be updated.
-   * @param {string} options.role Permissions allowed for the defined entity.
-   *     See {@link Storage.acl}.
-   * @param {number} [options.generation] **File Objects Only** Select a specific
-   *     revision of this file (as opposed to the latest version, the default).
-   * @param {string} [options.userProject] The ID of the project which will be
-   *     billed for the request.
-   * @param {UpdateAclCallback} [callback] Callback function.
-   * @returns {Promise<UpdateAclResponse>}
-   *
-   * @example
-   * ```
-   * const storage = require('@google-cloud/storage')();
-   * const myBucket = storage.bucket('my-bucket');
-   * const myFile = myBucket.file('my-file');
-   *
-   * const options = {
-   *   entity: 'user-useremail@example.com',
-   *   role: gcs.acl.WRITER_ROLE
-   * };
-   *
-   * myBucket.acl.update(options, function(err, aclObject, apiResponse) {});
-   *
-   * //-
-   * // For file ACL operations, you can also specify a `generation` property.
-   * //-
-   * myFile.acl.update({
-   *   entity: 'user-useremail@example.com',
-   *   role: gcs.acl.WRITER_ROLE,
-   *   generation: 1
-   * }, function(err, aclObject, apiResponse) {});
-   *
-   * //-
-   * // If the callback is omitted, we'll return a Promise.
-   * //-
-   * myFile.acl.update(options).then(function(data) {
-   *   const aclObject = data[0];
-   *   const apiResponse = data[1];
-   * });
-   * ```
-   */
-  update(options, callback) {
-    const query = {};
-    if (options.generation) {
-      query.generation = options.generation;
-    }
-    if (options.userProject) {
-      query.userProject = options.userProject;
-    }
-    this.request({
-      method: "PUT",
-      uri: "/" + encodeURIComponent(options.entity),
-      qs: query,
-      json: {
-        role: options.role.toUpperCase()
-      }
-    }, (err, resp) => {
-      if (err) {
-        callback(err, null, resp);
-        return;
-      }
-      callback(null, this.makeAclObject_(resp), resp);
-    });
-  }
-  /**
-   * Transform API responses to a consistent object format.
-   *
-   * @private
-   */
-  makeAclObject_(accessControlObject) {
-    const obj = {
-      entity: accessControlObject.entity,
-      role: accessControlObject.role
-    };
-    if (accessControlObject.projectTeam) {
-      obj.projectTeam = accessControlObject.projectTeam;
-    }
-    return obj;
-  }
-  /**
-   * Patch requests up to the bucket's request object.
-   *
-   * @private
-   *
-   * @param {string} method Action.
-   * @param {string} path Request path.
-   * @param {*} query Request query object.
-   * @param {*} body Request body contents.
-   * @param {function} callback Callback function.
-   */
-  request(reqOpts, callback) {
-    reqOpts.uri = this.pathPrefix + reqOpts.uri;
-    this.request_(reqOpts, callback);
-  }
-};
-(0, import_promisify2.promisifyAll)(Acl, {
-  exclude: ["request"]
-});
+var import_promisify3 = __toESM(require_src2(), 1);
 
 // node_modules/@google-cloud/storage/build/esm/src/file.js
-var import_promisify3 = __toESM(require_src8(), 1);
+var import_promisify2 = __toESM(require_src2(), 1);
 var crypto6 = __toESM(require("crypto"), 1);
 var fs4 = __toESM(require("fs"), 1);
 
@@ -44708,8 +43276,8 @@ var import_https = require("https");
 
 // node_modules/gaxios/build/esm/src/common.js
 var import_extend = __toESM(require_extend(), 1);
-var import_util5 = __toESM(require_util11(), 1);
-var pkg = import_util5.default.pkg;
+var import_util4 = __toESM(require_util11(), 1);
+var pkg = import_util4.default.pkg;
 var GAXIOS_ERROR_SYMBOL = /* @__PURE__ */ Symbol.for(`${pkg.name}-gaxios-error`);
 var GaxiosError = class _GaxiosError extends Error {
   config;
@@ -44990,7 +43558,8 @@ async function getRetryConfig(err) {
 }
 function shouldRetryRequest(err) {
   const config = getConfig(err);
-  if (err.config.signal?.aborted && err.code !== "TimeoutError" || err.code === "AbortError") {
+  const isTimeoutError = err.code === "TimeoutError" || err.config?.signal?.reason?.name === "TimeoutError";
+  if (err.config?.signal?.aborted && !isTimeoutError || err.code === "AbortError" && !isTimeoutError) {
     return false;
   }
   if (!config || config.retry === 0) {
@@ -45077,7 +43646,7 @@ var Gaxios = class {
    *
    * ```ts
    * const gaxios = new Gaxios();
-   * const myFetch: typeof fetch = (...args) => gaxios.fetch(...args);
+   * const myFetch: GaxiosOptions['fetchImplementation'] = (...args) => gaxios.fetch(...args);
    * await myFetch('https://example.com');
    * ```
    *
@@ -45165,13 +43734,27 @@ var Gaxios = class {
         err = e2;
       } else if (e2 instanceof Error) {
         err = new GaxiosError(e2.message, opts, void 0, e2);
+      } else if (opts.signal?.aborted) {
+        err = new GaxiosError(`The operation was aborted: ${e2}`, opts, void 0, e2);
+        err.code = "AbortError";
       } else {
         err = new GaxiosError("Unexpected Gaxios Error", opts, void 0, e2);
+      }
+      if (!err.response && opts.signal?.aborted && opts.signal.reason?.name === "TimeoutError") {
+        err.code = "TimeoutError";
+        if (!/timeout|timed out/i.test(err.message)) {
+          err.message = "The operation was aborted due to timeout";
+        }
+      } else if (!err.response && opts.signal?.aborted && err.code !== "TimeoutError") {
+        err.code ||= "AbortError";
       }
       const { shouldRetry, config } = await getRetryConfig(err);
       if (shouldRetry && config) {
         err.config.retryConfig.currentRetryAttempt = config.retryConfig.currentRetryAttempt;
         opts.retryConfig = err.config?.retryConfig;
+        if (typeof err.config?.timeout === "number") {
+          opts.timeout = err.config.timeout;
+        }
         this.#appendTimeoutToSignal(opts);
         return this._request(opts);
       }
@@ -45374,11 +43957,16 @@ var Gaxios = class {
       url: opts.url instanceof URL ? opts.url : new URL(opts.url)
     });
   }
+  #callerSignals = /* @__PURE__ */ new WeakMap();
   #appendTimeoutToSignal(opts) {
     if (opts.timeout) {
+      if (!this.#callerSignals.has(opts)) {
+        this.#callerSignals.set(opts, opts.signal ?? void 0);
+      }
+      const callerSignal = this.#callerSignals.get(opts);
       const timeoutSignal = AbortSignal.timeout(opts.timeout);
-      if (opts.signal && !opts.signal.aborted) {
-        opts.signal = AbortSignal.any([opts.signal, timeoutSignal]);
+      if (callerSignal) {
+        opts.signal = AbortSignal.any([callerSignal, timeoutSignal]);
       } else {
         opts.signal = timeoutSignal;
       }
@@ -45455,6 +44043,7 @@ Content-Type: ${partContentType}\r
    */
   //
   static #fetch;
+  static #bunFetch;
   /**
    * Imports, caches, and returns a proxy agent - if not already imported
    *
@@ -45464,9 +44053,126 @@ Content-Type: ${partContentType}\r
     this.#proxyAgent ||= (await Promise.resolve().then(() => __toESM(require_dist2(), 1))).HttpsProxyAgent;
     return this.#proxyAgent;
   }
+  static #createBunFetch() {
+    return async (input, init) => {
+      const rawInit = init ? { ...init } : void 0;
+      if (rawInit) {
+        const proxyAgent = rawInit.agent;
+        if (proxyAgent?.proxy) {
+          rawInit.proxy = proxyAgent.proxy.toString();
+        } else {
+          delete rawInit.proxy;
+        }
+        const cert = rawInit.cert ?? proxyAgent?.connectOpts?.cert;
+        const key = rawInit.key ?? proxyAgent?.connectOpts?.key;
+        if (cert && key) {
+          rawInit.tls = {
+            ...rawInit.tls,
+            cert,
+            key
+          };
+        }
+      }
+      let fetchInit = rawInit;
+      if (fetchInit?.body && typeof fetchInit.body === "object" && typeof fetchInit.body.pipe === "function" && typeof import_stream3.Readable.toWeb === "function" && (typeof ReadableStream === "undefined" || !(fetchInit.body instanceof ReadableStream))) {
+        let stream;
+        if (fetchInit.body instanceof import_stream3.Readable && !fetchInit.body.readableObjectMode) {
+          stream = fetchInit.body;
+        } else {
+          const passThrough = new import_stream3.PassThrough();
+          const src = fetchInit.body;
+          (0, import_stream3.pipeline)(src, passThrough, () => {
+          });
+          stream = passThrough;
+        }
+        fetchInit = {
+          ...fetchInit,
+          body: import_stream3.Readable.toWeb(stream)
+        };
+      }
+      let res;
+      try {
+        res = await globalThis.fetch(input, fetchInit);
+      } catch (err) {
+        const errorObj = err;
+        if (errorObj?.code === "ConnectionRefused" || errorObj?.code === "FailedToOpenSocket") {
+          errorObj.code = "ECONNREFUSED";
+        } else if (errorObj?.code === "ConnectionReset" || errorObj?.code === "ConnectionClosed") {
+          errorObj.code = "ECONNRESET";
+        }
+        if (!(err instanceof Error) && err && typeof err === "object" && !init?.signal?.aborted) {
+          throw Object.assign(new Error(errorObj.message || errorObj.code || "Error"), err);
+        }
+        throw err;
+      }
+      const maxSize = rawInit?.size ?? rawInit?.maxContentLength ?? 0;
+      if (res?.body && typeof import_stream3.Readable.fromWeb === "function" && !(res.body instanceof import_stream3.Readable)) {
+        let nodeStream;
+        const rawBody = res.body;
+        const origText = res.text.bind(res);
+        const origJson = res.json.bind(res);
+        const origArrayBuffer = res.arrayBuffer.bind(res);
+        const origBlob = res.blob.bind(res);
+        const readBuffer = async () => {
+          nodeStream ||= import_stream3.Readable.fromWeb(rawBody);
+          const chunks = [];
+          let totalBytes = 0;
+          for await (const chunk of nodeStream) {
+            const bytes = chunk;
+            totalBytes += bytes.byteLength;
+            if (maxSize > 0 && totalBytes > maxSize) {
+              throw Object.assign(new Error(`content size at ${String(input?.url ?? input)} over limit: ${maxSize}`), { type: "max-size" });
+            }
+            chunks.push(bytes);
+          }
+          return Buffer.concat(chunks, totalBytes);
+        };
+        Object.defineProperty(res, "body", {
+          get() {
+            nodeStream ||= import_stream3.Readable.fromWeb(rawBody);
+            return nodeStream;
+          },
+          configurable: true,
+          enumerable: true
+        });
+        res.text = async () => {
+          if (!nodeStream && maxSize <= 0)
+            return origText();
+          return (await readBuffer()).toString("utf8");
+        };
+        res.json = async () => {
+          if (!nodeStream && maxSize <= 0)
+            return origJson();
+          return JSON.parse(await res.text());
+        };
+        res.arrayBuffer = async () => {
+          if (!nodeStream && maxSize <= 0)
+            return origArrayBuffer();
+          const buf = await readBuffer();
+          return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+        };
+        res.blob = async () => {
+          if (!nodeStream && maxSize <= 0)
+            return origBlob();
+          const buf = await readBuffer();
+          const contentType = res.headers?.get?.("content-type") ?? "";
+          return new Blob([buf], contentType ? { type: contentType } : void 0);
+        };
+      }
+      return res;
+    };
+  }
   static async #getFetch() {
     const hasWindow = typeof window !== "undefined" && !!window;
-    this.#fetch ||= hasWindow ? window.fetch : (await Promise.resolve().then(() => (init_src(), src_exports))).default;
+    if (hasWindow) {
+      this.#fetch ||= window.fetch;
+      return this.#fetch;
+    }
+    if ("Bun" in globalThis && typeof globalThis.fetch === "function") {
+      this.#bunFetch ||= this.#createBunFetch();
+      return this.#bunFetch;
+    }
+    this.#fetch ||= (await Promise.resolve().then(() => (init_src(), src_exports))).default;
     return this.#fetch;
   }
   /**
@@ -45505,7 +44211,7 @@ async function request(opts) {
 }
 
 // node_modules/@google-cloud/storage/build/esm/src/resumable-upload.js
-var import_google_auth_library3 = __toESM(require_src5(), 1);
+var import_google_auth_library2 = __toESM(require_src7(), 1);
 var import_stream5 = require("stream");
 var import_async_retry = __toESM(require_lib(), 1);
 var crypto4 = __toESM(require("crypto"), 1);
@@ -45516,18 +44222,6 @@ var import_stream4 = require("stream");
 
 // node_modules/@google-cloud/storage/build/esm/src/crc32c.js
 var import_fs2 = require("fs");
-var __classPrivateFieldSet = function(receiver, state, value, kind, f3) {
-  if (kind === "m") throw new TypeError("Private method is not writable");
-  if (kind === "a" && !f3) throw new TypeError("Private accessor was defined without a setter");
-  if (typeof state === "function" ? receiver !== state || !f3 : !state.has(receiver)) throw new TypeError("Cannot write private member to an object whose class did not declare it");
-  return kind === "a" ? f3.call(receiver, value) : f3 ? f3.value = value : state.set(receiver, value), value;
-};
-var __classPrivateFieldGet = function(receiver, state, kind, f3) {
-  if (kind === "a" && !f3) throw new TypeError("Private accessor was defined without a getter");
-  if (typeof state === "function" ? receiver !== state || !f3 : !state.has(receiver)) throw new TypeError("Cannot read private member from an object whose class did not declare it");
-  return kind === "m" ? f3 : kind === "a" ? f3.call(receiver) : f3 ? f3.value : state.get(receiver);
-};
-var _CRC32C_crc32c;
 var CRC32C_EXTENSIONS = [
   0,
   4067132163,
@@ -45794,6 +44488,8 @@ var CRC32C_EXCEPTION_MESSAGES = {
   INVALID_INIT_INTEGER: (l) => `Number expected to be a safe, unsigned 32-bit integer, not ${l}`
 };
 var CRC32C = class _CRC32C {
+  /** Current CRC32C value */
+  #crc32c = 0;
   /**
    * Constructs a new `CRC32C` object.
    *
@@ -45802,8 +44498,7 @@ var CRC32C = class _CRC32C {
    * @param initialValue An initial CRC32C value - a signed 32-bit integer.
    */
   constructor(initialValue = 0) {
-    _CRC32C_crc32c.set(this, 0);
-    __classPrivateFieldSet(this, _CRC32C_crc32c, initialValue, "f");
+    this.#crc32c = initialValue;
   }
   /**
    * Calculates a CRC32C from a provided buffer.
@@ -45816,12 +44511,12 @@ var CRC32C = class _CRC32C {
    * @param data The `Buffer` to generate the CRC32C from
    */
   update(data) {
-    let current = __classPrivateFieldGet(this, _CRC32C_crc32c, "f") ^ 4294967295;
+    let current = this.#crc32c ^ 4294967295;
     for (const d of data) {
       const tablePoly = _CRC32C.CRC32C_EXTENSION_TABLE[(d ^ current) & 255];
       current = tablePoly ^ current >>> 8;
     }
-    __classPrivateFieldSet(this, _CRC32C_crc32c, current ^ 4294967295, "f");
+    this.#crc32c = current ^ 4294967295;
   }
   /**
    * Validates a provided input to the current CRC32C value.
@@ -45830,7 +44525,7 @@ var CRC32C = class _CRC32C {
    */
   validate(input) {
     if (typeof input === "number") {
-      return input === __classPrivateFieldGet(this, _CRC32C_crc32c, "f");
+      return input === this.#crc32c;
     } else if (typeof input === "string") {
       return input === this.toString();
     } else if (Buffer.isBuffer(input)) {
@@ -45844,7 +44539,7 @@ var CRC32C = class _CRC32C {
    */
   toBuffer() {
     const buffer = Buffer.alloc(4);
-    buffer.writeInt32BE(__classPrivateFieldGet(this, _CRC32C_crc32c, "f"));
+    buffer.writeInt32BE(this.#crc32c);
     return buffer;
   }
   /**
@@ -45869,8 +44564,10 @@ var CRC32C = class _CRC32C {
    * See {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/valueOf `Object#valueOf`}
    */
   valueOf() {
-    return __classPrivateFieldGet(this, _CRC32C_crc32c, "f");
+    return this.#crc32c;
   }
+  static CRC32C_EXTENSIONS = CRC32C_EXTENSIONS;
+  static CRC32C_EXTENSION_TABLE = CRC32C_EXTENSION_TABLE;
   /**
    * Generates a `CRC32C` from a compatible buffer format.
    *
@@ -45944,32 +44641,19 @@ var CRC32C = class _CRC32C {
     }
   }
 };
-_CRC32C_crc32c = /* @__PURE__ */ new WeakMap();
-CRC32C.CRC32C_EXTENSIONS = CRC32C_EXTENSIONS;
-CRC32C.CRC32C_EXTENSION_TABLE = CRC32C_EXTENSION_TABLE;
 
 // node_modules/@google-cloud/storage/build/esm/src/hash-stream-validator.js
-var __classPrivateFieldSet2 = function(receiver, state, value, kind, f3) {
-  if (kind === "m") throw new TypeError("Private method is not writable");
-  if (kind === "a" && !f3) throw new TypeError("Private accessor was defined without a setter");
-  if (typeof state === "function" ? receiver !== state || !f3 : !state.has(receiver)) throw new TypeError("Cannot write private member to an object whose class did not declare it");
-  return kind === "a" ? f3.call(receiver, value) : f3 ? f3.value = value : state.set(receiver, value), value;
-};
-var __classPrivateFieldGet2 = function(receiver, state, kind, f3) {
-  if (kind === "a" && !f3) throw new TypeError("Private accessor was defined without a getter");
-  if (typeof state === "function" ? receiver !== state || !f3 : !state.has(receiver)) throw new TypeError("Cannot read private member from an object whose class did not declare it");
-  return kind === "m" ? f3 : kind === "a" ? f3.call(receiver) : f3 ? f3.value : state.get(receiver);
-};
-var _HashStreamValidator_crc32cHash;
-var _HashStreamValidator_md5Hash;
-var _HashStreamValidator_md5Digest;
 var HashStreamValidator = class extends import_stream4.Transform {
+  crc32cEnabled;
+  md5Enabled;
+  crc32cExpected;
+  md5Expected;
+  updateHashesOnly = false;
+  #crc32cHash = void 0;
+  #md5Hash = void 0;
+  #md5Digest = "";
   constructor(options = {}) {
     super();
-    this.updateHashesOnly = false;
-    _HashStreamValidator_crc32cHash.set(this, void 0);
-    _HashStreamValidator_md5Hash.set(this, void 0);
-    _HashStreamValidator_md5Digest.set(this, "");
     this.crc32cEnabled = !!options.crc32c;
     this.md5Enabled = !!options.md5;
     this.updateHashesOnly = !!options.updateHashesOnly;
@@ -45977,31 +44661,30 @@ var HashStreamValidator = class extends import_stream4.Transform {
     this.md5Expected = options.md5Expected;
     if (this.crc32cEnabled) {
       if (options.crc32cInstance) {
-        __classPrivateFieldSet2(this, _HashStreamValidator_crc32cHash, options.crc32cInstance, "f");
+        this.#crc32cHash = options.crc32cInstance;
       } else {
         const crc32cGenerator = options.crc32cGenerator || CRC32C_DEFAULT_VALIDATOR_GENERATOR;
-        __classPrivateFieldSet2(this, _HashStreamValidator_crc32cHash, crc32cGenerator(), "f");
+        this.#crc32cHash = crc32cGenerator();
       }
     }
     if (this.md5Enabled) {
-      __classPrivateFieldSet2(this, _HashStreamValidator_md5Hash, (0, import_crypto.createHash)("md5"), "f");
+      this.#md5Hash = (0, import_crypto.createHash)("md5");
     }
   }
   /**
    * Return the current CRC32C value, if available.
    */
   get crc32c() {
-    var _a2;
-    return (_a2 = __classPrivateFieldGet2(this, _HashStreamValidator_crc32cHash, "f")) === null || _a2 === void 0 ? void 0 : _a2.toString();
+    return this.#crc32cHash?.toString();
   }
   /**
    * Return the calculated MD5 value, if available.
    */
   get md5Digest() {
-    if (__classPrivateFieldGet2(this, _HashStreamValidator_md5Hash, "f") && !__classPrivateFieldGet2(this, _HashStreamValidator_md5Digest, "f")) {
-      __classPrivateFieldSet2(this, _HashStreamValidator_md5Digest, __classPrivateFieldGet2(this, _HashStreamValidator_md5Hash, "f").digest("base64"), "f");
+    if (this.#md5Hash && !this.#md5Digest) {
+      this.#md5Digest = this.#md5Hash.digest("base64");
     }
-    return __classPrivateFieldGet2(this, _HashStreamValidator_md5Digest, "f");
+    return this.#md5Digest;
   }
   _flush(callback) {
     this.md5Digest;
@@ -46027,10 +44710,10 @@ var HashStreamValidator = class extends import_stream4.Transform {
   _transform(chunk, encoding, callback) {
     this.push(chunk, encoding);
     try {
-      if (__classPrivateFieldGet2(this, _HashStreamValidator_crc32cHash, "f"))
-        __classPrivateFieldGet2(this, _HashStreamValidator_crc32cHash, "f").update(chunk);
-      if (__classPrivateFieldGet2(this, _HashStreamValidator_md5Hash, "f"))
-        __classPrivateFieldGet2(this, _HashStreamValidator_md5Hash, "f").update(chunk);
+      if (this.#crc32cHash)
+        this.#crc32cHash.update(chunk);
+      if (this.#md5Hash)
+        this.#md5Hash.update(chunk);
       callback();
     } catch (e2) {
       callback(e2);
@@ -46038,64 +44721,79 @@ var HashStreamValidator = class extends import_stream4.Transform {
   }
   test(hash, sum) {
     const check = Buffer.isBuffer(sum) ? sum.toString("base64") : sum;
-    if (hash === "crc32c" && __classPrivateFieldGet2(this, _HashStreamValidator_crc32cHash, "f")) {
-      return __classPrivateFieldGet2(this, _HashStreamValidator_crc32cHash, "f").validate(check);
+    if (hash === "crc32c" && this.#crc32cHash) {
+      return this.#crc32cHash.validate(check);
     }
-    if (hash === "md5" && __classPrivateFieldGet2(this, _HashStreamValidator_md5Hash, "f")) {
-      return __classPrivateFieldGet2(this, _HashStreamValidator_md5Digest, "f") === check;
+    if (hash === "md5" && this.#md5Hash) {
+      return this.#md5Digest === check;
     }
     return false;
   }
 };
-_HashStreamValidator_crc32cHash = /* @__PURE__ */ new WeakMap(), _HashStreamValidator_md5Hash = /* @__PURE__ */ new WeakMap(), _HashStreamValidator_md5Digest = /* @__PURE__ */ new WeakMap();
 
 // node_modules/@google-cloud/storage/build/esm/src/resumable-upload.js
-var __classPrivateFieldSet3 = function(receiver, state, value, kind, f3) {
-  if (kind === "m") throw new TypeError("Private method is not writable");
-  if (kind === "a" && !f3) throw new TypeError("Private accessor was defined without a setter");
-  if (typeof state === "function" ? receiver !== state || !f3 : !state.has(receiver)) throw new TypeError("Cannot write private member to an object whose class did not declare it");
-  return kind === "a" ? f3.call(receiver, value) : f3 ? f3.value = value : state.set(receiver, value), value;
-};
-var __classPrivateFieldGet3 = function(receiver, state, kind, f3) {
-  if (kind === "a" && !f3) throw new TypeError("Private accessor was defined without a getter");
-  if (typeof state === "function" ? receiver !== state || !f3 : !state.has(receiver)) throw new TypeError("Cannot read private member from an object whose class did not declare it");
-  return kind === "m" ? f3 : kind === "a" ? f3.call(receiver) : f3 ? f3.value : state.get(receiver);
-};
-var _Upload_instances;
-var _Upload_hashValidator;
-var _Upload_clientCrc32c;
-var _Upload_clientMd5Hash;
-var _Upload_gcclGcsCmd;
-var _Upload_resetLocalBuffersCache;
-var _Upload_addLocalBufferCache;
-var _Upload_validateChecksum;
-var _Upload_setHeader;
-var _Upload_headersToObject;
-var _Upload_applyChecksumHeaders;
 var NOT_FOUND_STATUS_CODE = 404;
 var RESUMABLE_INCOMPLETE_STATUS_CODE = 308;
-var PROTOCOL_REGEX = /^(\w*):\/\//;
 var Upload = class extends import_stream5.Writable {
+  bucket;
+  file;
+  apiEndpoint;
+  baseURI;
+  authConfig;
+  /*
+   * Defaults to GoogleAuth and gets automatically overridden if an
+   * emulator context is detected.
+   */
+  authClient;
+  cacheKey;
+  chunkSize;
+  customRequestOptions;
+  generation;
+  key;
+  kmsKeyName;
+  metadata;
+  offset;
+  origin;
+  params;
+  predefinedAcl;
+  private;
+  public;
+  uri;
+  userProject;
+  encryption;
+  uriProvidedManually;
+  numBytesWritten = 0;
+  numRetries = 0;
+  contentLength;
+  retryOptions;
+  timeOfFirstRequest;
+  isPartialUpload;
+  currentInvocationId = {
+    checkUploadStatus: crypto4.randomUUID(),
+    chunk: crypto4.randomUUID(),
+    uri: crypto4.randomUUID()
+  };
+  /**
+   * A cache of buffers written to this instance, ready for consuming
+   */
+  writeBuffers = [];
+  numChunksReadInRequest = 0;
+  #hashValidator;
+  #clientCrc32c;
+  #clientMd5Hash;
+  /**
+   * An array of buffers used for caching the most recent upload chunk.
+   * We should not assume that the server received all bytes sent in the request.
+   *  - https://cloud.google.com/storage/docs/performing-resumable-uploads#chunked-upload
+   */
+  localWriteCache = [];
+  localWriteCacheByteLength = 0;
+  upstreamEnded = false;
+  universeDomain;
+  showCustomEndpointHint;
+  #gcclGcsCmd;
   constructor(cfg) {
-    var _a2;
     super(cfg);
-    _Upload_instances.add(this);
-    this.numBytesWritten = 0;
-    this.numRetries = 0;
-    this.currentInvocationId = {
-      checkUploadStatus: crypto4.randomUUID(),
-      chunk: crypto4.randomUUID(),
-      uri: crypto4.randomUUID()
-    };
-    this.writeBuffers = [];
-    this.numChunksReadInRequest = 0;
-    _Upload_hashValidator.set(this, void 0);
-    _Upload_clientCrc32c.set(this, void 0);
-    _Upload_clientMd5Hash.set(this, void 0);
-    this.localWriteCache = [];
-    this.localWriteCacheByteLength = 0;
-    this.upstreamEnded = false;
-    _Upload_gcclGcsCmd.set(this, void 0);
     cfg = cfg || {};
     if (!cfg.bucket || !cfg.file) {
       throw new Error("A bucket and file name are required");
@@ -46106,26 +44804,35 @@ var Upload = class extends import_stream5.Writable {
     if (cfg.isPartialUpload && !cfg.chunkSize) {
       throw new RangeError("Cannot set `isPartialUpload` without providing a `chunkSize`");
     }
-    cfg.authConfig = cfg.authConfig || {};
-    cfg.authConfig.scopes = [
-      "https://www.googleapis.com/auth/devstorage.full_control"
-    ];
-    this.authClient = cfg.authClient || new import_google_auth_library3.GoogleAuth(cfg.authConfig);
-    const universe = cfg.universeDomain || import_google_auth_library3.DEFAULT_UNIVERSE;
+    const configuredUniverse = resolveConfiguredUniverseDomain(normalizeUniverseDomain(cfg.universeDomain) || normalizeUniverseDomain(cfg.authConfig?.universeDomain));
+    const universe = configuredUniverse || import_google_auth_library2.DEFAULT_UNIVERSE;
+    this.universeDomain = universe;
     this.apiEndpoint = `https://storage.${universe}`;
-    if (cfg.apiEndpoint && cfg.apiEndpoint !== this.apiEndpoint) {
-      this.apiEndpoint = this.sanitizeEndpoint(cfg.apiEndpoint);
-      const hostname = new URL(this.apiEndpoint).hostname;
-      const isDomain = hostname === universe;
-      const isDefaultUniverseDomain = hostname === import_google_auth_library3.DEFAULT_UNIVERSE;
-      const isSubDomainOfUniverse = hostname.slice(-(universe.length + 1)) === `.${universe}`;
-      const isSubDomainOfDefaultUniverse = hostname.slice(-(import_google_auth_library3.DEFAULT_UNIVERSE.length + 1)) === `.${import_google_auth_library3.DEFAULT_UNIVERSE}`;
-      if (!isDomain && !isDefaultUniverseDomain && !isSubDomainOfUniverse && !isSubDomainOfDefaultUniverse) {
-        if (cfg.useAuthWithCustomEndpoint !== true) {
-          this.authClient = src_exports2;
+    let hasCustomApiEndpoint = false;
+    let useUnauthenticatedCustomEndpoint = false;
+    if (cfg.apiEndpoint) {
+      const sanitizedEndpoint = sanitizeEndpoint(cfg.apiEndpoint);
+      hasCustomApiEndpoint = isCustomEndpoint(sanitizedEndpoint, universe);
+      if (hasCustomApiEndpoint) {
+        this.apiEndpoint = sanitizedEndpoint;
+        const hostname = new URL(this.apiEndpoint).hostname;
+        const normalizedUniverseHost = universe.toLowerCase();
+        const isDomain = hostname === normalizedUniverseHost;
+        const isSubDomainOfUniverse = hostname.endsWith(`.${normalizedUniverseHost}`);
+        if (!isDomain && !isSubDomainOfUniverse) {
+          if (cfg.useAuthWithCustomEndpoint !== true) {
+            useUnauthenticatedCustomEndpoint = true;
+          }
         }
       }
     }
+    this.authClient = useUnauthenticatedCustomEndpoint ? src_exports2 : cfg.authClient || new import_google_auth_library2.GoogleAuth(buildGoogleAuthOptions({
+      ...cfg.authConfig,
+      scopes: [
+        "https://www.googleapis.com/auth/devstorage.full_control"
+      ]
+    }, configuredUniverse));
+    this.showCustomEndpointHint = cfg.showCustomEndpointHint !== void 0 ? cfg.showCustomEndpointHint : Boolean(!configuredUniverse && hasCustomApiEndpoint);
     this.baseURI = `${this.apiEndpoint}/upload/storage/v1/b`;
     this.bucket = cfg.bucket;
     const cacheKeyElements = [cfg.bucket, cfg.file];
@@ -46144,17 +44851,17 @@ var Upload = class extends import_stream5.Writable {
     this.userProject = cfg.userProject;
     this.chunkSize = cfg.chunkSize;
     this.retryOptions = cfg.retryOptions;
-    this.isPartialUpload = (_a2 = cfg.isPartialUpload) !== null && _a2 !== void 0 ? _a2 : false;
-    __classPrivateFieldSet3(this, _Upload_clientCrc32c, cfg.clientCrc32c, "f");
-    __classPrivateFieldSet3(this, _Upload_clientMd5Hash, cfg.clientMd5Hash, "f");
+    this.isPartialUpload = cfg.isPartialUpload ?? false;
+    this.#clientCrc32c = cfg.clientCrc32c;
+    this.#clientMd5Hash = cfg.clientMd5Hash;
     const calculateCrc32c = !cfg.clientCrc32c && cfg.crc32c;
     const calculateMd5 = !cfg.clientMd5Hash && cfg.md5;
     if (calculateCrc32c || calculateMd5) {
-      __classPrivateFieldSet3(this, _Upload_hashValidator, new HashStreamValidator({
+      this.#hashValidator = new HashStreamValidator({
         crc32c: calculateCrc32c,
         md5: calculateMd5,
         updateHashesOnly: true
-      }), "f");
+      });
     }
     if (cfg.key) {
       if (typeof cfg.key === "string") {
@@ -46189,17 +44896,18 @@ var Upload = class extends import_stream5.Writable {
     this.timeOfFirstRequest = Date.now();
     const contentLength = cfg.metadata ? Number(cfg.metadata.contentLength) : NaN;
     this.contentLength = isNaN(contentLength) ? "*" : contentLength;
-    __classPrivateFieldSet3(this, _Upload_gcclGcsCmd, cfg[GCCL_GCS_CMD_KEY], "f");
-    this.once("writing", () => {
+    this.#gcclGcsCmd = cfg[GCCL_GCS_CMD_KEY];
+    this.once("writing", async () => {
       if (this.uri) {
-        this.continueUploading().catch((err) => this.destroy(err));
+        await this.continueUploading();
       } else {
-        this.createURI((err) => {
+        this.createURI(async (err) => {
           if (err) {
             this.destroy(err);
             return;
           }
-          this.handleStartUploading();
+          await this.startUploading();
+          return;
         });
       }
     });
@@ -46236,9 +44944,9 @@ var Upload = class extends import_stream5.Writable {
   }) {
     this.emit("writing");
     const bufferChunk = typeof chunk === "string" ? Buffer.from(chunk, encoding) : chunk;
-    if (__classPrivateFieldGet3(this, _Upload_hashValidator, "f")) {
+    if (this.#hashValidator) {
       try {
-        __classPrivateFieldGet3(this, _Upload_hashValidator, "f").write(bufferChunk);
+        this.#hashValidator.write(bufferChunk);
       } catch (e2) {
         this.destroy(e2);
         return;
@@ -46247,6 +44955,90 @@ var Upload = class extends import_stream5.Writable {
     this.writeBuffers.push(bufferChunk);
     this.once("readFromChunkBuffer", readCallback);
     process.nextTick(() => this.emit("wroteToChunkBuffer"));
+  }
+  #resetLocalBuffersCache() {
+    this.localWriteCache = [];
+    this.localWriteCacheByteLength = 0;
+  }
+  #addLocalBufferCache(buf) {
+    this.localWriteCache.push(buf);
+    this.localWriteCacheByteLength += buf.byteLength;
+  }
+  /**
+   * Compares the client's calculated or provided hash against the server's
+   * returned hash for a specific checksum type. Destroys the stream on mismatch.
+   * @param clientHash The client's calculated or provided hash (Base64).
+   * @param serverHash The hash returned by the server (Base64).
+   * @param hashType The type of hash ('CRC32C' or 'MD5').
+   */
+  #validateChecksum(clientHash, serverHash, hashType) {
+    if (clientHash && serverHash) {
+      if (clientHash !== serverHash) {
+        const detailMessage = `${hashType} checksum mismatch. Client calculated: ${clientHash}, Server returned: ${serverHash}`;
+        const detailError = new Error(detailMessage);
+        const error2 = new RequestError(FileExceptionMessages.UPLOAD_MISMATCH);
+        error2.code = "FILE_NO_UPLOAD";
+        error2.errors = [detailError];
+        this.destroy(error2);
+        return true;
+      }
+    }
+    return false;
+  }
+  /**
+   * Sets a header on a headers object, supporting global Headers instances,
+   * tuple arrays, and plain objects.
+   */
+  #setHeader(headers, key, value) {
+    if (!headers) {
+      return;
+    }
+    if (headers instanceof Headers) {
+      headers.set(key, value);
+    } else if (Array.isArray(headers)) {
+      headers.push([key, value]);
+    } else {
+      headers[key] = value;
+    }
+  }
+  /**
+   * Converts a GaxiosOptions['headers'] object (which may be a Headers instance,
+   * tuple array, or plain object) into a plain object record.
+   */
+  #headersToObject(headers) {
+    if (!headers) {
+      return {};
+    }
+    if (headers instanceof Headers) {
+      return Object.assign(Object.fromEntries(headers.entries()), headers);
+    }
+    if (Array.isArray(headers)) {
+      return Object.fromEntries(headers);
+    }
+    return { ...headers };
+  }
+  /**
+   * Builds and applies the X-Goog-Hash header to the request options
+   * using either calculated hashes from #hashValidator or pre-calculated
+   * client-side hashes. This should only be called on the final request.
+   *
+   * @param headers The headers object to modify.
+   */
+  #applyChecksumHeaders(headers) {
+    const checksums = [];
+    if (this.#hashValidator?.crc32cEnabled) {
+      checksums.push(`crc32c=${this.#hashValidator.crc32c}`);
+    } else if (this.#clientCrc32c) {
+      checksums.push(`crc32c=${this.#clientCrc32c}`);
+    }
+    if (this.#hashValidator?.md5Enabled) {
+      checksums.push(`md5=${this.#hashValidator.md5Digest}`);
+    } else if (this.#clientMd5Hash) {
+      checksums.push(`md5=${this.#clientMd5Hash}`);
+    }
+    if (checksums.length > 0 && headers) {
+      this.#setHeader(headers, "X-Goog-Hash", checksums.join(","));
+    }
   }
   /**
    * Prepends the local buffer to write buffer and resets it.
@@ -46277,7 +45069,7 @@ var Upload = class extends import_stream5.Writable {
     for (const buf of append) {
       this.writeBuffers.push(buf);
     }
-    __classPrivateFieldGet3(this, _Upload_instances, "m", _Upload_resetLocalBuffersCache).call(this);
+    this.#resetLocalBuffersCache();
   }
   /**
    * Retrieves data from upstream's buffer.
@@ -46361,7 +45153,6 @@ var Upload = class extends import_stream5.Writable {
     })();
   }
   async createURIAsync() {
-    var _a2;
     const metadata = { ...this.metadata };
     const headers = {};
     if (metadata.contentLength) {
@@ -46376,11 +45167,11 @@ var Upload = class extends import_stream5.Writable {
       headers.Origin = this.origin;
     }
     const { headers: reqHeaders, idempotencyToken } = decorateHeaders({
-      ...__classPrivateFieldGet3(this, _Upload_instances, "m", _Upload_headersToObject).call(this, (_a2 = this.customRequestOptions) === null || _a2 === void 0 ? void 0 : _a2.headers),
+      ...this.#headersToObject(this.customRequestOptions?.headers),
       ...headers
     }, {
       idempotencyToken: this.currentInvocationId.uri,
-      gcclGcsCmd: __classPrivateFieldGet3(this, _Upload_gcclGcsCmd, "f")
+      gcclGcsCmd: this.#gcclGcsCmd
     });
     this.currentInvocationId.uri = idempotencyToken;
     const reqOpts = {
@@ -46394,10 +45185,10 @@ var Upload = class extends import_stream5.Writable {
       headers: reqHeaders
     };
     if (metadata.contentLength) {
-      __classPrivateFieldGet3(this, _Upload_instances, "m", _Upload_setHeader).call(this, reqOpts.headers, "X-Upload-Content-Length", metadata.contentLength.toString());
+      this.#setHeader(reqOpts.headers, "X-Upload-Content-Length", metadata.contentLength.toString());
     }
     if (metadata.contentType) {
-      __classPrivateFieldGet3(this, _Upload_instances, "m", _Upload_setHeader).call(this, reqOpts.headers, "X-Upload-Content-Type", metadata.contentType);
+      this.#setHeader(reqOpts.headers, "X-Upload-Content-Type", metadata.contentType);
     }
     if (typeof this.generation !== "undefined") {
       reqOpts.params.ifGenerationMatch = this.generation;
@@ -46409,10 +45200,9 @@ var Upload = class extends import_stream5.Writable {
       reqOpts.params.predefinedAcl = this.predefinedAcl;
     }
     if (this.origin) {
-      __classPrivateFieldGet3(this, _Upload_instances, "m", _Upload_setHeader).call(this, reqOpts.headers, "Origin", this.origin);
+      this.#setHeader(reqOpts.headers, "Origin", this.origin);
     }
     const uri = await (0, import_async_retry.default)(async (bail) => {
-      var _a3, _b, _c;
       try {
         const res = await this.makeRequest(reqOpts);
         this.currentInvocationId.uri = crypto4.randomUUID();
@@ -46420,17 +45210,7 @@ var Upload = class extends import_stream5.Writable {
         return respHeaders.get("location");
       } catch (err) {
         const e2 = err;
-        const apiError = {
-          code: (_a3 = e2.response) === null || _a3 === void 0 ? void 0 : _a3.status,
-          name: (_b = e2.response) === null || _b === void 0 ? void 0 : _b.statusText,
-          message: (_c = e2.response) === null || _c === void 0 ? void 0 : _c.statusText,
-          errors: [
-            {
-              reason: e2.code
-            }
-          ]
-        };
-        if (this.retryOptions.maxRetries > 0 && this.retryOptions.retryableErrorFn(apiError)) {
+        if (this.retryOptions.maxRetries > 0 && this.retryOptions.retryableErrorFn(e2)) {
           throw e2;
         } else {
           return bail(e2);
@@ -46450,12 +45230,10 @@ var Upload = class extends import_stream5.Writable {
     return uri;
   }
   async continueUploading() {
-    var _a2;
-    (_a2 = this.offset) !== null && _a2 !== void 0 ? _a2 : await this.getAndSetOffset();
+    this.offset ?? await this.getAndSetOffset();
     return this.startUploading();
   }
   async startUploading() {
-    var _a2;
     const multiChunkMode = !!this.chunkSize;
     let responseReceived = false;
     this.numChunksReadInRequest = 0;
@@ -46491,10 +45269,10 @@ var Upload = class extends import_stream5.Writable {
         if (result.value) {
           this.numChunksReadInRequest++;
           if (multiChunkMode) {
-            __classPrivateFieldGet3(this, _Upload_instances, "m", _Upload_addLocalBufferCache).call(this, result.value);
+            this.#addLocalBufferCache(result.value);
           } else {
-            __classPrivateFieldGet3(this, _Upload_instances, "m", _Upload_resetLocalBuffersCache).call(this);
-            __classPrivateFieldGet3(this, _Upload_instances, "m", _Upload_addLocalBufferCache).call(this, result.value);
+            this.#resetLocalBuffersCache();
+            this.#addLocalBufferCache(result.value);
           }
           this.numBytesWritten += result.value.byteLength;
           this.emit("progress", {
@@ -46508,19 +45286,19 @@ var Upload = class extends import_stream5.Writable {
         }
       }
     });
-    const { headers, idempotencyToken } = decorateHeaders(__classPrivateFieldGet3(this, _Upload_instances, "m", _Upload_headersToObject).call(this, (_a2 = this.customRequestOptions) === null || _a2 === void 0 ? void 0 : _a2.headers), {
+    const { headers, idempotencyToken } = decorateHeaders(this.#headersToObject(this.customRequestOptions?.headers), {
       idempotencyToken: this.currentInvocationId.chunk,
-      gcclGcsCmd: __classPrivateFieldGet3(this, _Upload_gcclGcsCmd, "f")
+      gcclGcsCmd: this.#gcclGcsCmd
     });
     this.currentInvocationId.chunk = idempotencyToken;
     if (multiChunkMode) {
       for await (const chunk of this.upstreamIterator(expectedUploadSize)) {
-        __classPrivateFieldGet3(this, _Upload_instances, "m", _Upload_addLocalBufferCache).call(this, chunk);
+        this.#addLocalBufferCache(chunk);
       }
       const bytesToUpload = this.localWriteCacheByteLength;
       const isLastChunkOfUpload = !await this.waitForNextChunk();
-      if (isLastChunkOfUpload && __classPrivateFieldGet3(this, _Upload_hashValidator, "f")) {
-        __classPrivateFieldGet3(this, _Upload_hashValidator, "f").end();
+      if (isLastChunkOfUpload && this.#hashValidator) {
+        this.#hashValidator.end();
       }
       this.prependLocalBufferToUpstream();
       let totalObjectSize = this.contentLength;
@@ -46528,17 +45306,17 @@ var Upload = class extends import_stream5.Writable {
         totalObjectSize = bytesToUpload + this.numBytesWritten;
       }
       const endingByte = bytesToUpload + this.numBytesWritten - 1;
-      headers["Content-Length"] = bytesToUpload;
+      headers["Content-Length"] = bytesToUpload.toString();
       headers["Content-Range"] = `bytes ${this.offset}-${endingByte}/${totalObjectSize}`;
       if (isLastChunkOfUpload) {
-        __classPrivateFieldGet3(this, _Upload_instances, "m", _Upload_applyChecksumHeaders).call(this, headers);
+        this.#applyChecksumHeaders(headers);
       }
     } else {
       headers["Content-Range"] = `bytes ${this.offset}-*/${this.contentLength}`;
-      if (__classPrivateFieldGet3(this, _Upload_hashValidator, "f")) {
-        __classPrivateFieldGet3(this, _Upload_hashValidator, "f").end();
+      if (this.#hashValidator) {
+        this.#hashValidator.end();
       }
-      __classPrivateFieldGet3(this, _Upload_instances, "m", _Upload_applyChecksumHeaders).call(this, headers);
+      this.#applyChecksumHeaders(headers);
     }
     const reqOpts = {
       method: "PUT",
@@ -46553,21 +45331,19 @@ var Upload = class extends import_stream5.Writable {
         await this.responseHandler(resp);
       }
     } catch (e2) {
-      const err = e2;
-      if (this.retryOptions.retryableErrorFn(err)) {
-        this.attemptDelayedRetry({
+      if (this.retryOptions.retryableErrorFn(e2)) {
+        await this.attemptDelayedRetry({
           status: NaN,
-          data: err
+          data: e2
         });
         return;
       }
-      this.destroy(err);
+      this.destroy(e2);
     }
   }
   // Process the API response to look for errors that came in
   // the response body.
   async responseHandler(resp) {
-    var _a2, _b;
     if (resp.data.error) {
       this.destroy(resp.data.error);
       return;
@@ -46585,29 +45361,29 @@ var Upload = class extends import_stream5.Writable {
         this.prependLocalBufferToUpstream(missingBytes);
         this.numBytesWritten -= missingBytes;
       } else {
-        __classPrivateFieldGet3(this, _Upload_instances, "m", _Upload_resetLocalBuffersCache).call(this);
+        this.#resetLocalBuffersCache();
       }
-      this.continueUploading().catch((err) => this.destroy(err));
+      await this.continueUploading();
     } else if (!this.isSuccessfulResponse(resp.status) && !shouldContinueUploadInAnotherRequest) {
       const err = new Error("Upload failed");
       err.code = resp.status;
       err.name = "Upload failed";
-      if (resp === null || resp === void 0 ? void 0 : resp.data) {
-        err.errors = [resp === null || resp === void 0 ? void 0 : resp.data];
+      if (resp?.data) {
+        err.errors = [resp?.data];
       }
       this.destroy(err);
     } else if (this.isSuccessfulResponse(resp.status)) {
       const serverCrc32c = resp.data.crc32c;
       const serverMd5 = resp.data.md5Hash;
-      if (__classPrivateFieldGet3(this, _Upload_hashValidator, "f")) {
-        __classPrivateFieldGet3(this, _Upload_hashValidator, "f").end();
+      if (this.#hashValidator) {
+        this.#hashValidator.end();
       }
-      const clientCrc32cToValidate = ((_a2 = __classPrivateFieldGet3(this, _Upload_hashValidator, "f")) === null || _a2 === void 0 ? void 0 : _a2.crc32c) || __classPrivateFieldGet3(this, _Upload_clientCrc32c, "f");
-      const clientMd5HashToValidate = ((_b = __classPrivateFieldGet3(this, _Upload_hashValidator, "f")) === null || _b === void 0 ? void 0 : _b.md5Digest) || __classPrivateFieldGet3(this, _Upload_clientMd5Hash, "f");
-      if (__classPrivateFieldGet3(this, _Upload_instances, "m", _Upload_validateChecksum).call(this, clientCrc32cToValidate, serverCrc32c, "CRC32C") || __classPrivateFieldGet3(this, _Upload_instances, "m", _Upload_validateChecksum).call(this, clientMd5HashToValidate, serverMd5, "MD5")) {
+      const clientCrc32cToValidate = this.#hashValidator?.crc32c || this.#clientCrc32c;
+      const clientMd5HashToValidate = this.#hashValidator?.md5Digest || this.#clientMd5Hash;
+      if (this.#validateChecksum(clientCrc32cToValidate, serverCrc32c, "CRC32C") || this.#validateChecksum(clientMd5HashToValidate, serverMd5, "MD5")) {
         return;
       }
-      __classPrivateFieldGet3(this, _Upload_instances, "m", _Upload_resetLocalBuffersCache).call(this);
+      this.#resetLocalBuffersCache();
       if (resp && resp.data) {
         resp.data.size = Number(resp.data.size);
       }
@@ -46624,15 +45400,14 @@ var Upload = class extends import_stream5.Writable {
    * @returns the current upload status
    */
   async checkUploadStatus(config = {}) {
-    var _a2;
     const localHeaders = {
-      ...__classPrivateFieldGet3(this, _Upload_instances, "m", _Upload_headersToObject).call(this, (_a2 = this.customRequestOptions) === null || _a2 === void 0 ? void 0 : _a2.headers),
+      ...this.#headersToObject(this.customRequestOptions?.headers),
       "Content-Length": 0,
       "Content-Range": "bytes */*"
     };
     const { headers: reqHeaders, idempotencyToken } = decorateHeaders(localHeaders, {
       idempotencyToken: this.currentInvocationId.checkUploadStatus,
-      gcclGcsCmd: __classPrivateFieldGet3(this, _Upload_gcclGcsCmd, "f")
+      gcclGcsCmd: this.#gcclGcsCmd
     });
     this.currentInvocationId.checkUploadStatus = idempotencyToken;
     const opts = {
@@ -46668,23 +45443,22 @@ var Upload = class extends import_stream5.Writable {
       }
       this.offset = 0;
     } catch (e2) {
-      const err = e2;
-      if (this.retryOptions.retryableErrorFn(err)) {
-        this.attemptDelayedRetry({
+      if (this.retryOptions.retryableErrorFn(e2)) {
+        await this.attemptDelayedRetry({
           status: NaN,
-          data: err
+          data: e2
         });
         return;
       }
-      this.destroy(err);
+      this.destroy(e2);
     }
   }
   async makeRequest(reqOpts) {
     if (this.encryption) {
       reqOpts.headers = reqOpts.headers || {};
-      __classPrivateFieldGet3(this, _Upload_instances, "m", _Upload_setHeader).call(this, reqOpts.headers, "x-goog-encryption-algorithm", "AES256");
-      __classPrivateFieldGet3(this, _Upload_instances, "m", _Upload_setHeader).call(this, reqOpts.headers, "x-goog-encryption-key", this.encryption.key.toString());
-      __classPrivateFieldGet3(this, _Upload_instances, "m", _Upload_setHeader).call(this, reqOpts.headers, "x-goog-encryption-key-sha256", this.encryption.hash.toString());
+      this.#setHeader(reqOpts.headers, "x-goog-encryption-algorithm", "AES256");
+      this.#setHeader(reqOpts.headers, "x-goog-encryption-key", this.encryption.key.toString());
+      this.#setHeader(reqOpts.headers, "x-goog-encryption-key-sha256", this.encryption.hash.toString());
     }
     if (this.userProject) {
       reqOpts.params = reqOpts.params || {};
@@ -46697,8 +45471,8 @@ var Upload = class extends import_stream5.Writable {
       ...this.customRequestOptions,
       ...reqOpts,
       headers: {
-        ...__classPrivateFieldGet3(this, _Upload_instances, "m", _Upload_headersToObject).call(this, this.customRequestOptions.headers),
-        ...__classPrivateFieldGet3(this, _Upload_instances, "m", _Upload_headersToObject).call(this, reqOpts.headers)
+        ...this.#headersToObject(this.customRequestOptions.headers),
+        ...this.#headersToObject(reqOpts.headers)
       }
     };
     if (combinedReqOpts.headers) {
@@ -46710,6 +45484,9 @@ var Upload = class extends import_stream5.Writable {
         delete headers[userTokenKey];
       }
     }
+    await assertUniverseDomain(this.authClient, this.universeDomain, {
+      showCustomEndpointHint: this.showCustomEndpointHint
+    });
     const res = await this.authClient.request(combinedReqOpts);
     if (res.data && res.data.error) {
       throw res.data.error;
@@ -46730,8 +45507,8 @@ var Upload = class extends import_stream5.Writable {
       ...this.customRequestOptions,
       ...reqOpts,
       headers: {
-        ...__classPrivateFieldGet3(this, _Upload_instances, "m", _Upload_headersToObject).call(this, this.customRequestOptions.headers),
-        ...__classPrivateFieldGet3(this, _Upload_instances, "m", _Upload_headersToObject).call(this, reqOpts.headers)
+        ...this.#headersToObject(this.customRequestOptions.headers),
+        ...this.#headersToObject(reqOpts.headers)
       }
     };
     if (combinedReqOpts.headers) {
@@ -46743,8 +45520,11 @@ var Upload = class extends import_stream5.Writable {
         delete headers[userTokenKey];
       }
     }
+    await assertUniverseDomain(this.authClient, this.universeDomain, {
+      showCustomEndpointHint: this.showCustomEndpointHint
+    });
     const res = await this.authClient.request(combinedReqOpts);
-    const successfulRequest = this.onResponse(res);
+    const successfulRequest = await this.onResponse(res);
     this.removeListener("error", errorCallback);
     return successfulRequest ? res : null;
   }
@@ -46753,11 +45533,13 @@ var Upload = class extends import_stream5.Writable {
    */
   onResponse(resp) {
     if (resp.status !== 200 && this.retryOptions.retryableErrorFn({
-      code: resp.status,
+      code: resp.status.toString(),
       message: resp.statusText,
-      name: resp.statusText
+      name: resp.statusText,
+      config: resp.config,
+      response: resp
     })) {
-      this.attemptDelayedRetry(resp);
+      void this.attemptDelayedRetry(resp);
       return false;
     }
     this.emit("response", resp);
@@ -46766,10 +45548,10 @@ var Upload = class extends import_stream5.Writable {
   /**
    * @param resp GaxiosResponse object from previous attempt
    */
-  attemptDelayedRetry(resp) {
+  async attemptDelayedRetry(resp) {
     if (this.numRetries < this.retryOptions.maxRetries) {
       if (resp.status === NOT_FOUND_STATUS_CODE && this.numChunksReadInRequest === 0) {
-        this.startUploading().catch((err) => this.destroy(err));
+        await this.startUploading();
       } else {
         const retryDelay = this.getRetryDelay();
         if (retryDelay <= 0) {
@@ -46799,15 +45581,6 @@ var Upload = class extends import_stream5.Writable {
     const maxRetryDelayMs = this.retryOptions.maxRetryDelay * 1e3;
     return Math.min(waitTime, maxRetryDelayMs, maxAllowableDelayMs);
   }
-  /*
-   * Prepare user-defined API endpoint for compatibility with our API.
-   */
-  sanitizeEndpoint(url2) {
-    if (!PROTOCOL_REGEX.test(url2)) {
-      url2 = `https://${url2}`;
-    }
-    return url2.replace(/\/+$/, "");
-  }
   /**
    * Check if a given status code is 2xx
    *
@@ -46818,66 +45591,7 @@ var Upload = class extends import_stream5.Writable {
     return status >= 200 && status < 300;
   }
 };
-_Upload_hashValidator = /* @__PURE__ */ new WeakMap(), _Upload_clientCrc32c = /* @__PURE__ */ new WeakMap(), _Upload_clientMd5Hash = /* @__PURE__ */ new WeakMap(), _Upload_gcclGcsCmd = /* @__PURE__ */ new WeakMap(), _Upload_instances = /* @__PURE__ */ new WeakSet(), _Upload_resetLocalBuffersCache = function _Upload_resetLocalBuffersCache2() {
-  this.localWriteCache = [];
-  this.localWriteCacheByteLength = 0;
-}, _Upload_addLocalBufferCache = function _Upload_addLocalBufferCache2(buf) {
-  this.localWriteCache.push(buf);
-  this.localWriteCacheByteLength += buf.byteLength;
-}, _Upload_validateChecksum = function _Upload_validateChecksum2(clientHash, serverHash, hashType) {
-  if (clientHash && serverHash) {
-    if (clientHash !== serverHash) {
-      const detailMessage = `${hashType} checksum mismatch. Client calculated: ${clientHash}, Server returned: ${serverHash}`;
-      const detailError = new Error(detailMessage);
-      const error2 = new RequestError(FileExceptionMessages.UPLOAD_MISMATCH);
-      error2.code = "FILE_NO_UPLOAD";
-      error2.errors = [detailError];
-      this.destroy(error2);
-      return true;
-    }
-  }
-  return false;
-}, _Upload_setHeader = function _Upload_setHeader2(headers, key, value) {
-  if (!headers) {
-    return;
-  }
-  if (headers instanceof Headers) {
-    headers.set(key, value);
-  } else if (Array.isArray(headers)) {
-    headers.push([key, value]);
-  } else {
-    headers[key] = value;
-  }
-}, _Upload_headersToObject = function _Upload_headersToObject2(headers) {
-  if (!headers) {
-    return {};
-  }
-  if (headers instanceof Headers) {
-    return Object.assign(Object.fromEntries(headers.entries()), headers);
-  }
-  if (Array.isArray(headers)) {
-    return Object.fromEntries(headers);
-  }
-  return { ...headers };
-}, _Upload_applyChecksumHeaders = function _Upload_applyChecksumHeaders2(headers) {
-  var _a2, _b;
-  const checksums = [];
-  if ((_a2 = __classPrivateFieldGet3(this, _Upload_hashValidator, "f")) === null || _a2 === void 0 ? void 0 : _a2.crc32cEnabled) {
-    checksums.push(`crc32c=${__classPrivateFieldGet3(this, _Upload_hashValidator, "f").crc32c}`);
-  } else if (__classPrivateFieldGet3(this, _Upload_clientCrc32c, "f")) {
-    checksums.push(`crc32c=${__classPrivateFieldGet3(this, _Upload_clientCrc32c, "f")}`);
-  }
-  if ((_b = __classPrivateFieldGet3(this, _Upload_hashValidator, "f")) === null || _b === void 0 ? void 0 : _b.md5Enabled) {
-    checksums.push(`md5=${__classPrivateFieldGet3(this, _Upload_hashValidator, "f").md5Digest}`);
-  } else if (__classPrivateFieldGet3(this, _Upload_clientMd5Hash, "f")) {
-    checksums.push(`md5=${__classPrivateFieldGet3(this, _Upload_clientMd5Hash, "f")}`);
-  }
-  if (checksums.length > 0 && headers) {
-    __classPrivateFieldGet3(this, _Upload_instances, "m", _Upload_setHeader).call(this, headers, "X-Goog-Hash", checksums.join(","));
-  }
-};
 function buildRetryError(prefix, resp) {
-  var _a2, _b, _c, _d;
   const parts = [];
   if (typeof resp.status === "number" && !isNaN(resp.status)) {
     parts.push(`status: ${resp.status}`);
@@ -46890,15 +45604,15 @@ function buildRetryError(prefix, resp) {
       if (gaxiosErrLike.message) {
         errParts.push(String(gaxiosErrLike.message));
       }
-      const status = (_a2 = gaxiosErrLike.status) !== null && _a2 !== void 0 ? _a2 : (_b = gaxiosErrLike.response) === null || _b === void 0 ? void 0 : _b.status;
+      const status = gaxiosErrLike.status ?? gaxiosErrLike.response?.status;
       if (typeof status === "number" && !isNaN(status) && status !== resp.status) {
         errParts.push(`status: ${status}`);
       }
-      const statusText = (_c = gaxiosErrLike.response) === null || _c === void 0 ? void 0 : _c.statusText;
+      const statusText = gaxiosErrLike.response?.statusText;
       if (statusText) {
         errParts.push(`statusText: ${statusText}`);
       }
-      const responseData = (_d = gaxiosErrLike.response) === null || _d === void 0 ? void 0 : _d.data;
+      const responseData = gaxiosErrLike.response?.data;
       if (responseData !== void 0 && responseData !== null && responseData !== "") {
         errParts.push(`response: ${typeof responseData === "object" ? JSON.stringify(responseData) : responseData}`);
       }
@@ -46947,6 +45661,7 @@ function createURI(cfg, callback) {
 // node_modules/@google-cloud/storage/build/esm/src/file.js
 var import_stream6 = require("stream");
 var zlib2 = __toESM(require("zlib"), 1);
+var import_crypto3 = require("crypto");
 
 // node_modules/@google-cloud/storage/build/esm/src/signer.js
 var crypto5 = __toESM(require("crypto"), 1);
@@ -46960,12 +45675,25 @@ var SignerExceptionMessages;
 var DEFAULT_SIGNING_VERSION = "v2";
 var SEVEN_DAYS = 7 * 24 * 60 * 60;
 var URLSigner = class {
+  auth;
+  bucket;
+  file;
+  storage;
   constructor(auth, bucket, file, storage = new Storage()) {
     this.auth = auth;
     this.bucket = bucket;
     this.file = file;
     this.storage = storage;
   }
+  /**
+   * Generates a signed URL using either V2 or V4 signing.
+   *
+   * Warning: This method defaults to the legacy V2 signing process (`'v2'`),
+   * which isn't considered secure and lacks the security protections of V4
+   * signing. For stronger security, use the
+   * {@link https://cloud.google.com/storage/docs/access-control/signed-urls| V4 signing process}
+   * instead and migrate any existing V2 signed URL workflows to V4.
+   */
   getSignedUrl(cfg) {
     const expiresInSeconds = this.parseExpires(cfg.expires);
     const method = cfg.method;
@@ -47001,9 +45729,8 @@ var URLSigner = class {
       throw new Error(`Invalid signed URL version: ${version}. Supported versions are 'v2' and 'v4'.`);
     }
     return promise.then((query) => {
-      var _a2;
       query = Object.assign(query, cfg.queryParams);
-      const signedUrl = new url.URL(((_a2 = cfg.host) === null || _a2 === void 0 ? void 0 : _a2.toString()) || config.cname || this.storage.apiEndpoint);
+      const signedUrl = new url.URL(cfg.host?.toString() || config.cname || this.storage.apiEndpoint);
       signedUrl.pathname = this.getResourcePath(!!config.cname, this.bucket.name, config.file);
       signedUrl.search = qsStringify(query);
       return signedUrl.href;
@@ -47020,10 +45747,9 @@ var URLSigner = class {
       canonicalHeadersString + resourcePath
     ].join("\n");
     const sign = async () => {
-      var _a2;
       const auth = this.auth;
       try {
-        const signature = await auth.sign(blobToSign, (_a2 = config.signingEndpoint) === null || _a2 === void 0 ? void 0 : _a2.toString());
+        const signature = await signBlob(auth, this.storage.universeDomain, blobToSign, config.signingEndpoint?.toString(), { showCustomEndpointHint: this.storage.showCustomEndpointHint });
         const credentials = await auth.getCredentials();
         return {
           GoogleAccessId: credentials.client_email,
@@ -47040,7 +45766,6 @@ var URLSigner = class {
     return sign();
   }
   getSignedUrlV4(config) {
-    var _a2;
     config.accessibleAt = config.accessibleAt ? config.accessibleAt : /* @__PURE__ */ new Date();
     const millisecondsToSeconds = 1 / 1e3;
     const expiresPeriodInSeconds = config.expiration - config.accessibleAt.valueOf() * millisecondsToSeconds;
@@ -47048,7 +45773,7 @@ var URLSigner = class {
       throw new Error(`Max allowed expiration is seven days (${SEVEN_DAYS} seconds).`);
     }
     const extensionHeaders = Object.assign({}, config.extensionHeaders);
-    const fqdn = new url.URL(((_a2 = config.host) === null || _a2 === void 0 ? void 0 : _a2.toString()) || config.cname || this.storage.apiEndpoint);
+    const fqdn = new url.URL(config.host?.toString() || config.cname || this.storage.apiEndpoint);
     extensionHeaders.host = fqdn.hostname;
     if (config.contentMd5) {
       extensionHeaders["content-md5"] = config.contentMd5;
@@ -47069,7 +45794,6 @@ var URLSigner = class {
     const datestamp = formatAsUTCISO(config.accessibleAt);
     const credentialScope = `${datestamp}/auto/storage/goog4_request`;
     const sign = async () => {
-      var _a3;
       const credentials = await this.auth.getCredentials();
       const credential = `${credentials.client_email}/${credentialScope}`;
       const dateISO = formatAsUTCISO(config.accessibleAt ? config.accessibleAt : /* @__PURE__ */ new Date(), true);
@@ -47091,7 +45815,7 @@ var URLSigner = class {
         hash
       ].join("\n");
       try {
-        const signature = await this.auth.sign(blobToSign, (_a3 = config.signingEndpoint) === null || _a3 === void 0 ? void 0 : _a3.toString());
+        const signature = await signBlob(this.auth, this.storage.universeDomain, blobToSign, config.signingEndpoint?.toString(), { showCustomEndpointHint: this.storage.showCustomEndpointHint });
         const signatureHex = Buffer.from(signature, "base64").toString("hex");
         const signedQuery = Object.assign({}, queryParams, {
           "X-Goog-Signature": signatureHex
@@ -47171,22 +45895,12 @@ var URLSigner = class {
   }
 };
 var SigningError = class extends Error {
-  constructor() {
-    super(...arguments);
-    this.name = "SigningError";
-  }
+  name = "SigningError";
 };
 
 // node_modules/@google-cloud/storage/build/esm/src/file.js
-var import_duplexify2 = __toESM(require_duplexify(), 1);
+var import_duplexify = __toESM(require_duplexify(), 1);
 var import_async_retry2 = __toESM(require_lib(), 1);
-var __classPrivateFieldGet4 = function(receiver, state, kind, f3) {
-  if (kind === "a" && !f3) throw new TypeError("Private accessor was defined without a getter");
-  if (typeof state === "function" ? receiver !== state || !f3 : !state.has(receiver)) throw new TypeError("Cannot read private member from an object whose class did not declare it");
-  return kind === "m" ? f3 : kind === "a" ? f3.call(receiver) : f3 ? f3.value : state.get(receiver);
-};
-var _File_instances;
-var _File_validateIntegrity;
 var ActionToHTTPMethod;
 (function(ActionToHTTPMethod2) {
   ActionToHTTPMethod2["read"] = "GET";
@@ -47195,6 +45909,7 @@ var ActionToHTTPMethod;
   ActionToHTTPMethod2["resumable"] = "POST";
 })(ActionToHTTPMethod || (ActionToHTTPMethod = {}));
 var GS_URL_REGEXP = /^gs:\/\/([a-z0-9_.-]+)\/(.+)$/;
+var ENCRYPTION_ALGORITHM_AES256 = "AES256";
 var COMPRESSIBLE_MIME_REGEX = new RegExp([
   /^text\/|application\/ecmascript|application\/javascript|application\/json/,
   /|application\/postscript|application\/rtf|application\/toml|application\/vnd.dart/,
@@ -47212,6 +45927,8 @@ var SkipReason;
   SkipReason2["DOWNLOAD_ERROR"] = "DOWNLOAD_ERROR";
 })(SkipReason || (SkipReason = {}));
 var RequestError = class extends Error {
+  code;
+  errors;
 };
 var SEVEN_DAYS2 = 7 * 24 * 60 * 60;
 var GS_UTIL_URL_REGEX = /(gs):\/\/([a-z0-9_.-]+)\/(.+)/g;
@@ -47230,8 +45947,25 @@ var FileExceptionMessages;
   FileExceptionMessages2["UPLOAD_MISMATCH"] = "The uploaded data did not match the data from the server.\n    As a precaution, the file has been deleted.\n    To be sure the content is the same, you should try uploading the file again.";
   FileExceptionMessages2["MD5_RESUMED_UPLOAD"] = "MD5 cannot be used with a continued resumable upload as MD5 cannot be extended from an existing value";
   FileExceptionMessages2["MISSING_RESUME_CRC32C_FINAL_UPLOAD"] = "The CRC32C is missing for the final portion of a resumed upload, which is required for validation. Please provide `resumeCRC32C` if validation is required, or disable `validation`.";
+  FileExceptionMessages2["STREAM_NOT_AVAILABLE"] = "Stream was not provided.";
 })(FileExceptionMessages || (FileExceptionMessages = {}));
 var File4 = class _File2 extends ServiceObject {
+  acl;
+  crc32cGenerator;
+  bucket;
+  storage;
+  kmsKeyName;
+  userProject;
+  signer;
+  name;
+  generation;
+  restoreToken;
+  encryptionKey;
+  encryptionKeyBase64;
+  encryptionKeyHash;
+  encryptionKeyInterceptor;
+  instanceRetryValue;
+  instancePreconditionOpts;
   /**
    * Cloud Storage uses access control lists (ACLs) to manage object and
    * bucket access. ACLs are the mechanism you use to share objects with other
@@ -47381,7 +46115,6 @@ var File4 = class _File2 extends ServiceObject {
    * ```
    */
   constructor(bucket, name, options = {}) {
-    var _a2, _b;
     const requestQueryObject = {};
     let generation;
     if (options.generation !== null) {
@@ -47446,7 +46179,7 @@ var File4 = class _File2 extends ServiceObject {
        */
       delete: {
         reqOpts: {
-          qs: requestQueryObject
+          queryParameters: requestQueryObject
         }
       },
       /**
@@ -47488,7 +46221,7 @@ var File4 = class _File2 extends ServiceObject {
        */
       exists: {
         reqOpts: {
-          qs: requestQueryObject
+          queryParameters: requestQueryObject
         }
       },
       /**
@@ -47540,7 +46273,7 @@ var File4 = class _File2 extends ServiceObject {
        */
       get: {
         reqOpts: {
-          qs: requestQueryObject
+          queryParameters: requestQueryObject
         }
       },
       /**
@@ -47591,7 +46324,7 @@ var File4 = class _File2 extends ServiceObject {
        */
       getMetadata: {
         reqOpts: {
-          qs: requestQueryObject
+          queryParameters: requestQueryObject
         }
       },
       /**
@@ -47684,17 +46417,17 @@ var File4 = class _File2 extends ServiceObject {
        */
       setMetadata: {
         reqOpts: {
-          qs: requestQueryObject
+          queryParameters: requestQueryObject
         }
       }
     };
     super({
+      storageTransport: bucket.storage.storageTransport,
       parent: bucket,
       baseUrl: "/o",
       id: encodeURIComponent(name),
       methods
     });
-    _File_instances.add(this);
     this.bucket = bucket;
     this.storage = bucket.parent;
     if (options.generation !== null) {
@@ -47715,12 +46448,13 @@ var File4 = class _File2 extends ServiceObject {
       this.setEncryptionKey(options.encryptionKey);
     }
     this.acl = new Acl({
-      request: this.request.bind(this),
+      parent: this,
+      storageTransport: this.storageTransport,
       pathPrefix: "/acl"
     });
     this.crc32cGenerator = options.crc32cGenerator || this.bucket.crc32cGenerator;
-    this.instanceRetryValue = (_b = (_a2 = this.storage) === null || _a2 === void 0 ? void 0 : _a2.retryOptions) === null || _b === void 0 ? void 0 : _b.autoRetry;
-    this.instancePreconditionOpts = options === null || options === void 0 ? void 0 : options.preconditionOpts;
+    this.instanceRetryValue = this.storage?.retryOptions?.autoRetry;
+    this.instancePreconditionOpts = options?.preconditionOpts;
   }
   /**
    * The object's Cloud Storage URI (`gs://`)
@@ -47752,8 +46486,7 @@ var File4 = class _File2 extends ServiceObject {
    * - if `idempotencyStrategy` is set to `RetryNever`
    */
   shouldRetryBasedOnPreconditionAndIdempotencyStrat(options) {
-    var _a2;
-    return !((options === null || options === void 0 ? void 0 : options.ifGenerationMatch) === void 0 && ((_a2 = this.instancePreconditionOpts) === null || _a2 === void 0 ? void 0 : _a2.ifGenerationMatch) === void 0 && this.storage.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryConditional || this.storage.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryNever);
+    return !(options?.ifGenerationMatch === void 0 && this.instancePreconditionOpts?.ifGenerationMatch === void 0 && this.storage.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryConditional || this.storage.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryNever);
   }
   /**
    * @typedef {array} CopyResponse
@@ -47890,7 +46623,6 @@ var File4 = class _File2 extends ServiceObject {
    * Another example:
    */
   copy(destination, optionsOrCallback, callback) {
-    var _a2, _b;
     const noDestinationError = new Error(FileExceptionMessages.DESTINATION_NO_NAME);
     if (!destination) {
       throw noDestinationError;
@@ -47945,54 +46677,55 @@ var File4 = class _File2 extends ServiceObject {
       delete options.predefinedAcl;
     }
     newFile = newFile || destBucket.file(destName);
-    const headers = {};
+    const headers = new Headers();
     if (this.encryptionKey !== void 0 && this.encryptionKey !== null) {
-      headers["x-goog-copy-source-encryption-algorithm"] = "AES256";
-      headers["x-goog-copy-source-encryption-key"] = this.encryptionKeyBase64;
-      headers["x-goog-copy-source-encryption-key-sha256"] = this.encryptionKeyHash;
+      headers.set("x-goog-copy-source-encryption-algorithm", ENCRYPTION_ALGORITHM_AES256);
+      headers.set("x-goog-copy-source-encryption-key", this.encryptionKeyBase64);
+      headers.set("x-goog-copy-source-encryption-key-sha256", this.encryptionKeyHash);
     }
     const destinationKmsKeyName = options.destinationKmsKeyName || options.kmsKeyName || newFile.kmsKeyName;
     if (this.encryptionKey && newFile.encryptionKey === void 0 && !destinationKmsKeyName) {
       newFile.setEncryptionKey(this.encryptionKey);
     }
     if (newFile.encryptionKey !== void 0 && newFile.encryptionKey !== null) {
-      headers["x-goog-encryption-algorithm"] = "AES256";
-      headers["x-goog-encryption-key"] = newFile.encryptionKeyBase64;
-      headers["x-goog-encryption-key-sha256"] = newFile.encryptionKeyHash;
+      headers.set("x-goog-encryption-algorithm", ENCRYPTION_ALGORITHM_AES256);
+      headers.set("x-goog-encryption-key", newFile.encryptionKeyBase64 || "");
+      headers.set("x-goog-encryption-key-sha256", newFile.encryptionKeyHash || "");
     } else if (destinationKmsKeyName !== void 0) {
       query.destinationKmsKeyName = destinationKmsKeyName;
       delete options.destinationKmsKeyName;
       delete options.kmsKeyName;
     }
+    headers.set("Content-Type", "application/json");
     if (query.destinationKmsKeyName) {
       this.kmsKeyName = query.destinationKmsKeyName;
-      const keyIndex = this.interceptors.indexOf(this.encryptionKeyInterceptor);
+      const keyIndex = this.storage.interceptors.indexOf(this.encryptionKeyInterceptor);
       if (keyIndex > -1) {
-        this.interceptors.splice(keyIndex, 1);
+        this.storage.interceptors.splice(keyIndex, 1);
       }
     }
-    if (!this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(options === null || options === void 0 ? void 0 : options.preconditionOpts)) {
+    if (!this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(options?.preconditionOpts)) {
       this.storage.retryOptions.autoRetry = false;
     }
-    if (((_a2 = options.preconditionOpts) === null || _a2 === void 0 ? void 0 : _a2.ifGenerationMatch) !== void 0) {
-      query.ifGenerationMatch = (_b = options.preconditionOpts) === null || _b === void 0 ? void 0 : _b.ifGenerationMatch;
+    if (options.preconditionOpts?.ifGenerationMatch !== void 0) {
+      query.ifGenerationMatch = options.preconditionOpts?.ifGenerationMatch;
       delete options.preconditionOpts;
     }
-    this.bucket.request({
+    this.storageTransport.makeRequest({
       method: "POST",
-      uri: `/o/${encodeURIComponent(this.name)}/rewriteTo/b/${destBucket.name}/o/${encodeURIComponent(newFile.name)}`,
-      qs: query,
-      json: options,
+      url: `/storage/v1/b/${this.bucket.name}/o/${encodeURIComponent(this.name)}/rewriteTo/b/${destBucket.name}/o/${encodeURIComponent(newFile.name)}`,
+      queryParameters: query,
+      body: JSON.stringify(options),
       headers
-    }, (err, resp) => {
+    }, (err, data, resp) => {
       this.storage.retryOptions.autoRetry = this.instanceRetryValue;
       if (err) {
         callback(err, null, resp);
         return;
       }
-      if (resp.rewriteToken) {
+      if (data && data.rewriteToken) {
         const options2 = {
-          token: resp.rewriteToken
+          token: data.rewriteToken
         };
         if (query.userProject) {
           options2.userProject = query.userProject;
@@ -48004,7 +46737,7 @@ var File4 = class _File2 extends ServiceObject {
         return;
       }
       callback(null, newFile, resp);
-    });
+    }).catch((err) => callback(err));
   }
   /**
    * @typedef {object} CreateReadStreamOptions Configuration options for File#createReadStream.
@@ -48102,7 +46835,6 @@ var File4 = class _File2 extends ServiceObject {
     const rangeRequest = typeof options.start === "number" || typeof options.end === "number";
     const tailRequest = options.end < 0;
     let validateStream = void 0;
-    let request2 = void 0;
     const throughStream = new PassThroughShim();
     let crc32c = true;
     let md5 = false;
@@ -48121,36 +46853,32 @@ var File4 = class _File2 extends ServiceObject {
       crc32c = false;
       md5 = false;
     }
+    let shouldIgnoreComplete = false;
     const onComplete = (err) => {
-      if (err) {
-        if (request2 === null || request2 === void 0 ? void 0 : request2.agent) {
-          request2.agent.destroy();
-        }
+      if (err && !shouldIgnoreComplete) {
         throughStream.destroy(err);
       }
     };
-    const onResponse = (err, _body, rawResponseStream) => {
+    const onResponse = async (err, response, rawResponseStream) => {
       if (err) {
-        void (async () => {
-          try {
-            const body = await this.getBufferFromReadable(rawResponseStream);
+        await this.getBufferFromReadable(rawResponseStream).then(
+          // eslint-disable-next-line promise/always-return
+          (body) => {
             err.message = body.toString("utf8");
-          } catch (_a2) {
-          } finally {
             throughStream.destroy(err);
           }
-        })();
+        );
         return;
       }
-      request2 = rawResponseStream.request;
-      const headers = rawResponseStream.toJSON().headers;
-      const isCompressed = headers["content-encoding"] === "gzip";
+      const headers = response.headers;
+      const isStoredCompressed = headers.get("x-goog-stored-content-encoding") === "gzip";
+      const isCompressed = headers.get("content-encoding") === "gzip";
       const hashes = {};
-      const safeToValidate = headers["x-goog-stored-content-encoding"] === "gzip" && isCompressed || headers["x-goog-stored-content-encoding"] === "identity";
+      const safeToValidate = headers.get("x-goog-stored-content-encoding") === "gzip" && isCompressed || headers.get("x-goog-stored-content-encoding") === "identity";
       const transformStreams = [];
-      if (shouldRunValidation) {
-        if (typeof headers["x-goog-hash"] === "string") {
-          headers["x-goog-hash"].split(",").forEach((hashKeyValPair) => {
+      if (shouldRunValidation && !isStoredCompressed) {
+        if (typeof headers.get("x-goog-hash") === "string") {
+          headers.get("x-goog-hash").split(",").forEach((hashKeyValPair) => {
             const delimiterIndex = hashKeyValPair.indexOf("=");
             const hashType = hashKeyValPair.substring(0, delimiterIndex);
             const hashValue = hashKeyValPair.substring(delimiterIndex + 1);
@@ -48177,7 +46905,31 @@ var File4 = class _File2 extends ServiceObject {
       if (isCompressed && options.decompress) {
         transformStreams.push(zlib2.createGunzip());
       }
-      (0, import_stream6.pipeline)(rawResponseStream, ...transformStreams, throughStream, onComplete);
+      const responseStream = rawResponseStream;
+      const cleanupSourceStream = () => {
+        if (typeof responseStream?.destroy === "function") {
+          responseStream.destroy();
+        } else if (typeof responseStream?.resume === "function") {
+          responseStream.resume();
+        }
+        for (const stream of transformStreams) {
+          stream.destroy();
+        }
+      };
+      if (throughStream.destroyed || throughStream.closed || throughStream.writableEnded) {
+        cleanupSourceStream();
+        return;
+      }
+      try {
+        (0, import_stream6.pipeline)(responseStream, ...transformStreams, throughStream, onComplete);
+      } catch (err2) {
+        if (err2?.code === "ERR_STREAM_UNABLE_TO_PIPE") {
+          shouldIgnoreComplete = true;
+          cleanupSourceStream();
+          return;
+        }
+        throw err2;
+      }
     };
     const makeRequest = () => {
       const query = { alt: "media" };
@@ -48189,7 +46941,8 @@ var File4 = class _File2 extends ServiceObject {
       }
       const headers = {
         "Accept-Encoding": "gzip",
-        "Cache-Control": "no-store"
+        "Cache-Control": "no-store",
+        ...this.encryptionKeyHeaders || {}
       };
       if (rangeRequest) {
         const start = typeof options.start === "number" ? options.start : "0";
@@ -48197,19 +46950,28 @@ var File4 = class _File2 extends ServiceObject {
         headers.Range = `bytes=${tailRequest ? end : `${start}-${end}`}`;
       }
       const reqOpts = {
-        uri: "",
+        url: `/storage/v1/b/${this.bucket.name}/o/${encodeURIComponent(this.name)}`,
         headers,
-        qs: query
+        queryParameters: query,
+        responseType: "stream",
+        decompress: options.decompress,
+        compress: false
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
       };
       if (options[GCCL_GCS_CMD_KEY]) {
         reqOpts[GCCL_GCS_CMD_KEY] = options[GCCL_GCS_CMD_KEY];
       }
-      this.requestStream(reqOpts).on("error", (err) => {
-        throughStream.destroy(err);
-      }).on("response", (res) => {
-        throughStream.emit("response", res);
-        util.handleResp(null, res, null, onResponse);
-      }).resume();
+      this.storageTransport.makeRequest(reqOpts, async (err, stream, rawResponse) => {
+        if (err || !stream) {
+          throughStream.destroy(err || new Error(FileExceptionMessages.STREAM_NOT_AVAILABLE));
+          return;
+        }
+        stream.on("error", (err2) => {
+          throughStream.destroy(err2);
+        });
+        throughStream.emit("response", rawResponse);
+        await onResponse(err, rawResponse, stream);
+      }).catch((err) => throughStream.destroy(err));
     };
     throughStream.on("reading", makeRequest);
     return throughStream;
@@ -48299,18 +47061,16 @@ var File4 = class _File2 extends ServiceObject {
    * ```
    */
   createResumableUpload(optionsOrCallback, callback) {
-    var _a2, _b;
     const options = typeof optionsOrCallback === "object" ? optionsOrCallback : {};
     callback = typeof optionsOrCallback === "function" ? optionsOrCallback : callback;
     const retryOptions = this.storage.retryOptions;
-    if (((_a2 = options === null || options === void 0 ? void 0 : options.preconditionOpts) === null || _a2 === void 0 ? void 0 : _a2.ifGenerationMatch) === void 0 && ((_b = this.instancePreconditionOpts) === null || _b === void 0 ? void 0 : _b.ifGenerationMatch) === void 0 && this.storage.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryConditional || this.storage.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryNever) {
+    if (options?.preconditionOpts?.ifGenerationMatch === void 0 && this.instancePreconditionOpts?.ifGenerationMatch === void 0 && this.storage.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryConditional || this.storage.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryNever) {
       retryOptions.autoRetry = false;
     }
     createURI({
-      authClient: this.storage.authClient,
+      authClient: this.storage.storageTransport.authClient,
       apiEndpoint: this.storage.apiEndpoint,
       bucket: this.bucket.name,
-      customRequestOptions: this.getRequestInterceptors().reduce((reqOpts, interceptorFn) => interceptorFn(reqOpts), {}),
       file: this.name,
       generation: this.generation,
       key: this.encryptionKey === null ? void 0 : this.encryptionKey,
@@ -48323,8 +47083,9 @@ var File4 = class _File2 extends ServiceObject {
       public: options.public,
       userProject: options.userProject || this.userProject,
       retryOptions,
-      params: (options === null || options === void 0 ? void 0 : options.preconditionOpts) || this.instancePreconditionOpts,
+      params: options?.preconditionOpts || this.instancePreconditionOpts,
       universeDomain: this.bucket.storage.universeDomain,
+      showCustomEndpointHint: this.storage.showCustomEndpointHint,
       useAuthWithCustomEndpoint: this.storage.useAuthWithCustomEndpoint,
       [GCCL_GCS_CMD_KEY]: options[GCCL_GCS_CMD_KEY]
     }, callback);
@@ -48493,10 +47254,8 @@ var File4 = class _File2 extends ServiceObject {
    * // later...
    * fs.createWriteStream({uri, resumeCRC32C});
    */
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   createWriteStream(options = {}) {
-    var _a2;
-    (_a2 = options.metadata) !== null && _a2 !== void 0 ? _a2 : options.metadata = {};
+    options.metadata ??= {};
     if (options.contentType) {
       options.metadata.contentType = options.contentType;
     }
@@ -48540,7 +47299,7 @@ var File4 = class _File2 extends ServiceObject {
     const noop2 = () => {
     };
     emitStream.on("error", noop2);
-    const fileWriteStream = (0, import_duplexify2.default)();
+    const fileWriteStream = (0, import_duplexify.default)();
     let fileWriteStreamMetadataReceived = false;
     emitStream.on("reading", () => writeStream.emit("reading"));
     emitStream.on("writing", () => writeStream.emit("writing"));
@@ -48552,6 +47311,9 @@ var File4 = class _File2 extends ServiceObject {
     });
     writeStream.once("writing", async () => {
       try {
+        if (options.resumable === false) {
+          await assertUniverseDomain(this.storageTransport.authClient, this.storage.universeDomain, { showCustomEndpointHint: this.storage.showCustomEndpointHint });
+        }
         if (!options.metadata.contentType || options.metadata.contentType === "auto") {
           const mime = await getMime();
           const detectedContentType = mime.getType(this.name);
@@ -48582,11 +47344,6 @@ var File4 = class _File2 extends ServiceObject {
           });
           transformStreams.push(hashCalculatingStream);
         }
-        if (options.resumable === false) {
-          this.startSimpleUpload_(fileWriteStream, options);
-        } else {
-          this.startResumableUpload_(fileWriteStream, options);
-        }
         emitStream.removeListener("error", noop2);
         if (fileWriteStream.destroyed) {
           let callbackCalled = false;
@@ -48613,7 +47370,7 @@ var File4 = class _File2 extends ServiceObject {
             return pipelineCallback(e2);
           }
           if (options.isPartialUpload) {
-            if (hashCalculatingStream === null || hashCalculatingStream === void 0 ? void 0 : hashCalculatingStream.crc32c) {
+            if (hashCalculatingStream?.crc32c) {
               writeStream.emit("crc32c", hashCalculatingStream.crc32c);
             }
             return pipelineCallback();
@@ -48628,13 +47385,13 @@ var File4 = class _File2 extends ServiceObject {
               return pipelineCallback(e3);
             }
           }
-          if (hashCalculatingStream === null || hashCalculatingStream === void 0 ? void 0 : hashCalculatingStream.crc32c) {
+          if (hashCalculatingStream?.crc32c) {
             writeStream.emit("crc32c", hashCalculatingStream.crc32c);
           }
           try {
             const metadataNotReady = options.isPartialUpload && !this.metadata;
             if (hashCalculatingStream && !metadataNotReady) {
-              await __classPrivateFieldGet4(this, _File_instances, "m", _File_validateIntegrity).call(this, hashCalculatingStream, {
+              await this.#validateIntegrity(hashCalculatingStream, {
                 crc32c,
                 md5
               });
@@ -48644,31 +47401,64 @@ var File4 = class _File2 extends ServiceObject {
             pipelineCallback(e3);
           }
         });
-      } catch (err) {
-        emitStream.removeListener("error", noop2);
-        emitStream.destroy(err);
-        fileWriteStream.destroy(err);
-        pipelineCallback(err);
+        if (options.resumable === false) {
+          this.startSimpleUpload_(fileWriteStream, options);
+        } else {
+          this.startResumableUpload_(fileWriteStream, options);
+        }
+      } catch (e2) {
+        pipelineCallback(e2);
       }
     });
     return writeStream;
   }
   delete(optionsOrCallback, cb) {
-    const options = typeof optionsOrCallback === "object" ? optionsOrCallback : {};
+    const options = typeof optionsOrCallback === "object" ? { ...optionsOrCallback } : {};
     cb = typeof optionsOrCallback === "function" ? optionsOrCallback : cb;
     this.disableAutoRetryConditionallyIdempotent_(this.methods.delete, AvailableServiceObjectMethods.delete, options);
-    void (async () => {
-      let resp;
+    const reqOpts = {
+      ...options,
+      responseType: "text",
+      validateStatus: (status) => {
+        return status >= 200 && status < 300 || status === 404 || status === 403;
+      }
+    };
+    const promise = (async () => {
+      let respTuple;
       try {
-        resp = await super.delete(options);
-      } catch (err) {
-        cb(err);
-        return;
+        respTuple = await super.delete(reqOpts);
+        const resp = respTuple[0];
+        if (resp.data && typeof resp.data.resume === "function") {
+          resp.data.resume();
+        }
+        if (resp.status === 404) {
+          if (options.ignoreNotFound) {
+            return respTuple;
+          }
+          const err = new Error("Not Found");
+          err.code = 404;
+          throw err;
+        }
+        if (resp.status === 403) {
+          const err = new Error("Permission Denied");
+          err.code = 403;
+          throw err;
+        }
+        return respTuple;
       } finally {
         this.storage.retryOptions.autoRetry = this.instanceRetryValue;
       }
-      cb(null, ...resp);
     })();
+    if (cb) {
+      promise.then((resp) => {
+        cb(null, ...resp);
+        return;
+      }).catch((err) => {
+        cb(err);
+      });
+      return;
+    }
+    return promise;
   }
   /**
    * @typedef {array} DownloadResponse
@@ -48740,7 +47530,7 @@ var File4 = class _File2 extends ServiceObject {
       cb = optionsOrCallback;
       options = {};
     } else {
-      options = Object.assign({}, optionsOrCallback);
+      options = optionsOrCallback;
     }
     let called = false;
     const callback = ((...args) => {
@@ -48783,12 +47573,22 @@ var File4 = class _File2 extends ServiceObject {
         try {
           contents = await this.getBufferFromReadable(fileStream);
         } catch (err) {
-          callback === null || callback === void 0 ? void 0 : callback(err);
+          callback?.(err);
           return;
         }
-        callback === null || callback === void 0 ? void 0 : callback(null, contents);
+        callback?.(null, contents);
       })();
     }
+  }
+  get encryptionKeyHeaders() {
+    if (!this.encryptionKey) {
+      return void 0;
+    }
+    return {
+      "x-goog-encryption-algorithm": ENCRYPTION_ALGORITHM_AES256,
+      "x-goog-encryption-key": this.encryptionKey.toString("base64"),
+      "x-goog-encryption-key-sha256": this.encryptionKeyHash || ""
+    };
   }
   /**
    * The Storage API allows you to use a custom key for server-side encryption.
@@ -48852,12 +47652,12 @@ var File4 = class _File2 extends ServiceObject {
     this.encryptionKeyBase64 = Buffer.from(encryptionKey).toString("base64");
     this.encryptionKeyHash = crypto6.createHash("sha256").update(this.encryptionKeyBase64, "base64").digest("base64");
     this.encryptionKeyInterceptor = {
-      request: (reqOpts) => {
-        reqOpts.headers = reqOpts.headers || {};
-        reqOpts.headers["x-goog-encryption-algorithm"] = "AES256";
-        reqOpts.headers["x-goog-encryption-key"] = this.encryptionKeyBase64;
-        reqOpts.headers["x-goog-encryption-key-sha256"] = this.encryptionKeyHash;
-        return reqOpts;
+      resolved: (reqOpts) => {
+        reqOpts.headers = new Headers(reqOpts.headers || {});
+        reqOpts.headers.set("x-goog-encryption-algorithm", ENCRYPTION_ALGORITHM_AES256);
+        reqOpts.headers.set("x-goog-encryption-key", this.encryptionKeyBase64);
+        reqOpts.headers.set("x-goog-encryption-key-sha256", this.encryptionKeyHash);
+        return Promise.resolve(reqOpts);
       }
     };
     this.interceptors.push(this.encryptionKeyInterceptor);
@@ -48920,7 +47720,7 @@ var File4 = class _File2 extends ServiceObject {
    * ```
    */
   getExpirationDate(callback) {
-    void this.getMetadata((err, metadata, apiResponse) => {
+    this.getMetadata((err, metadata, apiResponse) => {
       if (err) {
         callback(err, null, apiResponse);
         return;
@@ -49091,20 +47891,19 @@ var File4 = class _File2 extends ServiceObject {
     };
     const policyString = JSON.stringify(policy);
     const policyBase64 = Buffer.from(policyString).toString("base64");
-    void (async () => {
-      let signature;
-      try {
-        signature = await this.storage.authClient.sign(policyBase64, options.signingEndpoint);
-      } catch (err) {
+    signBlob(this.storage.storageTransport.authClient, this.storage.universeDomain, policyBase64, options.signingEndpoint, { showCustomEndpointHint: this.storage.showCustomEndpointHint }).then(
+      // eslint-disable-next-line promise/always-return
+      (signature) => {
+        callback(null, {
+          string: policyString,
+          base64: policyBase64,
+          signature
+        });
+      },
+      (err) => {
         callback(new SigningError(err.message));
-        return;
       }
-      callback(null, {
-        string: policyString,
-        base64: policyBase64,
-        signature
-      });
-    })();
+    );
   }
   /**
    * @typedef {object} SignedPostPolicyV4Output
@@ -49214,7 +48013,7 @@ var File4 = class _File2 extends ServiceObject {
     const nowISO = formatAsUTCISO(now, true);
     const todayISO = formatAsUTCISO(now);
     const sign = async () => {
-      const { client_email } = await this.storage.authClient.getCredentials();
+      const { client_email } = await this.storage.storageTransport.authClient.getCredentials();
       const credential = `${client_email}/${todayISO}/auto/storage/goog4_request`;
       fields = {
         ...fields,
@@ -49239,16 +48038,15 @@ var File4 = class _File2 extends ServiceObject {
       const policyString = unicodeJSONStringify(policy);
       const policyBase64 = Buffer.from(policyString).toString("base64");
       try {
-        const signature = await this.storage.authClient.sign(policyBase64, options.signingEndpoint);
+        const signature = await signBlob(this.storage.storageTransport.authClient, this.storage.universeDomain, policyBase64, options.signingEndpoint, {
+          showCustomEndpointHint: this.storage.showCustomEndpointHint
+        });
         const signatureHex = Buffer.from(signature, "base64").toString("hex");
         const universe = this.parent.storage.universeDomain;
         fields["policy"] = policyBase64;
         fields["x-goog-signature"] = signatureHex;
         let url2;
-        const EMULATOR_HOST = process.env.STORAGE_EMULATOR_HOST;
-        if (this.storage.customEndpoint && typeof EMULATOR_HOST === "string") {
-          url2 = `${this.storage.apiEndpoint}/${this.bucket.name}`;
-        } else if (this.storage.customEndpoint) {
+        if (this.storage.customEndpoint) {
           url2 = this.storage.apiEndpoint;
         } else if (options.virtualHostedStyle) {
           url2 = `https://${this.bucket.name}.storage.${universe}/`;
@@ -49288,6 +48086,12 @@ var File4 = class _File2 extends ServiceObject {
   /**
    * Get a signed URL to allow limited time access to the file.
    *
+   * Warning: This method defaults to the legacy V2 signing process (`'v2'`),
+   * which isn't considered secure and lacks the security protections of V4
+   * signing. For stronger security, use the
+   * {@link https://cloud.google.com/storage/docs/access-control/signed-urls| V4 signing process}
+   * instead and migrate any existing V2 signed URL workflows to V4.
+   *
    * In Google Cloud Platform environments, such as Cloud Functions and App
    * Engine, you usually don't provide a `keyFilename` or `credentials` during
    * instantiation. In those environments, we call the
@@ -49311,7 +48115,11 @@ var File4 = class _File2 extends ServiceObject {
    *     Note: 'v4' supports maximum duration of 7 days (604800 seconds) from now.
    *     See [reference]{@link https://cloud.google.com/storage/docs/access-control/signed-urls#example}
    * @param {string} [config.version='v2'] The signing version to use, either
-   *     'v2' or 'v4'.
+   *     'v2' or 'v4'. Warning: The legacy V2 signing process isn't considered
+   *     secure and lacks the security protections of V4 signing. For stronger
+   *     security, use the
+   *     {@link https://cloud.google.com/storage/docs/access-control/signed-urls| V4 signing process}
+   *     instead and migrate any existing V2 signed URL workflows to V4.
    * @param {boolean} [config.virtualHostedStyle=false] Use virtual hosted-style
    *     URLs (e.g. 'https://mybucket.storage.googleapis.com/...') instead of path-style
    *     (e.g. 'https://storage.googleapis.com/mybucket/...'). Virtual hosted-style URLs
@@ -49341,7 +48149,11 @@ var File4 = class _File2 extends ServiceObject {
    *       delimit multi-valued headers using a single `,` as well, or
    *       else the server will report a mismatched signature.
    * @param {object} [config.queryParams] Additional query parameters to include
-   *     in the signed URL.
+   *     in the signed URL. Warning: The legacy V2 signing process isn't
+   *     considered secure and lacks the security protections of V4 signing.
+   *     For stronger security, use the
+   *     {@link https://cloud.google.com/storage/docs/access-control/signed-urls| V4 signing process}
+   *     instead and migrate any existing V2 signed URL workflows to V4.
    * @param {string} [config.promptSaveAs] The filename to prompt the user to
    *     save the file as when the signed url is accessed. This is ignored if
    *     `config.responseDisposition` is set.
@@ -49489,7 +48301,7 @@ var File4 = class _File2 extends ServiceObject {
       signConfig.virtualHostedStyle = cfg.virtualHostedStyle;
     }
     if (!this.signer) {
-      this.signer = new URLSigner(this.storage.authClient, this.bucket, this, this.storage);
+      this.signer = new URLSigner(this.storage.storageTransport.authClient, this.bucket, this, this.storage);
     }
     void (async () => {
       let signedUrl;
@@ -49550,35 +48362,41 @@ var File4 = class _File2 extends ServiceObject {
    * ```
    */
   isPublic(callback) {
-    var _a2;
-    const storageInterceptors = ((_a2 = this.storage) === null || _a2 === void 0 ? void 0 : _a2.interceptors) || [];
+    const { callback: cb } = normalize(void 0, callback);
+    const baseUrl = this.storage.apiEndpoint.startsWith("http") ? this.storage.apiEndpoint : `https://${this.storage.apiEndpoint}`;
+    const url2 = `${baseUrl}/storage/v1/b/${this.bucket.name}/o/${encodeURIComponent(this.name)}`;
+    const gaxios = new Gaxios();
+    const storageInterceptors = this.storage?.interceptors || [];
     const fileInterceptors = this.interceptors || [];
     const allInterceptors = storageInterceptors.concat(fileInterceptors);
-    const headers = allInterceptors.reduce((acc, curInterceptor) => {
-      const currentHeaders = curInterceptor.request({
-        uri: `${this.storage.apiEndpoint}/${this.bucket.name}/${encodeURIComponent(this.name)}`
-      });
-      Object.assign(acc, currentHeaders.headers);
-      return acc;
-    }, {});
-    util.makeRequest({
-      method: "GET",
-      uri: `${this.storage.apiEndpoint}/${this.bucket.name}/${encodeURIComponent(this.name)}`,
-      headers
-    }, {
-      retryOptions: this.storage.retryOptions
-    }, (err) => {
-      if (err) {
-        const apiError = err;
-        if (apiError.code === 403) {
-          callback(null, false);
+    for (const curInter of allInterceptors) {
+      gaxios.interceptors.request.add(curInter);
+    }
+    (async () => {
+      try {
+        await assertUniverseDomainIfKnown(this.storageTransport.authClient, this.storage.universeDomain, { showCustomEndpointHint: this.storage.showCustomEndpointHint });
+        await gaxios.request({
+          method: "GET",
+          url: url2,
+          retryConfig: {
+            retry: this.storage.retryOptions.maxRetries,
+            noResponseRetries: this.storage.retryOptions.maxRetries,
+            maxRetryDelay: this.storage.retryOptions.maxRetryDelay,
+            retryDelayMultiplier: this.storage.retryOptions.retryDelayMultiplier,
+            shouldRetry: this.storage.retryOptions.retryableErrorFn,
+            totalTimeout: this.storage.retryOptions.totalTimeout
+          }
+        });
+        cb(null, true);
+      } catch (err) {
+        const status = err?.response?.status;
+        if (status === 401 || status === 403) {
+          cb(null, false);
         } else {
-          callback(err);
+          cb(err);
         }
-      } else {
-        callback(null, true);
       }
-    });
+    })();
   }
   /**
    * @typedef {object} MakeFilePrivateOptions Configuration options for File#makePrivate().
@@ -49635,15 +48453,14 @@ var File4 = class _File2 extends ServiceObject {
    * ```
    */
   makePrivate(optionsOrCallback, callback) {
-    var _a2, _b;
     const options = typeof optionsOrCallback === "object" ? optionsOrCallback : {};
     callback = typeof optionsOrCallback === "function" ? optionsOrCallback : callback;
     const query = {
       predefinedAcl: options.strict ? "private" : "projectPrivate"
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     };
-    if (((_a2 = options.preconditionOpts) === null || _a2 === void 0 ? void 0 : _a2.ifMetagenerationMatch) !== void 0) {
-      query.ifMetagenerationMatch = (_b = options.preconditionOpts) === null || _b === void 0 ? void 0 : _b.ifMetagenerationMatch;
+    if (options.preconditionOpts?.ifMetagenerationMatch !== void 0) {
+      query.ifMetagenerationMatch = options.preconditionOpts?.ifMetagenerationMatch;
       delete options.preconditionOpts;
     }
     if (options.userProject) {
@@ -49816,7 +48633,6 @@ var File4 = class _File2 extends ServiceObject {
    * Another example:
    */
   moveFileAtomic(destination, optionsOrCallback, callback) {
-    var _a2, _b;
     const noDestinationError = new Error(FileExceptionMessages.DESTINATION_NO_NAME);
     if (!destination) {
       throw noDestinationError;
@@ -49844,7 +48660,7 @@ var File4 = class _File2 extends ServiceObject {
       throw noDestinationError;
     }
     newFile = newFile || this.bucket.file(destName);
-    if (!this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(options === null || options === void 0 ? void 0 : options.preconditionOpts)) {
+    if (!this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(options?.preconditionOpts)) {
       this.storage.retryOptions.autoRetry = false;
     }
     const query = {};
@@ -49852,23 +48668,23 @@ var File4 = class _File2 extends ServiceObject {
       query.userProject = options.userProject;
       delete options.userProject;
     }
-    if (((_a2 = options.preconditionOpts) === null || _a2 === void 0 ? void 0 : _a2.ifGenerationMatch) !== void 0) {
-      query.ifGenerationMatch = (_b = options.preconditionOpts) === null || _b === void 0 ? void 0 : _b.ifGenerationMatch;
+    if (options.preconditionOpts?.ifGenerationMatch !== void 0) {
+      query.ifGenerationMatch = options.preconditionOpts?.ifGenerationMatch;
       delete options.preconditionOpts;
     }
-    this.request({
+    this.storageTransport.makeRequest({
       method: "POST",
-      uri: `/moveTo/o/${encodeURIComponent(newFile.name)}`,
-      qs: query,
-      json: options
-    }, (err, resp) => {
+      url: `/storage/v1/b/${this.bucket.name}/o/${encodeURIComponent(this.name)}/moveTo/o/${encodeURIComponent(newFile.name)}`,
+      queryParameters: query,
+      body: JSON.stringify(options)
+    }, (err, data, resp) => {
       this.storage.retryOptions.autoRetry = this.instanceRetryValue;
       if (err) {
         callback(err, null, resp);
         return;
       }
       callback(null, newFile, resp);
-    });
+    }).catch((err) => callback(err));
   }
   /**
    * @typedef {array} MoveResponse
@@ -50140,23 +48956,12 @@ var File4 = class _File2 extends ServiceObject {
    * @returns {Promise<File>}
    */
   async restore(options) {
-    const [file] = await this.request({
+    const response = await this.storageTransport.makeRequest({
       method: "POST",
-      uri: "/restore",
-      qs: options
+      url: `/storage/v1/b/${this.bucket.name}/o/${encodeURIComponent(this.name)}/restore`,
+      queryParameters: options
     });
-    return file;
-  }
-  /**
-   * Makes request and applies userProject query parameter if necessary.
-   *
-   * @private
-   *
-   * @param {object} reqOpts - The request options.
-   * @param {function} callback - The callback function.
-   */
-  request(reqOpts, callback) {
-    return this.parent.request.call(this, reqOpts, callback);
+    return response.data;
   }
   /**
    * @callback RotateEncryptionKeyCallback
@@ -50191,7 +48996,6 @@ var File4 = class _File2 extends ServiceObject {
    * Example of rotating the encryption key for this file:
    */
   rotateEncryptionKey(optionsOrCallback, callback) {
-    var _a2;
     callback = typeof optionsOrCallback === "function" ? optionsOrCallback : callback;
     let options = {};
     if (typeof optionsOrCallback === "string" || optionsOrCallback instanceof Buffer) {
@@ -50202,7 +49006,7 @@ var File4 = class _File2 extends ServiceObject {
       options = optionsOrCallback;
     }
     const newFile = this.bucket.file(this.id, options);
-    const copyOptions = ((_a2 = options.preconditionOpts) === null || _a2 === void 0 ? void 0 : _a2.ifGenerationMatch) !== void 0 ? { preconditionOpts: options.preconditionOpts } : {};
+    const copyOptions = options.preconditionOpts?.ifGenerationMatch !== void 0 ? { preconditionOpts: options.preconditionOpts } : {};
     this.copy(newFile, copyOptions, (err, file, resp) => {
       if (!err) {
         if (options.encryptionKey !== void 0) {
@@ -50275,22 +49079,25 @@ var File4 = class _File2 extends ServiceObject {
    * ```
    */
   save(data, optionsOrCallback, callback) {
-    var _a2;
     callback = typeof optionsOrCallback === "function" ? optionsOrCallback : callback;
     const options = typeof optionsOrCallback === "object" ? optionsOrCallback : {};
-    const validationError = handleContextValidation((_a2 = options.metadata) === null || _a2 === void 0 ? void 0 : _a2.contexts, callback);
+    const validationError = handleContextValidation(options.metadata?.contexts, callback);
     if (validationError)
       return validationError;
     let maxRetries = this.storage.retryOptions.maxRetries;
-    if (!this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(options === null || options === void 0 ? void 0 : options.preconditionOpts)) {
+    if (!this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(options?.preconditionOpts)) {
       maxRetries = 0;
     }
+    const persistentInvocationId = (0, import_crypto3.randomUUID)();
     const returnValue = (0, import_async_retry2.default)(async (bail) => {
       return new Promise((resolve, reject) => {
         if (maxRetries === 0) {
           this.storage.retryOptions.autoRetry = false;
         }
-        const writable = this.createWriteStream(options);
+        const writable = this.createWriteStream({
+          ...options,
+          invocationId: persistentInvocationId
+        });
         if (options.onUploadProgress) {
           writable.on("progress", options.onUploadProgress);
         }
@@ -50449,17 +49256,15 @@ var File4 = class _File2 extends ServiceObject {
    * @private
    */
   startResumableUpload_(dup, options = {}) {
-    var _a2;
-    (_a2 = options.metadata) !== null && _a2 !== void 0 ? _a2 : options.metadata = {};
+    options.metadata ??= {};
     const retryOptions = this.storage.retryOptions;
     if (!this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(options.preconditionOpts)) {
       retryOptions.autoRetry = false;
     }
     const cfg = {
-      authClient: this.storage.authClient,
+      authClient: this.storage.storageTransport.authClient,
       apiEndpoint: this.storage.apiEndpoint,
       bucket: this.bucket.name,
-      customRequestOptions: this.getRequestInterceptors().reduce((reqOpts, interceptorFn) => interceptorFn(reqOpts), {}),
       file: this.name,
       generation: this.generation,
       isPartialUpload: options.isPartialUpload,
@@ -50473,10 +49278,12 @@ var File4 = class _File2 extends ServiceObject {
       uri: options.uri,
       userProject: options.userProject || this.userProject,
       retryOptions: { ...retryOptions },
-      params: (options === null || options === void 0 ? void 0 : options.preconditionOpts) || this.instancePreconditionOpts,
-      chunkSize: options === null || options === void 0 ? void 0 : options.chunkSize,
-      highWaterMark: options === null || options === void 0 ? void 0 : options.highWaterMark,
+      params: options?.preconditionOpts || this.instancePreconditionOpts,
+      chunkSize: options?.chunkSize,
+      highWaterMark: options?.highWaterMark,
       universeDomain: this.bucket.storage.universeDomain,
+      showCustomEndpointHint: this.storage.showCustomEndpointHint,
+      useAuthWithCustomEndpoint: this.storage.useAuthWithCustomEndpoint,
       [GCCL_GCS_CMD_KEY]: options[GCCL_GCS_CMD_KEY]
     };
     let uploadStream;
@@ -50509,63 +49316,85 @@ var File4 = class _File2 extends ServiceObject {
    * @param {object=} options - Configuration object.
    *
    * @private
+   * @internal Required so stripInternal omits this method alongside CreateWriteStreamOptionsInternal.
    */
   startSimpleUpload_(dup, options = {}) {
-    var _a2;
-    (_a2 = options.metadata) !== null && _a2 !== void 0 ? _a2 : options.metadata = {};
+    options.metadata ??= {};
     const apiEndpoint = this.storage.apiEndpoint;
     const bucketName = this.bucket.name;
-    const uri = `${apiEndpoint}/upload/storage/v1/b/${bucketName}/o`;
+    const url2 = `${apiEndpoint}/upload/storage/v1/b/${bucketName}/o`;
     const reqOpts = {
-      qs: {
-        name: this.name
+      queryParameters: {
+        name: this.name,
+        uploadType: "multipart"
       },
-      uri,
-      [GCCL_GCS_CMD_KEY]: options[GCCL_GCS_CMD_KEY]
+      url: url2,
+      invocationId: options.invocationId,
+      [GCCL_GCS_CMD_KEY]: options[GCCL_GCS_CMD_KEY],
+      method: "POST",
+      responseType: "json"
     };
     if (this.generation !== void 0) {
-      reqOpts.qs.ifGenerationMatch = this.generation;
+      reqOpts.queryParameters.ifGenerationMatch = this.generation;
     }
     if (this.kmsKeyName !== void 0) {
-      reqOpts.qs.kmsKeyName = this.kmsKeyName;
+      reqOpts.queryParameters.kmsKeyName = this.kmsKeyName;
     }
     if (typeof options.timeout === "number") {
       reqOpts.timeout = options.timeout;
     }
     if (options.userProject || this.userProject) {
-      reqOpts.qs.userProject = options.userProject || this.userProject;
+      reqOpts.queryParameters.userProject = options.userProject || this.userProject;
     }
     if (options.predefinedAcl) {
-      reqOpts.qs.predefinedAcl = options.predefinedAcl;
+      reqOpts.queryParameters.predefinedAcl = options.predefinedAcl;
     } else if (options.private) {
-      reqOpts.qs.predefinedAcl = "private";
+      reqOpts.queryParameters.predefinedAcl = "private";
     } else if (options.public) {
-      reqOpts.qs.predefinedAcl = "publicRead";
+      reqOpts.queryParameters.predefinedAcl = "publicRead";
     }
-    Object.assign(reqOpts.qs, this.instancePreconditionOpts, options.preconditionOpts);
-    util.makeWritableStream(dup, {
-      makeAuthenticatedRequest: (reqOpts2) => {
-        this.request(reqOpts2, (err, body, resp) => {
-          if (err) {
-            dup.destroy(err);
-            return;
-          }
-          this.metadata = body;
-          dup.emit("metadata", body);
-          dup.emit("response", resp);
-          dup.emit("complete");
-        });
+    Object.assign(reqOpts.queryParameters, this.instancePreconditionOpts, options.preconditionOpts);
+    const writeStream = new ProgressStream();
+    writeStream.on("progress", (evt) => dup.emit("progress", evt));
+    dup.setWritable(writeStream);
+    reqOpts.multipart = [
+      {
+        headers: new Headers({ "Content-Type": "application/json" }),
+        content: JSON.stringify(options.metadata)
       },
-      metadata: options.metadata,
-      request: reqOpts
-    });
+      {
+        headers: new Headers({
+          "Content-Type": options.metadata.contentType || "application/octet-stream"
+        }),
+        content: writeStream
+      }
+    ];
+    const headers = {};
+    if (this.encryptionKey) {
+      headers["x-goog-encryption-algorithm"] = ENCRYPTION_ALGORITHM_AES256;
+      headers["x-goog-encryption-key"] = this.encryptionKeyBase64;
+      headers["x-goog-encryption-key-sha256"] = this.encryptionKeyHash;
+    }
+    reqOpts.headers = {
+      ...reqOpts.headers,
+      ...headers
+    };
+    this.storageTransport.makeRequest(reqOpts, (err, body, resp) => {
+      if (err) {
+        dup.destroy(err);
+        return;
+      }
+      this.metadata = body;
+      dup.emit("metadata", body);
+      dup.emit("response", resp);
+      dup.emit("complete");
+    }).catch((err) => dup.destroy(err));
   }
   disableAutoRetryConditionallyIdempotent_(coreOpts, methodType, localPreconditionOptions) {
-    var _a2, _b, _c, _d;
-    if (typeof coreOpts === "object" && ((_b = (_a2 = coreOpts === null || coreOpts === void 0 ? void 0 : coreOpts.reqOpts) === null || _a2 === void 0 ? void 0 : _a2.qs) === null || _b === void 0 ? void 0 : _b.ifGenerationMatch) === void 0 && (localPreconditionOptions === null || localPreconditionOptions === void 0 ? void 0 : localPreconditionOptions.ifGenerationMatch) === void 0 && methodType === AvailableServiceObjectMethods.delete && this.storage.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryConditional || this.storage.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryNever) {
+    if (typeof coreOpts === "object" && coreOpts?.reqOpts?.qs?.ifGenerationMatch === void 0 && localPreconditionOptions?.ifGenerationMatch === void 0 && methodType === AvailableServiceObjectMethods.delete && this.storage.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryConditional || this.storage.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryNever) {
       this.storage.retryOptions.autoRetry = false;
     }
-    if (typeof coreOpts === "object" && ((_d = (_c = coreOpts === null || coreOpts === void 0 ? void 0 : coreOpts.reqOpts) === null || _c === void 0 ? void 0 : _c.qs) === null || _d === void 0 ? void 0 : _d.ifMetagenerationMatch) === void 0 && (localPreconditionOptions === null || localPreconditionOptions === void 0 ? void 0 : localPreconditionOptions.ifMetagenerationMatch) === void 0 && methodType === AvailableServiceObjectMethods.setMetadata && this.storage.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryConditional || this.storage.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryNever) {
+    if (typeof coreOpts === "object" && coreOpts?.reqOpts?.qs?.ifMetagenerationMatch === void 0 && localPreconditionOptions?.ifMetagenerationMatch === void 0 && methodType === AvailableServiceObjectMethods.setMetadata && this.storage.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryConditional || this.storage.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryNever) {
       this.storage.retryOptions.autoRetry = false;
     }
   }
@@ -50576,51 +49405,52 @@ var File4 = class _File2 extends ServiceObject {
     }
     return Buffer.concat(buf);
   }
-};
-_File_instances = /* @__PURE__ */ new WeakSet(), _File_validateIntegrity = /**
- *
- * @param hashCalculatingStream
- * @param verify
- * @returns {boolean} Returns `true` if valid, throws with error otherwise
- */
-async function _File_validateIntegrity2(hashCalculatingStream, verify = {}) {
-  const metadata = this.metadata;
-  let dataMismatch = !!(verify.crc32c || verify.md5);
-  if (verify.crc32c && metadata.crc32c) {
-    dataMismatch = !hashCalculatingStream.test("crc32c", metadata.crc32c);
-  }
-  if (verify.md5 && metadata.md5Hash) {
-    dataMismatch = !hashCalculatingStream.test("md5", metadata.md5Hash);
-  }
-  if (dataMismatch) {
-    const errors = [];
-    let code = "";
-    let message = "";
-    try {
-      await this.delete();
-      if (verify.md5 && !metadata.md5Hash) {
-        code = "MD5_NOT_AVAILABLE";
-        message = FileExceptionMessages.MD5_NOT_AVAILABLE;
-      } else {
-        code = "FILE_NO_UPLOAD";
-        message = FileExceptionMessages.UPLOAD_MISMATCH;
-      }
-    } catch (e2) {
-      const error3 = e2;
-      code = "FILE_NO_UPLOAD_DELETE";
-      message = `${FileExceptionMessages.UPLOAD_MISMATCH_DELETE_FAIL}${error3.message}`;
-      errors.push(error3);
+  /**
+   *
+   * @param hashCalculatingStream
+   * @param verify
+   * @returns {boolean} Returns `true` if valid, throws with error otherwise
+   */
+  async #validateIntegrity(hashCalculatingStream, verify = {}) {
+    const metadata = this.metadata;
+    let dataMismatch = !!(verify.crc32c || verify.md5);
+    if (verify.crc32c && metadata.crc32c) {
+      dataMismatch = !hashCalculatingStream.test("crc32c", metadata.crc32c);
     }
-    const error2 = new RequestError(message);
-    error2.code = code;
-    error2.errors = errors;
-    throw error2;
+    if (verify.md5 && metadata.md5Hash) {
+      dataMismatch = !hashCalculatingStream.test("md5", metadata.md5Hash);
+    }
+    if (dataMismatch) {
+      const errors = [];
+      let code = "";
+      let message = "";
+      try {
+        await this.delete();
+        if (verify.md5 && !metadata.md5Hash) {
+          code = "MD5_NOT_AVAILABLE";
+          message = FileExceptionMessages.MD5_NOT_AVAILABLE;
+        } else {
+          code = "FILE_NO_UPLOAD";
+          message = FileExceptionMessages.UPLOAD_MISMATCH;
+        }
+      } catch (e2) {
+        const error3 = e2;
+        code = "FILE_NO_UPLOAD_DELETE";
+        message = `${FileExceptionMessages.UPLOAD_MISMATCH_DELETE_FAIL}${error3.message}`;
+        errors.push(error3);
+      }
+      const error2 = new RequestError(message);
+      error2.code = code;
+      error2.errors = errors;
+      throw error2;
+    }
+    return true;
   }
-  return true;
 };
-(0, import_promisify3.promisifyAll)(File4, {
+(0, import_promisify2.promisifyAll)(File4, {
   exclude: [
     "cloudStorageURI",
+    "delete",
     "publicUrl",
     "request",
     "save",
@@ -50631,17 +49461,523 @@ async function _File_validateIntegrity2(hashCalculatingStream, verify = {}) {
   ]
 });
 
+// node_modules/@google-cloud/storage/build/esm/src/acl.js
+var AclRoleAccessorMethods = class _AclRoleAccessorMethods {
+  static accessMethods = ["add", "delete"];
+  static entities = [
+    // Special entity groups that do not require further specification.
+    "allAuthenticatedUsers",
+    "allUsers",
+    // Entity groups that require specification, e.g. `user-email@example.com`.
+    "domain-",
+    "group-",
+    "project-",
+    "user-"
+  ];
+  static roles = ["OWNER", "READER", "WRITER"];
+  owners = {};
+  readers = {};
+  writers = {};
+  constructor() {
+    this.owners = {};
+    this.readers = {};
+    this.writers = {};
+    _AclRoleAccessorMethods.roles.forEach(this._assignAccessMethods.bind(this));
+  }
+  _assignAccessMethods(role) {
+    const accessMethods = _AclRoleAccessorMethods.accessMethods;
+    const entities = _AclRoleAccessorMethods.entities;
+    const roleGroup = role.toLowerCase() + "s";
+    this[roleGroup] = entities.reduce((acc, entity) => {
+      const isPrefix = entity.charAt(entity.length - 1) === "-";
+      accessMethods.forEach((accessMethod) => {
+        let method = accessMethod + entity[0].toUpperCase() + entity.substring(1);
+        if (isPrefix) {
+          method = method.replace("-", "");
+        }
+        acc[method] = (entityId, options, callback) => {
+          let apiEntity;
+          if (typeof options === "function") {
+            callback = options;
+            options = {};
+          }
+          if (isPrefix) {
+            apiEntity = entity + entityId;
+          } else {
+            apiEntity = entity;
+            callback = entityId;
+          }
+          options = Object.assign({
+            entity: apiEntity,
+            role
+          }, options);
+          const args = [options];
+          if (typeof callback === "function") {
+            args.push(callback);
+          }
+          return this[accessMethod].apply(this, args);
+        };
+      });
+      return acc;
+    }, {});
+  }
+};
+var Acl = class extends AclRoleAccessorMethods {
+  default;
+  pathPrefix;
+  storageTransport;
+  parent;
+  constructor(options) {
+    super();
+    this.pathPrefix = options.pathPrefix;
+    this.storageTransport = options.storageTransport;
+    this.parent = options.parent;
+  }
+  /**
+   * @typedef {array} AddAclResponse
+   * @property {object} 0 The Acl Objects.
+   * @property {object} 1 The full API response.
+   */
+  /**
+   * @callback AddAclCallback
+   * @param {?Error} err Request error, if any.
+   * @param {object} acl The Acl Objects.
+   * @param {object} apiResponse The full API response.
+   */
+  /**
+   * Add access controls on a {@link Bucket} or {@link File}.
+   *
+   * See {@link https://cloud.google.com/storage/docs/json_api/v1/bucketAccessControls/insert| BucketAccessControls: insert API Documentation}
+   * See {@link https://cloud.google.com/storage/docs/json_api/v1/objectAccessControls/insert| ObjectAccessControls: insert API Documentation}
+   *
+   * @param {object} options Configuration options.
+   * @param {string} options.entity Whose permissions will be added.
+   * @param {string} options.role Permissions allowed for the defined entity.
+   *     See {@link https://cloud.google.com/storage/docs/access-control Access
+   * Control}.
+   * @param {number} [options.generation] **File Objects Only** Select a specific
+   *     revision of this file (as opposed to the latest version, the default).
+   * @param {string} [options.userProject] The ID of the project which will be
+   *     billed for the request.
+   * @param {AddAclCallback} [callback] Callback function.
+   * @returns {Promise<AddAclResponse>}
+   *
+   * @example
+   * ```
+   * const storage = require('@google-cloud/storage')();
+   * const myBucket = storage.bucket('my-bucket');
+   * const myFile = myBucket.file('my-file');
+   *
+   * const options = {
+   *   entity: 'user-useremail@example.com',
+   *   role: gcs.acl.OWNER_ROLE
+   * };
+   *
+   * myBucket.acl.add(options, function(err, aclObject, apiResponse) {});
+   *
+   * //-
+   * // For file ACL operations, you can also specify a `generation` property.
+   * // Here is how you would grant ownership permissions to a user on a
+   * specific
+   * // revision of a file.
+   * //-
+   * myFile.acl.add({
+   *   entity: 'user-useremail@example.com',
+   *   role: gcs.acl.OWNER_ROLE,
+   *   generation: 1
+   * }, function(err, aclObject, apiResponse) {});
+   *
+   * //-
+   * // If the callback is omitted, we'll return a Promise.
+   * //-
+   * myBucket.acl.add(options).then(function(data) {
+   *   const aclObject = data[0];
+   *   const apiResponse = data[1];
+   * });
+   *
+   * ```
+   * @example <caption>include:samples/acl.js</caption>
+   * region_tag:storage_add_file_owner
+   * Example of adding an owner to a file:
+   *
+   * @example <caption>include:samples/acl.js</caption>
+   * region_tag:storage_add_bucket_owner
+   * Example of adding an owner to a bucket:
+   *
+   * @example <caption>include:samples/acl.js</caption>
+   * region_tag:storage_add_bucket_default_owner
+   * Example of adding a default owner to a bucket:
+   */
+  add(options, callback) {
+    const query = {};
+    if (options.generation) {
+      query.generation = options.generation;
+    }
+    if (options.userProject) {
+      query.userProject = options.userProject;
+    }
+    let url2 = this.pathPrefix;
+    if (this.parent instanceof File4) {
+      const file = this.parent;
+      const bucket = file.parent;
+      url2 = `/storage/v1/b/${bucket.name}/o/${encodeURIComponent(file.name)}${url2}`;
+    } else if (this.parent instanceof Bucket) {
+      const bucket = this.parent;
+      url2 = `/storage/v1/b/${bucket.name}${url2}`;
+    }
+    this.storageTransport.makeRequest({
+      method: "POST",
+      url: url2,
+      queryParameters: query,
+      retry: false,
+      body: JSON.stringify({
+        entity: options.entity,
+        role: options.role.toUpperCase()
+      })
+    }, (err, data, resp) => {
+      if (err) {
+        callback(err, data, resp);
+        return;
+      }
+      callback(null, this.makeAclObject_(data), data);
+    }).catch((err) => callback(err));
+  }
+  /**
+   * @typedef {array} RemoveAclResponse
+   * @property {object} 0 The full API response.
+   */
+  /**
+   * @callback RemoveAclCallback
+   * @param {?Error} err Request error, if any.
+   * @param {object} apiResponse The full API response.
+   */
+  /**
+   * Delete access controls on a {@link Bucket} or {@link File}.
+   *
+   * See {@link https://cloud.google.com/storage/docs/json_api/v1/bucketAccessControls/delete| BucketAccessControls: delete API Documentation}
+   * See {@link https://cloud.google.com/storage/docs/json_api/v1/objectAccessControls/delete| ObjectAccessControls: delete API Documentation}
+   *
+   * @param {object} options Configuration object.
+   * @param {string} options.entity Whose permissions will be revoked.
+   * @param {int} [options.generation] **File Objects Only** Select a specific
+   *     revision of this file (as opposed to the latest version, the default).
+   * @param {string} [options.userProject] The ID of the project which will be
+   *     billed for the request.
+   * @param {RemoveAclCallback} callback The callback function.
+   * @returns {Promise<RemoveAclResponse>}
+   *
+   * @example
+   * ```
+   * const storage = require('@google-cloud/storage')();
+   * const myBucket = storage.bucket('my-bucket');
+   * const myFile = myBucket.file('my-file');
+   *
+   * myBucket.acl.delete({
+   *   entity: 'user-useremail@example.com'
+   * }, function(err, apiResponse) {});
+   *
+   * //-
+   * // For file ACL operations, you can also specify a `generation` property.
+   * //-
+   * myFile.acl.delete({
+   *   entity: 'user-useremail@example.com',
+   *   generation: 1
+   * }, function(err, apiResponse) {});
+   *
+   * //-
+   * // If the callback is omitted, we'll return a Promise.
+   * //-
+   * myFile.acl.delete().then(function(data) {
+   *   const apiResponse = data[0];
+   * });
+   *
+   * ```
+   * @example <caption>include:samples/acl.js</caption>
+   * region_tag:storage_remove_bucket_owner
+   * Example of removing an owner from a bucket:
+   *
+   * @example <caption>include:samples/acl.js</caption>
+   * region_tag:storage_remove_bucket_default_owner
+   * Example of removing a default owner from a bucket:
+   *
+   * @example <caption>include:samples/acl.js</caption>
+   * region_tag:storage_remove_file_owner
+   * Example of removing an owner from a bucket:
+   */
+  delete(options, callback) {
+    const query = {};
+    if (options.generation) {
+      query.generation = options.generation;
+    }
+    if (options.userProject) {
+      query.userProject = options.userProject;
+    }
+    let url2 = `${this.pathPrefix}/${encodeURIComponent(options.entity)}`;
+    if (this.parent instanceof File4) {
+      const file = this.parent;
+      const bucket = file.parent;
+      url2 = `/storage/v1/b/${bucket.name}/o/${encodeURIComponent(file.name)}${url2}`;
+    } else if (this.parent instanceof Bucket) {
+      const bucket = this.parent;
+      url2 = `/storage/v1/b/${bucket.name}${url2}`;
+    }
+    this.storageTransport.makeRequest({
+      method: "DELETE",
+      url: url2,
+      queryParameters: query
+    }, (err, data) => {
+      callback(err, data);
+    }).catch((err) => callback(err));
+  }
+  /**
+   * @typedef {array} GetAclResponse
+   * @property {object|object[]} 0 Single or array of Acl Objects.
+   * @property {object} 1 The full API response.
+   */
+  /**
+   * @callback GetAclCallback
+   * @param {?Error} err Request error, if any.
+   * @param {object|object[]} acl Single or array of Acl Objects.
+   * @param {object} apiResponse The full API response.
+   */
+  /**
+   * Get access controls on a {@link Bucket} or {@link File}. If
+   * an entity is omitted, you will receive an array of all applicable access
+   * controls.
+   *
+   * See {@link https://cloud.google.com/storage/docs/json_api/v1/bucketAccessControls/get| BucketAccessControls: get API Documentation}
+   * See {@link https://cloud.google.com/storage/docs/json_api/v1/objectAccessControls/get| ObjectAccessControls: get API Documentation}
+   *
+   * @param {object|function} [options] Configuration options. If you want to
+   *     receive a list of all access controls, pass the callback function as
+   * the only argument.
+   * @param {string} options.entity Whose permissions will be fetched.
+   * @param {number} [options.generation] **File Objects Only** Select a specific
+   *     revision of this file (as opposed to the latest version, the default).
+   * @param {string} [options.userProject] The ID of the project which will be
+   *     billed for the request.
+   * @param {GetAclCallback} [callback] Callback function.
+   * @returns {Promise<GetAclResponse>}
+   *
+   * @example
+   * ```
+   * const storage = require('@google-cloud/storage')();
+   * const myBucket = storage.bucket('my-bucket');
+   * const myFile = myBucket.file('my-file');
+   *
+   * myBucket.acl.get({
+   *   entity: 'user-useremail@example.com'
+   * }, function(err, aclObject, apiResponse) {});
+   *
+   * //-
+   * // Get all access controls.
+   * //-
+   * myBucket.acl.get(function(err, aclObjects, apiResponse) {
+   *   // aclObjects = [
+   *   //   {
+   *   //     entity: 'user-useremail@example.com',
+   *   //     role: 'owner'
+   *   //   }
+   *   // ]
+   * });
+   *
+   * //-
+   * // For file ACL operations, you can also specify a `generation` property.
+   * //-
+   * myFile.acl.get({
+   *   entity: 'user-useremail@example.com',
+   *   generation: 1
+   * }, function(err, aclObject, apiResponse) {});
+   *
+   * //-
+   * // If the callback is omitted, we'll return a Promise.
+   * //-
+   * myBucket.acl.get().then(function(data) {
+   *   const aclObject = data[0];
+   *   const apiResponse = data[1];
+   * });
+   *
+   * ```
+   * @example <caption>include:samples/acl.js</caption>
+   * region_tag:storage_print_file_acl
+   * Example of printing a file's ACL:
+   *
+   * @example <caption>include:samples/acl.js</caption>
+   * region_tag:storage_print_file_acl_for_user
+   * Example of printing a file's ACL for a specific user:
+   *
+   * @example <caption>include:samples/acl.js</caption>
+   * region_tag:storage_print_bucket_acl
+   * Example of printing a bucket's ACL:
+   *
+   * @example <caption>include:samples/acl.js</caption>
+   * region_tag:storage_print_bucket_acl_for_user
+   * Example of printing a bucket's ACL for a specific user:
+   */
+  get(optionsOrCallback, cb) {
+    const options = typeof optionsOrCallback === "object" ? optionsOrCallback : null;
+    const callback = typeof optionsOrCallback === "function" ? optionsOrCallback : cb;
+    const query = {};
+    let url2 = `${this.pathPrefix}`;
+    if (options) {
+      url2 = `${url2}/${encodeURIComponent(options.entity)}`;
+      if (options.generation) {
+        query.generation = options.generation;
+      }
+      if (options.userProject) {
+        query.userProject = options.userProject;
+      }
+    }
+    if (this.parent instanceof File4) {
+      const file = this.parent;
+      const bucket = file.parent;
+      url2 = `/storage/v1/b/${bucket.name}/o/${encodeURIComponent(file.name)}${url2}`;
+    } else if (this.parent instanceof Bucket) {
+      const bucket = this.parent;
+      url2 = `/storage/v1/b/${bucket.name}${url2}`;
+    }
+    this.storageTransport.makeRequest({
+      method: "GET",
+      url: url2,
+      queryParameters: query
+    }, (err, data, resp) => {
+      if (err) {
+        callback(err, null, resp);
+        return;
+      }
+      let results;
+      if (data?.items) {
+        results = data?.items.map(this.makeAclObject_);
+      } else {
+        results = this.makeAclObject_(data);
+      }
+      callback(null, results, resp);
+    }).catch((err) => callback(err));
+  }
+  /**
+   * @typedef {array} UpdateAclResponse
+   * @property {object} 0 The updated Acl Objects.
+   * @property {object} 1 The full API response.
+   */
+  /**
+   * @callback UpdateAclCallback
+   * @param {?Error} err Request error, if any.
+   * @param {object} acl The updated Acl Objects.
+   * @param {object} apiResponse The full API response.
+   */
+  /**
+   * Update access controls on a {@link Bucket} or {@link File}.
+   *
+   * See {@link https://cloud.google.com/storage/docs/json_api/v1/bucketAccessControls/update| BucketAccessControls: update API Documentation}
+   * See {@link https://cloud.google.com/storage/docs/json_api/v1/objectAccessControls/update| ObjectAccessControls: update API Documentation}
+   *
+   * @param {object} options Configuration options.
+   * @param {string} options.entity Whose permissions will be updated.
+   * @param {string} options.role Permissions allowed for the defined entity.
+   *     See {@link Storage.acl}.
+   * @param {number} [options.generation] **File Objects Only** Select a specific
+   *     revision of this file (as opposed to the latest version, the default).
+   * @param {string} [options.userProject] The ID of the project which will be
+   *     billed for the request.
+   * @param {UpdateAclCallback} [callback] Callback function.
+   * @returns {Promise<UpdateAclResponse>}
+   *
+   * @example
+   * ```
+   * const storage = require('@google-cloud/storage')();
+   * const myBucket = storage.bucket('my-bucket');
+   * const myFile = myBucket.file('my-file');
+   *
+   * const options = {
+   *   entity: 'user-useremail@example.com',
+   *   role: gcs.acl.WRITER_ROLE
+   * };
+   *
+   * myBucket.acl.update(options, function(err, aclObject, apiResponse) {});
+   *
+   * //-
+   * // For file ACL operations, you can also specify a `generation` property.
+   * //-
+   * myFile.acl.update({
+   *   entity: 'user-useremail@example.com',
+   *   role: gcs.acl.WRITER_ROLE,
+   *   generation: 1
+   * }, function(err, aclObject, apiResponse) {});
+   *
+   * //-
+   * // If the callback is omitted, we'll return a Promise.
+   * //-
+   * myFile.acl.update(options).then(function(data) {
+   *   const aclObject = data[0];
+   *   const apiResponse = data[1];
+   * });
+   * ```
+   */
+  update(options, callback) {
+    const query = {};
+    if (options.generation) {
+      query.generation = options.generation;
+    }
+    if (options.userProject) {
+      query.userProject = options.userProject;
+    }
+    let url2 = `${this.pathPrefix}/${encodeURIComponent(options.entity)}`;
+    if (this.parent instanceof File4) {
+      const file = this.parent;
+      const bucket = file.parent;
+      url2 = `/storage/v1/b/${bucket.name}/o/${encodeURIComponent(file.name)}${url2}`;
+    } else if (this.parent instanceof Bucket) {
+      const bucket = this.parent;
+      url2 = `/storage/v1/b/${bucket.name}${url2}`;
+    }
+    this.storageTransport.makeRequest({
+      method: "PUT",
+      url: url2,
+      queryParameters: query,
+      body: JSON.stringify({
+        role: options.role.toUpperCase()
+      })
+    }, (err, data, resp) => {
+      if (err) {
+        callback(err, null, resp);
+        return;
+      }
+      callback(null, this.makeAclObject_(data), data);
+    }).catch((err) => callback(err));
+  }
+  /**
+   * Transform API responses to a consistent object format.
+   *
+   * @private
+   */
+  makeAclObject_(accessControlObject) {
+    const obj = {
+      entity: accessControlObject.entity,
+      role: accessControlObject.role
+    };
+    if (accessControlObject.projectTeam) {
+      obj.projectTeam = accessControlObject.projectTeam;
+    }
+    return obj;
+  }
+};
+(0, import_promisify3.promisifyAll)(Acl, {
+  exclude: ["request"]
+});
+
 // node_modules/@google-cloud/storage/build/esm/src/iam.js
-var import_promisify4 = __toESM(require_src8(), 1);
+var import_promisify4 = __toESM(require_src2(), 1);
 var IAMExceptionMessages;
 (function(IAMExceptionMessages2) {
   IAMExceptionMessages2["POLICY_OBJECT_REQUIRED"] = "A policy object is required.";
   IAMExceptionMessages2["PERMISSIONS_REQUIRED"] = "Permissions are required.";
 })(IAMExceptionMessages || (IAMExceptionMessages = {}));
 var Iam = class {
+  bucket;
+  storageTransport;
   constructor(bucket) {
-    this.request_ = bucket.request.bind(bucket);
-    this.resourceId_ = "buckets/" + bucket.getId();
+    this.bucket = bucket;
+    this.storageTransport = bucket.storageTransport;
   }
   /**
    * @typedef {object} GetPolicyOptions Requested options for IAM#getPolicy().
@@ -50737,10 +50073,19 @@ var Iam = class {
     if (options.requestedPolicyVersion !== null && options.requestedPolicyVersion !== void 0) {
       qs.optionsRequestedPolicyVersion = options.requestedPolicyVersion;
     }
-    this.request_({
-      uri: "/iam",
-      qs
-    }, cb);
+    this.storageTransport.makeRequest({
+      method: "GET",
+      url: `/storage/v1/b/${this.bucket.name}/iam`,
+      queryParameters: qs
+    }, (err, data, resp) => {
+      if (err) {
+        cb(err);
+        return;
+      }
+      cb(null, data, resp);
+    }).catch((err) => {
+      callback(err);
+    });
   }
   /**
    * Set the IAM policy.
@@ -50799,15 +50144,20 @@ var Iam = class {
     if (policy.etag === void 0) {
       maxRetries = 0;
     }
-    this.request_({
+    this.storageTransport.makeRequest({
       method: "PUT",
-      uri: "/iam",
+      url: `/storage/v1/b/${this.bucket.name}/iam`,
       maxRetries,
-      json: Object.assign({
-        resourceId: this.resourceId_
-      }, policy),
-      qs: options
-    }, cb);
+      body: JSON.stringify(policy),
+      headers: { "Content-Type": "application/json" },
+      queryParameters: options
+    }, (err, data, resp) => {
+      if (err) {
+        cb(err);
+        return;
+      }
+      cb(null, data, resp);
+    }).catch((err) => cb(err));
   }
   /**
    * Test a set of permissions for a resource.
@@ -50870,31 +50220,34 @@ var Iam = class {
     }
     const { options, callback: cb } = normalize(optionsOrCallback, callback);
     const permissionsArray = Array.isArray(permissions) ? permissions : [permissions];
-    const req = Object.assign({
+    const req = {
       permissions: permissionsArray
-    }, options);
-    this.request_({
-      uri: "/iam/testPermissions",
-      qs: req,
-      useQuerystring: true
-    }, (err, resp) => {
+    };
+    if (options.userProject) {
+      req.userProject = options.userProject;
+    }
+    this.storageTransport.makeRequest({
+      method: "GET",
+      url: `/storage/v1/b/${this.bucket.name}/iam/testPermissions`,
+      queryParameters: req
+    }, (err, data, resp) => {
       if (err) {
         cb(err, null, resp);
         return;
       }
-      const availablePermissions = Array.isArray(resp.permissions) ? resp.permissions : [];
+      const availablePermissions = Array.isArray(data?.permissions) ? data?.permissions : [];
       const permissionsHash = permissionsArray.reduce((acc, permission) => {
         acc[permission] = availablePermissions.indexOf(permission) > -1;
         return acc;
       }, {});
       cb(null, permissionsHash, resp);
-    });
+    }).catch((err) => cb(err));
   }
 };
 (0, import_promisify4.promisifyAll)(Iam);
 
 // node_modules/@google-cloud/storage/build/esm/src/notification.js
-var import_promisify5 = __toESM(require_src8(), 1);
+var import_promisify5 = __toESM(require_src2(), 1);
 var Notification = class extends ServiceObject {
   constructor(bucket, id) {
     const requestQueryObject = {};
@@ -50980,7 +50333,7 @@ var Notification = class extends ServiceObject {
        */
       delete: {
         reqOpts: {
-          qs: requestQueryObject
+          queryParameters: requestQueryObject
         }
       },
       /**
@@ -51019,7 +50372,7 @@ var Notification = class extends ServiceObject {
        */
       get: {
         reqOpts: {
-          qs: requestQueryObject
+          queryParameters: requestQueryObject
         }
       },
       /**
@@ -51057,7 +50410,7 @@ var Notification = class extends ServiceObject {
        */
       getMetadata: {
         reqOpts: {
-          qs: requestQueryObject
+          queryParameters: requestQueryObject
         }
       },
       /**
@@ -51096,6 +50449,7 @@ var Notification = class extends ServiceObject {
       exists: true
     };
     super({
+      storageTransport: bucket.storage.storageTransport,
       parent: bucket,
       baseUrl: "/notificationConfigs",
       id: id.toString(),
@@ -51110,6 +50464,9 @@ var Notification = class extends ServiceObject {
 var import_stream7 = require("stream");
 var import_url = require("url");
 var ComposeCleanupError = class extends Error {
+  errors;
+  newFile;
+  apiResponse;
   constructor(message, errors, newFile, apiResponse) {
     super(message);
     this.name = "ComposeCleanupError";
@@ -51137,27 +50494,53 @@ var BucketExceptionMessages;
   BucketExceptionMessages2["SPECIFY_FILE_NAME"] = "A file name must be specified.";
   BucketExceptionMessages2["METAGENERATION_NOT_PROVIDED"] = "A metageneration must be provided.";
   BucketExceptionMessages2["SUPPLY_NOTIFICATION_ID"] = "You must supply a notification ID.";
+  BucketExceptionMessages2["INVALID_CHANNEL_RESPONSE"] = "Response data was null";
 })(BucketExceptionMessages || (BucketExceptionMessages = {}));
 var Bucket = class _Bucket extends ServiceObject {
+  name;
+  /**
+   * A reference to the {@link Storage} associated with this {@link Bucket}
+   * instance.
+   * @name Bucket#storage
+   * @type {Storage}
+   */
+  storage;
+  /**
+   * A user project to apply to each request from this bucket.
+   * @name Bucket#userProject
+   * @type {string}
+   */
+  userProject;
+  acl;
+  iam;
+  crc32cGenerator;
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   getFilesStream(query) {
     return new import_stream7.Readable();
   }
+  signer;
+  instanceRetryValue;
+  instancePreconditionOpts;
+  /**
+   * Indicates whether this Bucket object is a placeholder for an item
+   * that the API failed to retrieve (unreachable) due to partial failure.
+   * Consumers must check this flag before accessing other properties.
+   */
+  unreachable = false;
   constructor(storage, name, options) {
-    var _a2, _b, _c, _d;
     options = options || {};
     name = name.replace(/^gs:\/\//, "").replace(/\/+$/, "");
     const requestQueryObject = {};
-    if ((_a2 = options === null || options === void 0 ? void 0 : options.preconditionOpts) === null || _a2 === void 0 ? void 0 : _a2.ifGenerationMatch) {
+    if (options?.preconditionOpts?.ifGenerationMatch) {
       requestQueryObject.ifGenerationMatch = options.preconditionOpts.ifGenerationMatch;
     }
-    if ((_b = options === null || options === void 0 ? void 0 : options.preconditionOpts) === null || _b === void 0 ? void 0 : _b.ifGenerationNotMatch) {
+    if (options?.preconditionOpts?.ifGenerationNotMatch) {
       requestQueryObject.ifGenerationNotMatch = options.preconditionOpts.ifGenerationNotMatch;
     }
-    if ((_c = options === null || options === void 0 ? void 0 : options.preconditionOpts) === null || _c === void 0 ? void 0 : _c.ifMetagenerationMatch) {
+    if (options?.preconditionOpts?.ifMetagenerationMatch) {
       requestQueryObject.ifMetagenerationMatch = options.preconditionOpts.ifMetagenerationMatch;
     }
-    if ((_d = options === null || options === void 0 ? void 0 : options.preconditionOpts) === null || _d === void 0 ? void 0 : _d.ifMetagenerationNotMatch) {
+    if (options?.preconditionOpts?.ifMetagenerationNotMatch) {
       requestQueryObject.ifMetagenerationNotMatch = options.preconditionOpts.ifMetagenerationNotMatch;
     }
     const userProject = options.userProject;
@@ -51195,7 +50578,7 @@ var Bucket = class _Bucket extends ServiceObject {
        */
       create: {
         reqOpts: {
-          qs: requestQueryObject
+          queryParameters: requestQueryObject
         }
       },
       /**
@@ -51249,7 +50632,7 @@ var Bucket = class _Bucket extends ServiceObject {
        */
       delete: {
         reqOpts: {
-          qs: requestQueryObject
+          queryParameters: requestQueryObject
         }
       },
       /**
@@ -51294,7 +50677,7 @@ var Bucket = class _Bucket extends ServiceObject {
        */
       exists: {
         reqOpts: {
-          qs: requestQueryObject
+          queryParameters: requestQueryObject
         }
       },
       /**
@@ -51353,7 +50736,7 @@ var Bucket = class _Bucket extends ServiceObject {
        */
       get: {
         reqOpts: {
-          qs: requestQueryObject
+          queryParameters: requestQueryObject
         }
       },
       /**
@@ -51409,7 +50792,7 @@ var Bucket = class _Bucket extends ServiceObject {
        */
       getMetadata: {
         reqOpts: {
-          qs: requestQueryObject
+          queryParameters: requestQueryObject
         }
       },
       /**
@@ -51519,34 +50902,36 @@ var Bucket = class _Bucket extends ServiceObject {
        */
       setMetadata: {
         reqOpts: {
-          qs: requestQueryObject
+          queryParameters: requestQueryObject
         }
       }
     };
     super({
+      storageTransport: storage.storageTransport,
       parent: storage,
-      baseUrl: "/b",
+      baseUrl: "/storage/v1/b",
       id: name,
       createMethod: storage.createBucket.bind(storage),
       methods
     });
-    this.unreachable = false;
     this.name = name;
     this.storage = storage;
     this.userProject = options.userProject;
     this.acl = new Acl({
-      request: this.request.bind(this),
+      parent: this,
+      storageTransport: this.storageTransport,
       pathPrefix: "/acl"
     });
     this.acl.default = new Acl({
-      request: this.request.bind(this),
+      parent: this,
+      storageTransport: this.storageTransport,
       pathPrefix: "/defaultObjectAcl"
     });
     this.crc32cGenerator = options.crc32cGenerator || this.storage.crc32cGenerator;
     this.iam = new Iam(this);
     this.getFilesStream = import_paginator.paginator.streamify("getFiles");
     this.instanceRetryValue = storage.retryOptions.autoRetry;
-    this.instancePreconditionOpts = options === null || options === void 0 ? void 0 : options.preconditionOpts;
+    this.instancePreconditionOpts = options?.preconditionOpts;
   }
   /**
    * The bucket's Cloud Storage URI (`gs://`)
@@ -51758,13 +51143,12 @@ var Bucket = class _Bucket extends ServiceObject {
       this.setMetadata({ lifecycle: { rule: rules } }, options, callback);
       return;
     }
-    void this.getMetadata((err, metadata) => {
-      var _a2, _b;
+    this.getMetadata((err, metadata) => {
       if (err) {
         callback(err);
         return;
       }
-      const currentLifecycleRules = Array.isArray((_a2 = metadata.lifecycle) === null || _a2 === void 0 ? void 0 : _a2.rule) ? (_b = metadata.lifecycle) === null || _b === void 0 ? void 0 : _b.rule : [];
+      const currentLifecycleRules = Array.isArray(metadata?.lifecycle?.rule) ? metadata.lifecycle?.rule : [];
       this.setMetadata({
         lifecycle: { rule: currentLifecycleRules.concat(rules) }
       }, options, callback);
@@ -51878,7 +51262,6 @@ var Bucket = class _Bucket extends ServiceObject {
     const destinationFile = convertToFile(destination);
     callback = callback || util.noop;
     void (async () => {
-      var _a2;
       try {
         if (!destinationFile.metadata.contentType) {
           const mime = await getMime();
@@ -51888,7 +51271,7 @@ var Bucket = class _Bucket extends ServiceObject {
           }
         }
         let maxRetries = this.storage.retryOptions.maxRetries;
-        if (((_a2 = destinationFile === null || destinationFile === void 0 ? void 0 : destinationFile.instancePreconditionOpts) === null || _a2 === void 0 ? void 0 : _a2.ifGenerationMatch) === void 0 && options.ifGenerationMatch === void 0 && this.storage.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryConditional || this.storage.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryNever) {
+        if (destinationFile?.instancePreconditionOpts?.ifGenerationMatch === void 0 && options.ifGenerationMatch === void 0 && this.storage.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryConditional || this.storage.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryNever) {
           maxRetries = 0;
         }
         const deleteSourceObjects = options.deleteSourceObjects;
@@ -51897,49 +51280,20 @@ var Bucket = class _Bucket extends ServiceObject {
         if (requestQueryObject.ifGenerationMatch === void 0) {
           Object.assign(requestQueryObject, destinationFile.instancePreconditionOpts, requestQueryObject);
         }
-        destinationFile.request({
-          method: "POST",
-          uri: "/compose",
-          maxRetries,
-          json: {
-            destination: {
-              contentType: destinationFile.metadata.contentType,
-              contentEncoding: destinationFile.metadata.contentEncoding,
-              contexts: requestQueryObject.contexts || destinationFile.metadata.contexts
-            },
-            sourceObjects: sources.map((source) => {
-              var _a3, _b;
-              const sourceObject = {
-                name: source.name
-              };
-              const generation = (_a3 = source.generation) !== null && _a3 !== void 0 ? _a3 : (_b = source.metadata) === null || _b === void 0 ? void 0 : _b.generation;
-              if (generation !== void 0) {
-                sourceObject.generation = parseInt(generation.toString());
-              }
-              return sourceObject;
-            })
-          },
-          qs: requestQueryObject
-        }, (err, resp) => {
-          this.storage.retryOptions.autoRetry = this.instanceRetryValue;
-          if (err) {
-            callback(err, null, resp);
-            return;
-          }
-          if (deleteSourceObjects) {
-            const deletePromises = sources.map((source) => {
-              var _a3, _b;
-              const deleteOptions = {
-                ignoreNotFound: true,
-                userProject: options.userProject
-              };
-              const generation = (_a3 = source.generation) !== null && _a3 !== void 0 ? _a3 : (_b = source.metadata) === null || _b === void 0 ? void 0 : _b.generation;
-              if (generation !== void 0) {
-                deleteOptions.ifGenerationMatch = generation;
-              }
-              return source.delete(deleteOptions).catch((deleteErr) => deleteErr);
-            });
-            void (async () => {
+        const cleanupSourceObjects = (resp) => {
+          (async () => {
+            try {
+              const deletePromises = sources.map((source) => {
+                const deleteOptions = {
+                  ignoreNotFound: true,
+                  userProject: options.userProject
+                };
+                const generation = source.generation ?? source.metadata?.generation;
+                if (generation !== void 0) {
+                  deleteOptions.ifGenerationMatch = parseInt(generation.toString());
+                }
+                return source.delete(deleteOptions).catch((deleteErr) => deleteErr);
+              });
               const results = await Promise.all(deletePromises);
               const errors = results.filter((res) => res instanceof Error);
               if (errors.length > 0) {
@@ -51948,11 +51302,48 @@ var Bucket = class _Bucket extends ServiceObject {
                 return;
               }
               callback(null, destinationFile, resp);
-            })();
+            } catch (cleanupErr) {
+              callback(cleanupErr, destinationFile, resp);
+            }
+          })();
+        };
+        destinationFile.storageTransport.makeRequest({
+          method: "POST",
+          url: `/storage/v1/b/${this.name}/o/${encodeURIComponent(destinationFile.name)}/compose`,
+          maxRetries,
+          body: JSON.stringify({
+            destination: {
+              contentType: destinationFile.metadata.contentType,
+              contentEncoding: destinationFile.metadata.contentEncoding,
+              contexts: requestQueryObject.contexts || destinationFile.metadata.contexts
+            },
+            sourceObjects: sources.map((source) => {
+              const sourceObject = {
+                name: source.name
+              };
+              const generation = source.generation ?? source.metadata?.generation;
+              if (generation !== void 0) {
+                sourceObject.generation = parseInt(generation.toString());
+              }
+              return sourceObject;
+            })
+          }),
+          headers: {
+            "Content-Type": "application/json"
+          },
+          queryParameters: requestQueryObject
+        }, (err, resp) => {
+          this.storage.retryOptions.autoRetry = this.instanceRetryValue;
+          if (err) {
+            callback(err, null, resp);
+            return;
+          }
+          if (deleteSourceObjects) {
+            cleanupSourceObjects(resp);
           } else {
             callback(null, destinationFile, resp);
           }
-        });
+        })?.catch((err) => callback(err, null, null));
       } catch (err) {
         callback(err, null, null);
       }
@@ -52059,24 +51450,28 @@ var Bucket = class _Bucket extends ServiceObject {
     } else if (optionsOrCallback) {
       options = optionsOrCallback;
     }
-    this.request({
+    this.storageTransport.makeRequest({
       method: "POST",
-      uri: "/o/watch",
-      json: Object.assign({
+      url: `${this.baseUrl}/${this.name}/o/watch`,
+      body: JSON.stringify(Object.assign({
         id,
         type: "web_hook"
-      }, config),
-      qs: options
-    }, (err, apiResponse) => {
+      }, config)),
+      queryParameters: options
+    }, (err, data, resp) => {
       if (err) {
-        callback(err, null, apiResponse);
+        callback(err, null, resp);
         return;
       }
-      const resourceId = apiResponse.resourceId;
-      const channel = this.storage.channel(id, resourceId);
-      channel.metadata = apiResponse;
-      callback(null, channel, apiResponse);
-    });
+      if (data && data.resourceId) {
+        const resourceId = data.resourceId;
+        const channel = this.storage.channel(id, resourceId);
+        channel.metadata = data;
+        callback(null, channel, resp);
+        return;
+      }
+      callback(new Error(BucketExceptionMessages.INVALID_CHANNEL_RESPONSE), null, resp);
+    }).catch((err) => callback(err, null, null));
   }
   /**
    * Metadata to set for the Notification.
@@ -52198,7 +51593,7 @@ var Bucket = class _Bucket extends ServiceObject {
     }
     const body = Object.assign({ topic }, options);
     if (body.topic.indexOf("projects") !== 0) {
-      body.topic = "projects/{{projectId}}/topics/" + body.topic;
+      body.topic = `projects/${this.storage.projectId}/topics/` + body.topic;
     }
     body.topic = `//pubsub.${this.storage.universeDomain}/` + body.topic;
     if (!body.payloadFormat) {
@@ -52209,22 +51604,24 @@ var Bucket = class _Bucket extends ServiceObject {
       query.userProject = body.userProject;
       delete body.userProject;
     }
-    this.request({
+    this.storageTransport.makeRequest({
       method: "POST",
-      uri: "/notificationConfigs",
-      json: convertObjKeysToSnakeCase(body),
-      qs: query,
-      maxRetries: 0
-      //explicitly set this value since this is a non-idempotent function
-    }, (err, apiResponse) => {
+      url: `${this.baseUrl}/${this.name}/notificationConfigs`,
+      body: JSON.stringify(convertObjKeysToSnakeCase(body)),
+      queryParameters: query,
+      retry: false,
+      headers: {
+        "Content-Type": "application/json"
+      }
+    }, (err, data, resp) => {
       if (err) {
-        callback(err, null, apiResponse);
+        callback(err, null, resp);
         return;
       }
-      const notification = this.notification(apiResponse.id);
-      notification.metadata = apiResponse;
-      callback(null, notification, apiResponse);
-    });
+      const notification = this.notification(data.id);
+      notification.metadata = data;
+      callback(null, notification, resp);
+    }).catch((err) => callback(err, null, null));
   }
   /**
    * @typedef {object} DeleteFilesOptions Query object. See {@link Bucket#getFiles}
@@ -52324,7 +51721,7 @@ var Bucket = class _Bucket extends ServiceObject {
         errors.push(err);
       });
     };
-    void (async () => {
+    (async () => {
       try {
         let promises3 = [];
         const pLimit = await getPLimit();
@@ -52423,7 +51820,7 @@ var Bucket = class _Bucket extends ServiceObject {
         nullLabelMap2[labelKey] = null;
         return nullLabelMap2;
       }, {});
-      if ((options === null || options === void 0 ? void 0 : options.ifMetagenerationMatch) !== void 0) {
+      if (options?.ifMetagenerationMatch !== void 0) {
         this.setLabels(nullLabelMap, options, callback);
       } else {
         this.setLabels(nullLabelMap, callback);
@@ -52568,13 +51965,13 @@ var Bucket = class _Bucket extends ServiceObject {
       logBucket = config.bucket;
     }
     const options = {};
-    if (config === null || config === void 0 ? void 0 : config.ifMetagenerationMatch) {
+    if (config?.ifMetagenerationMatch) {
       options.ifMetagenerationMatch = config.ifMetagenerationMatch;
     }
-    if (config === null || config === void 0 ? void 0 : config.ifMetagenerationNotMatch) {
+    if (config?.ifMetagenerationNotMatch) {
       options.ifMetagenerationNotMatch = config.ifMetagenerationNotMatch;
     }
-    void (async () => {
+    (async () => {
       try {
         const [policy] = await this.iam.getPolicy();
         policy.bindings.push({
@@ -52933,15 +52330,15 @@ var Bucket = class _Bucket extends ServiceObject {
     if (query.fields && query.autoPaginate && !query.fields.includes("nextPageToken")) {
       query.fields = `${query.fields},nextPageToken`;
     }
-    this.request({
-      uri: "/o",
-      qs: query
-    }, (err, resp) => {
+    this.storageTransport.makeRequest({
+      url: `${this.baseUrl}/${this.name}/o`,
+      queryParameters: query
+    }, (err, data, resp) => {
       if (err) {
         callback(err, null, null, resp);
         return;
       }
-      const itemsArray = resp.items ? resp.items : [];
+      const itemsArray = data?.items ?? [];
       const files = itemsArray.map((file) => {
         const options = {};
         if (query.fields) {
@@ -52959,13 +52356,13 @@ var Bucket = class _Bucket extends ServiceObject {
         return fileInstance;
       });
       let nextQuery = null;
-      if (resp.nextPageToken) {
+      if (data?.nextPageToken) {
         nextQuery = Object.assign({}, query, {
-          pageToken: resp.nextPageToken
+          pageToken: data.nextPageToken
         });
       }
       callback(null, files, nextQuery, resp);
-    });
+    }).catch((err) => callback(err));
   }
   /**
    * @deprecated
@@ -53031,7 +52428,7 @@ var Bucket = class _Bucket extends ServiceObject {
         callback(err, null);
         return;
       }
-      callback(null, (metadata === null || metadata === void 0 ? void 0 : metadata.labels) || {});
+      callback(null, metadata?.labels || {});
     });
   }
   /**
@@ -53094,22 +52491,22 @@ var Bucket = class _Bucket extends ServiceObject {
     } else if (optionsOrCallback) {
       options = optionsOrCallback;
     }
-    this.request({
-      uri: "/notificationConfigs",
-      qs: options
-    }, (err, resp) => {
+    this.storageTransport.makeRequest({
+      url: `${this.baseUrl}/${this.name}/notificationConfigs`,
+      queryParameters: options
+    }, (err, data, resp) => {
       if (err) {
         callback(err, null, resp);
         return;
       }
-      const itemsArray = resp.items ? resp.items : [];
+      const itemsArray = data?.items ?? [];
       const notifications = itemsArray.map((notification) => {
         const notificationInstance = this.notification(notification.id);
         notificationInstance.metadata = notification;
         return notificationInstance;
       });
       callback(null, notifications, resp);
-    });
+    }).catch((err) => callback(err, null, null));
   }
   /**
    * @typedef {array} GetSignedUrlResponse
@@ -53127,7 +52524,11 @@ var Bucket = class _Bucket extends ServiceObject {
    *     given is passed to `new Date()`.
    *     Note: 'v4' supports maximum duration of 7 days (604800 seconds) from now.
    * @property {string} [version='v2'] The signing version to use, either
-   *     'v2' or 'v4'.
+   *     'v2' or 'v4'. Warning: The legacy V2 signing process isn't considered
+   *     secure and lacks the security protections of V4 signing. For stronger
+   *     security, use the
+   *     {@link https://cloud.google.com/storage/docs/access-control/signed-urls| V4 signing process}
+   *     instead and migrate any existing V2 signed URL workflows to V4.
    * @property {boolean} [virtualHostedStyle=false] Use virtual hosted-style
    *     URLs ('https://mybucket.storage.googleapis.com/...') instead of path-style
    *     ('https://storage.googleapis.com/mybucket/...'). Virtual hosted-style URLs
@@ -53150,10 +52551,20 @@ var Bucket = class _Bucket extends ServiceObject {
    *       delimit multi-valued headers using a single `,` as well, or
    *       else the server will report a mismatched signature.
    * @property {object} [queryParams] Additional query parameters to include
-   *     in the signed URL.
+   *     in the signed URL. Warning: The legacy V2 signing process isn't
+   *     considered secure and lacks the security protections of V4 signing.
+   *     For stronger security, use the
+   *     {@link https://cloud.google.com/storage/docs/access-control/signed-urls| V4 signing process}
+   *     instead and migrate any existing V2 signed URL workflows to V4.
    */
   /**
    * Get a signed URL to allow limited time access to a bucket.
+   *
+   * Warning: This method defaults to the legacy V2 signing process (`'v2'`),
+   * which isn't considered secure and lacks the security protections of V4
+   * signing. For stronger security, use the
+   * {@link https://cloud.google.com/storage/docs/access-control/signed-urls| V4 signing process}
+   * instead and migrate any existing V2 signed URL workflows to V4.
    *
    * In Google Cloud Platform environments, such as Cloud Functions and App
    * Engine, you usually don't provide a `keyFilename` or `credentials` during
@@ -53174,7 +52585,11 @@ var Bucket = class _Bucket extends ServiceObject {
    *     given is passed to `new Date()`.
    *     Note: 'v4' supports maximum duration of 7 days (604800 seconds) from now.
    * @param {string} [config.version='v2'] The signing version to use, either
-   *     'v2' or 'v4'.
+   *     'v2' or 'v4'. Warning: The legacy V2 signing process isn't considered
+   *     secure and lacks the security protections of V4 signing. For stronger
+   *     security, use the
+   *     {@link https://cloud.google.com/storage/docs/access-control/signed-urls| V4 signing process}
+   *     instead and migrate any existing V2 signed URL workflows to V4.
    * @param {boolean} [config.virtualHostedStyle=false] Use virtual hosted-style
    *     URLs ('https://mybucket.storage.googleapis.com/...') instead of path-style
    *     ('https://storage.googleapis.com/mybucket/...'). Virtual hosted-style URLs
@@ -53196,8 +52611,12 @@ var Bucket = class _Bucket extends ServiceObject {
    *       no space. Requests made using the signed URL will need to
    *       delimit multi-valued headers using a single `,` as well, or
    *       else the server will report a mismatched signature.
-   * @property {object} [config.queryParams] Additional query parameters to include
-   *     in the signed URL.
+   * @property {object} [config.queryParams] Additional query parameters to
+   *     include in the signed URL. Warning: The legacy V2 signing process isn't
+   *     considered secure and lacks the security protections of V4 signing.
+   *     For stronger security, use the
+   *     {@link https://cloud.google.com/storage/docs/access-control/signed-urls| V4 signing process}
+   *     instead and migrate any existing V2 signed URL workflows to V4.
    * @param {GetSignedUrlCallback} [callback] Callback function.
    * @returns {Promise<GetSignedUrlResponse>}
    *
@@ -53250,7 +52669,7 @@ var Bucket = class _Bucket extends ServiceObject {
       signingEndpoint: cfg.signingEndpoint
     };
     if (!this.signer) {
-      this.signer = new URLSigner(this.storage.authClient, this, void 0, this.storage);
+      this.signer = new URLSigner(this.storage.storageTransport.authClient, this, void 0, this.storage);
     }
     void this.signer.getSignedUrl(signConfig).then((signedUrl) => callback(null, signedUrl), callback);
   }
@@ -53292,13 +52711,13 @@ var Bucket = class _Bucket extends ServiceObject {
     if (metatype !== "number" && metatype !== "string") {
       throw new Error(BucketExceptionMessages.METAGENERATION_NOT_PROVIDED);
     }
-    this.request({
+    this.storageTransport.makeRequest({
       method: "POST",
-      uri: "/lockRetentionPolicy",
-      qs: {
+      url: `${this.baseUrl}/${this.name}/lockRetentionPolicy`,
+      queryParameters: {
         ifMetagenerationMatch: metageneration
       }
-    }, callback);
+    }, callback).catch((err) => callback(err));
   }
   /**
    * @typedef {object} RestoreOptions Options for Bucket#restore(). See an
@@ -53312,12 +52731,12 @@ var Bucket = class _Bucket extends ServiceObject {
    * @returns {Promise<Bucket>}
    */
   async restore(options) {
-    const [bucket] = await this.request({
+    const response = await this.storageTransport.makeRequest({
       method: "POST",
-      uri: "/restore",
-      qs: options
+      url: `${this.baseUrl}/${this.name}/restore`,
+      queryParameters: options
     });
-    return bucket;
+    return response.data;
   }
   /**
    * @typedef {array} MakeBucketPrivateResponse
@@ -53421,7 +52840,6 @@ var Bucket = class _Bucket extends ServiceObject {
    * ```
    */
   makePrivate(optionsOrCallback, callback) {
-    var _a2, _b, _c, _d;
     const options = typeof optionsOrCallback === "object" ? optionsOrCallback : {};
     callback = typeof optionsOrCallback === "function" ? optionsOrCallback : callback;
     options.private = true;
@@ -53431,16 +52849,16 @@ var Bucket = class _Bucket extends ServiceObject {
     if (options.userProject) {
       query.userProject = options.userProject;
     }
-    if ((_a2 = options.preconditionOpts) === null || _a2 === void 0 ? void 0 : _a2.ifGenerationMatch) {
+    if (options.preconditionOpts?.ifGenerationMatch) {
       query.ifGenerationMatch = options.preconditionOpts.ifGenerationMatch;
     }
-    if ((_b = options.preconditionOpts) === null || _b === void 0 ? void 0 : _b.ifGenerationNotMatch) {
+    if (options.preconditionOpts?.ifGenerationNotMatch) {
       query.ifGenerationNotMatch = options.preconditionOpts.ifGenerationNotMatch;
     }
-    if ((_c = options.preconditionOpts) === null || _c === void 0 ? void 0 : _c.ifMetagenerationMatch) {
+    if (options.preconditionOpts?.ifMetagenerationMatch) {
       query.ifMetagenerationMatch = options.preconditionOpts.ifMetagenerationMatch;
     }
-    if ((_d = options.preconditionOpts) === null || _d === void 0 ? void 0 : _d.ifMetagenerationNotMatch) {
+    if (options.preconditionOpts?.ifMetagenerationNotMatch) {
       query.ifMetagenerationNotMatch = options.preconditionOpts.ifMetagenerationNotMatch;
     }
     const metadata = { ...options.metadata, acl: null };
@@ -53631,20 +53049,6 @@ var Bucket = class _Bucket extends ServiceObject {
     this.setMetadata({
       retentionPolicy: null
     }, options, callback);
-  }
-  /**
-   * Makes request and applies userProject query parameter if necessary.
-   *
-   * @private
-   *
-   * @param {object} reqOpts - The request options.
-   * @param {function} callback - The callback function.
-   */
-  request(reqOpts, callback) {
-    if (this.userProject && (!reqOpts.qs || !reqOpts.qs.userProject)) {
-      reqOpts.qs = { ...reqOpts.qs, userProject: this.userProject };
-    }
-    return super.request(reqOpts, callback);
   }
   /**
    * @deprecated
@@ -53908,10 +53312,10 @@ var Bucket = class _Bucket extends ServiceObject {
       const methodConfig = this.methods[method];
       if (typeof methodConfig === "object") {
         if (typeof methodConfig.reqOpts === "object") {
-          Object.assign(methodConfig.reqOpts.qs, { userProject });
+          Object.assign(methodConfig.reqOpts.queryParameters, { userProject });
         } else {
           methodConfig.reqOpts = {
-            qs: { userProject }
+            queryParameters: { userProject }
           };
         }
       }
@@ -54172,15 +53576,17 @@ var Bucket = class _Bucket extends ServiceObject {
    * Example of uploading an encrypted file:
    */
   upload(pathString, optionsOrCallback, callback) {
-    var _a2, _b;
+    const persistentInvocationId = (0, import_crypto4.randomUUID)();
     const upload3 = (numberOfRetries) => {
       const returnValue = (0, import_async_retry3.default)(async (bail) => {
         await new Promise((resolve, reject) => {
-          var _a3, _b2;
-          if (numberOfRetries === 0 && ((_b2 = (_a3 = newFile === null || newFile === void 0 ? void 0 : newFile.storage) === null || _a3 === void 0 ? void 0 : _a3.retryOptions) === null || _b2 === void 0 ? void 0 : _b2.autoRetry)) {
+          if (numberOfRetries === 0 && newFile?.storage?.retryOptions?.autoRetry) {
             newFile.storage.retryOptions.autoRetry = false;
           }
-          const writable = newFile.createWriteStream(options);
+          const writable = newFile.createWriteStream({
+            ...options,
+            invocationId: persistentInvocationId
+          });
           if (options.onUploadProgress) {
             writable.on("progress", options.onUploadProgress);
           }
@@ -54231,7 +53637,7 @@ var Bucket = class _Bucket extends ServiceObject {
       metadata: {}
     }, options);
     let maxRetries = this.storage.retryOptions.maxRetries;
-    if (((_a2 = options === null || options === void 0 ? void 0 : options.preconditionOpts) === null || _a2 === void 0 ? void 0 : _a2.ifGenerationMatch) === void 0 && ((_b = this.instancePreconditionOpts) === null || _b === void 0 ? void 0 : _b.ifGenerationMatch) === void 0 && this.storage.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryConditional || this.storage.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryNever) {
+    if (options?.preconditionOpts?.ifGenerationMatch === void 0 && this.instancePreconditionOpts?.ifGenerationMatch === void 0 && this.storage.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryConditional || this.storage.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryNever) {
       maxRetries = 0;
     }
     let newFile;
@@ -54251,7 +53657,7 @@ var Bucket = class _Bucket extends ServiceObject {
         preconditionOpts: this.instancePreconditionOpts
       });
     }
-    return upload3(maxRetries);
+    upload3(maxRetries);
   }
   /**
    * @private
@@ -54334,8 +53740,7 @@ var Bucket = class _Bucket extends ServiceObject {
     return this.id;
   }
   disableAutoRetryConditionallyIdempotent_(coreOpts, methodType, localPreconditionOptions) {
-    var _a2, _b;
-    if (typeof coreOpts === "object" && ((_b = (_a2 = coreOpts === null || coreOpts === void 0 ? void 0 : coreOpts.reqOpts) === null || _a2 === void 0 ? void 0 : _a2.qs) === null || _b === void 0 ? void 0 : _b.ifMetagenerationMatch) === void 0 && (localPreconditionOptions === null || localPreconditionOptions === void 0 ? void 0 : localPreconditionOptions.ifMetagenerationMatch) === void 0 && (methodType === AvailableServiceObjectMethods.setMetadata || methodType === AvailableServiceObjectMethods.delete) && this.storage.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryConditional) {
+    if (typeof coreOpts === "object" && coreOpts?.reqOpts?.qs?.ifMetagenerationMatch === void 0 && localPreconditionOptions?.ifMetagenerationMatch === void 0 && this.instancePreconditionOpts?.ifMetagenerationMatch === void 0 && (methodType === AvailableServiceObjectMethods.setMetadata || methodType === AvailableServiceObjectMethods.delete) && this.storage.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryConditional) {
       this.storage.retryOptions.autoRetry = false;
     } else if (this.storage.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryNever) {
       this.storage.retryOptions.autoRetry = false;
@@ -54348,38 +53753,25 @@ import_paginator.paginator.extend(Bucket, "getFiles");
 });
 
 // node_modules/@google-cloud/storage/build/esm/src/channel.js
-var import_promisify7 = __toESM(require_src8(), 1);
+var import_promisify7 = __toESM(require_src2(), 1);
 var Channel = class extends ServiceObject {
   constructor(storage, id, resourceId) {
     const config = {
       parent: storage,
-      baseUrl: "/channels",
-      // An ID shouldn't be included in the API requests.
-      // RE:
-      // https://github.com/GoogleCloudPlatform/google-cloud-node/issues/1145
+      storageTransport: storage.storageTransport,
+      baseUrl: "/storage/v1/channels",
       id: "",
-      methods: {
-        // Only need `request`.
-      }
+      methods: {}
     };
     super(config);
     this.metadata.id = id;
     this.metadata.resourceId = resourceId;
   }
   /**
-   * @typedef {array} StopResponse
-   * @property {object} 0 The full API response.
-   */
-  /**
-   * @callback StopCallback
-   * @param {?Error} err Request error, if any.
-   * @param {object} apiResponse The full API response.
-   */
-  /**
    * Stop this channel.
    *
-   * @param {StopCallback} [callback] Callback function.
-   * @returns {Promise<StopResponse>}
+   * @param {StorageCallback} [callback] Callback function.
+   * @returns {Promise<{}>} A promise that resolves to an empty object when successful
    *
    * @example
    * ```
@@ -54402,23 +53794,38 @@ var Channel = class extends ServiceObject {
    */
   stop(callback) {
     callback = callback || util.noop;
-    this.request({
+    this.storageTransport.makeRequest({
       method: "POST",
-      uri: "/stop",
-      json: this.metadata
-    }, (err, apiResponse) => {
-      callback(err, apiResponse);
+      url: `${this.baseUrl}/stop`,
+      body: JSON.stringify(this.metadata),
+      headers: {
+        "Content-Type": "application/json"
+      },
+      responseType: "json"
+    }, (err, data, resp) => {
+      callback(err, resp);
+    }).catch((err) => {
+      callback(err);
     });
   }
 };
 (0, import_promisify7.promisifyAll)(Channel);
 
 // node_modules/@google-cloud/storage/build/esm/src/storage.js
-var import_package_json_helper3 = __toESM(require_package_json_helper(), 1);
+var import_package_json_helper4 = __toESM(require_package_json_helper(), 1);
 
 // node_modules/@google-cloud/storage/build/esm/src/hmacKey.js
-var import_promisify8 = __toESM(require_src8(), 1);
+var import_promisify8 = __toESM(require_src2(), 1);
 var HmacKey = class extends ServiceObject {
+  /**
+   * A reference to the {@link Storage} associated with this {@link HmacKey}
+   * instance.
+   * @name HmacKey#storage
+   * @type {Storage}
+   */
+  storage;
+  instanceRetryValue;
+  secret;
   /**
    * @typedef {object} HmacKeyOptions
    * @property {string} [projectId] The project ID of the project that owns
@@ -54682,9 +54089,10 @@ var HmacKey = class extends ServiceObject {
     };
     const projectId = options && options.projectId || storage.projectId;
     super({
+      storageTransport: storage.storageTransport,
       parent: storage,
       id: accessId,
-      baseUrl: `/projects/${projectId}/hmacKeys`,
+      baseUrl: `/storage/v1/projects/${projectId}/hmacKeys`,
       methods
     });
     this.storage = storage;
@@ -54713,7 +54121,306 @@ var HmacKey = class extends ServiceObject {
 (0, import_promisify8.promisifyAll)(HmacKey);
 
 // node_modules/@google-cloud/storage/build/esm/src/storage.js
-var import_google_auth_library4 = __toESM(require_src5(), 1);
+var import_google_auth_library4 = __toESM(require_src7(), 1);
+
+// node_modules/@google-cloud/storage/build/esm/src/storage-transport.js
+var import_google_auth_library3 = __toESM(require_src7(), 1);
+var import_package_json_helper3 = __toESM(require_package_json_helper(), 1);
+var StorageTransport = class {
+  authClient;
+  /**
+   * @private
+   * @internal
+   */
+  showCustomEndpointHint;
+  providedUserAgent;
+  packageJson;
+  retryOptions;
+  baseUrl;
+  timeout;
+  projectId;
+  useAuthWithCustomEndpoint;
+  gaxiosInstance;
+  sharedInterceptors;
+  universeDomain;
+  constructor(options) {
+    const configuredUniverse = normalizeUniverseDomain(options.universeDomain);
+    this.universeDomain = configuredUniverse || import_google_auth_library3.DEFAULT_UNIVERSE;
+    this.showCustomEndpointHint = options.showCustomEndpointHint !== void 0 ? options.showCustomEndpointHint : Boolean(!configuredUniverse && isCustomEndpoint(options.apiEndpoint, this.universeDomain));
+    this.gaxiosInstance = options.gaxiosInstance || new Gaxios();
+    this.sharedInterceptors = options.interceptors;
+    if (options.authClient instanceof import_google_auth_library3.GoogleAuth) {
+      this.authClient = options.authClient;
+    } else {
+      this.authClient = new import_google_auth_library3.GoogleAuth(buildGoogleAuthOptions({
+        ...options,
+        authClient: options.authClient
+      }, configuredUniverse));
+    }
+    this.providedUserAgent = options.userAgent;
+    this.packageJson = (0, import_package_json_helper3.getPackageJSON)();
+    this.retryOptions = {
+      ...options.retryOptions,
+      retryableErrorFn: options.retryOptions?.retryableErrorFn || RETRYABLE_ERR_FN_DEFAULT
+    };
+    this.baseUrl = options.baseUrl;
+    this.timeout = options.timeout;
+    this.projectId = options.projectId;
+    this.useAuthWithCustomEndpoint = options.useAuthWithCustomEndpoint;
+  }
+  async makeRequest(reqOpts, callback) {
+    await assertUniverseDomain(this.authClient, this.universeDomain, {
+      showCustomEndpointHint: this.showCustomEndpointHint
+    });
+    if (!this.projectId) {
+      this.projectId = reqOpts.projectId || await this.authClient.getProjectId();
+    }
+    if (reqOpts.queryParameters && "project" in reqOpts.queryParameters) {
+      reqOpts.queryParameters.project = this.projectId;
+    }
+    if (reqOpts.multipart && Array.isArray(reqOpts.multipart)) {
+      const boundary = "===============storage_multipart_boundary==";
+      const chunks = [];
+      for (const part of reqOpts.multipart) {
+        let contentType = "application/octet-stream";
+        if (part.headers) {
+          if (typeof part.headers.get === "function") {
+            contentType = part.headers.get("content-type") || contentType;
+          } else if (typeof part.headers === "object") {
+            const h2 = part.headers;
+            contentType = h2["Content-Type"] || h2["content-type"] || contentType;
+          }
+        }
+        chunks.push(Buffer.from(`--${boundary}\r
+Content-Type: ${contentType}\r
+\r
+`));
+        if (typeof part.content === "string") {
+          chunks.push(Buffer.from(part.content));
+        } else if (Buffer.isBuffer(part.content)) {
+          chunks.push(part.content);
+        } else if (part.content && typeof part.content.pipe === "function") {
+          const stream = part.content;
+          const streamChunks = [];
+          await new Promise((resolve, reject) => {
+            const onData = (chunk) => {
+              streamChunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+            };
+            const onEnd = () => {
+              cleanup();
+              resolve();
+            };
+            const onError = (err) => {
+              cleanup();
+              reject(err);
+            };
+            const cleanup = () => {
+              stream.removeListener("data", onData);
+              stream.removeListener("end", onEnd);
+              stream.removeListener("error", onError);
+            };
+            stream.on("data", onData);
+            stream.once("end", onEnd);
+            stream.once("error", onError);
+            if (typeof stream.resume === "function") {
+              stream.resume();
+            }
+          });
+          chunks.push(Buffer.concat(streamChunks));
+        }
+        chunks.push(Buffer.from("\r\n"));
+      }
+      chunks.push(Buffer.from(`--${boundary}--\r
+`));
+      reqOpts.headers = reqOpts.headers || {};
+      if (typeof reqOpts.headers.set === "function") {
+        reqOpts.headers.set("Content-Type", `multipart/related; boundary="${boundary}"`);
+      } else {
+        reqOpts.headers["Content-Type"] = `multipart/related; boundary="${boundary}"`;
+      }
+      reqOpts.body = Buffer.concat(chunks);
+      delete reqOpts.multipart;
+    }
+    const headers = this.#prepareHeaders(reqOpts);
+    const requestGaxiosInstance = reqOpts.interceptors ? new Gaxios() : this.gaxiosInstance;
+    if (this.sharedInterceptors) {
+      for (const inter of this.sharedInterceptors) {
+        if (!requestGaxiosInstance.interceptors.request.has(inter)) {
+          requestGaxiosInstance.interceptors.request.add(inter);
+        }
+      }
+    }
+    if (reqOpts.interceptors) {
+      for (const inter of reqOpts.interceptors) {
+        requestGaxiosInstance.interceptors.request.add(inter);
+      }
+    }
+    const urlString = reqOpts.url?.toString() || "";
+    const isAbsolute = this.#isValidUrl(urlString);
+    const normalizedUrl = !isAbsolute && !urlString.startsWith("/") ? `/${urlString}` : urlString;
+    const requestUrl = isAbsolute ? urlString : new URL(normalizedUrl, this.baseUrl).toString();
+    let hasEtagInBody = !!(reqOpts.body?.etag || reqOpts.data?.etag);
+    if (!hasEtagInBody && typeof reqOpts.body === "string" && reqOpts.body.includes('"etag"')) {
+      try {
+        const parsed = JSON.parse(reqOpts.body);
+        hasEtagInBody = Boolean(parsed && parsed.etag);
+      } catch {
+        hasEtagInBody = false;
+      }
+    }
+    const hasPrecondition = !!(this.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryAlways || reqOpts.hasPrecondition || reqOpts.queryParameters?.ifGenerationMatch !== void 0 || reqOpts.queryParameters?.ifMetagenerationMatch !== void 0 || reqOpts.queryParameters?.ifSourceGenerationMatch !== void 0 || hasEtagInBody);
+    const decorateError = (err) => {
+      if (err && typeof err === "object") {
+        err.code = err.response?.status || err.status || err.code;
+        if (err.response?.data?.error) {
+          const apiError = err.response.data.error;
+          if (typeof apiError === "string") {
+            err.message = apiError;
+          } else if (apiError && typeof apiError === "object") {
+            if (typeof apiError.message === "string") {
+              err.message = apiError.message;
+            } else if (apiError.message && typeof apiError.message === "object") {
+              err.message = apiError.message.error?.message || apiError.message.message || JSON.stringify(apiError.message);
+            }
+            if (apiError.errors)
+              err.errors = apiError.errors;
+          }
+        }
+      }
+      return err;
+    };
+    const isRetryDisabled = this.retryOptions.autoRetry === false || this.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryNever;
+    const maxRetries = isRetryDisabled ? 0 : reqOpts.maxRetries ?? this.retryOptions.maxRetries ?? 3;
+    try {
+      const requestPromise = this.authClient.request({
+        adapter: async (opts) => {
+          const urlHasParams = opts.url ? opts.url.toString() !== requestUrl : false;
+          const innerOpts = {
+            ...opts,
+            adapter: void 0,
+            params: urlHasParams ? void 0 : opts.params
+          };
+          return requestGaxiosInstance.request(innerOpts);
+        },
+        retryConfig: {
+          retry: maxRetries,
+          noResponseRetries: maxRetries,
+          maxRetryDelay: this.retryOptions.maxRetryDelay,
+          retryDelayMultiplier: this.retryOptions.retryDelayMultiplier,
+          totalTimeout: this.retryOptions.totalTimeout,
+          shouldRetry: (err) => !isRetryDisabled && !!this.retryOptions.retryableErrorFn?.(err)
+        },
+        ...reqOpts,
+        hasPrecondition,
+        // Pass flag to Gaxios / AuthClient options
+        params: reqOpts.queryParameters,
+        paramsSerializer: this.#paramsSerializer,
+        headers,
+        url: requestUrl,
+        timeout: this.timeout,
+        validateStatus: (status) => {
+          const isResumable = !!(reqOpts.queryParameters?.uploadType === "resumable" || reqOpts.url?.toString().includes("uploadType=resumable"));
+          return status >= 200 && status < 300 || isResumable && status === 308;
+        }
+      });
+      const decorateMetadata = (resp) => {
+        const data = resp.data;
+        const isPlainObject = (obj) => obj !== null && typeof obj === "object" && !(obj instanceof Buffer) && !(typeof obj.on === "function") && !Array.isArray(obj);
+        if (isPlainObject(data)) {
+          Object.defineProperties(data, {
+            headers: {
+              value: resp.headers,
+              writable: true,
+              configurable: true,
+              enumerable: false
+            },
+            status: {
+              value: resp.status,
+              writable: true,
+              configurable: true,
+              enumerable: false
+            }
+          });
+          return data;
+        }
+        const isBufferOrStream = data instanceof Buffer || data !== null && typeof data === "object" && typeof data.on === "function";
+        if (isBufferOrStream) {
+          return data;
+        }
+        return resp;
+      };
+      const enrichedPromise = requestPromise.catch((err) => {
+        throw decorateError(err);
+      });
+      if (callback) {
+        void (async () => {
+          let resp;
+          try {
+            resp = await enrichedPromise;
+          } catch (err) {
+            callback(err, null, err.response);
+            return;
+          }
+          callback(null, decorateMetadata(resp), resp);
+        })();
+        return enrichedPromise;
+      }
+      return enrichedPromise;
+    } catch (e2) {
+      const err = decorateError(e2);
+      if (callback) {
+        callback(err);
+        return Promise.reject(err);
+      }
+      throw err;
+    }
+  }
+  #prepareHeaders(reqOpts) {
+    const { headers } = decorateHeaders(reqOpts.headers, {
+      idempotencyToken: reqOpts.invocationId,
+      gcclGcsCmd: reqOpts[GCCL_GCS_CMD_KEY],
+      packageJson: this.packageJson,
+      providedUserAgent: this.providedUserAgent
+    });
+    const hasContentType = Object.keys(headers).some((k) => k.toLowerCase() === "content-type");
+    if (!hasContentType && reqOpts.body && typeof reqOpts.body === "string") {
+      try {
+        JSON.parse(reqOpts.body);
+        headers["Content-Type"] = "application/json";
+      } catch {
+      }
+    }
+    return headers;
+  }
+  #isValidUrl(url2) {
+    try {
+      return Boolean(new URL(url2));
+    } catch {
+      return false;
+    }
+  }
+  /**
+   * Serializes query parameters into a string.
+   * Specifically handles arrays by appending each value individually
+   * to satisfy GCS "repeated key" requirements (e.g., for IAM permissions).
+   */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  #paramsSerializer = (params) => {
+    const searchParams = new URLSearchParams();
+    for (const [key, value] of Object.entries(params)) {
+      if (value === void 0)
+        continue;
+      if (Array.isArray(value)) {
+        value.forEach((v) => searchParams.append(key, String(v)));
+      } else {
+        searchParams.set(key, String(value));
+      }
+    }
+    return searchParams.toString();
+  };
+};
+
+// node_modules/@google-cloud/storage/build/esm/src/storage.js
 var IdempotencyStrategy;
 (function(IdempotencyStrategy2) {
   IdempotencyStrategy2[IdempotencyStrategy2["RetryAlways"] = 0] = "RetryAlways";
@@ -54732,50 +54439,151 @@ var StorageExceptionMessages;
   StorageExceptionMessages2["HMAC_SERVICE_ACCOUNT"] = "The first argument must be a service account email to create an HMAC key.";
   StorageExceptionMessages2["HMAC_ACCESS_ID"] = "An access ID is needed to create an HmacKey object.";
 })(StorageExceptionMessages || (StorageExceptionMessages = {}));
-var PROTOCOL_REGEX2 = /^(\w*):\/\//;
-var AUTO_RETRY_DEFAULT2 = true;
-var MAX_RETRY_DEFAULT2 = 3;
+var AUTO_RETRY_DEFAULT = true;
+var MAX_RETRY_DEFAULT = 3;
 var RETRY_DELAY_MULTIPLIER_DEFAULT = 2;
 var TOTAL_TIMEOUT_DEFAULT = 600;
 var MAX_RETRY_DELAY_DEFAULT = 64;
 var IDEMPOTENCY_STRATEGY_DEFAULT = IdempotencyStrategy.RetryConditional;
-var RETRYABLE_ERR_FN_DEFAULT = function(err) {
-  var _a2;
-  const isConnectionProblem = (reason) => {
-    return reason.includes("eai_again") || // DNS lookup error
-    reason === "econnreset" || reason === "unexpected connection closure" || reason === "epipe" || reason === "socket connection timeout";
-  };
-  if (err) {
-    if ([408, 429, 500, 502, 503, 504].indexOf(err.code) !== -1) {
-      return true;
-    }
-    if (typeof err.code === "string") {
-      if (["408", "429", "500", "502", "503", "504"].indexOf(err.code) !== -1) {
-        return true;
-      }
-      const reason = err.code.toLowerCase();
-      if (isConnectionProblem(reason)) {
-        return true;
-      }
-    }
-    if (err.errors) {
-      for (const e2 of err.errors) {
-        const reason = (_a2 = e2 === null || e2 === void 0 ? void 0 : e2.reason) === null || _a2 === void 0 ? void 0 : _a2.toString().toLowerCase();
-        if (reason && isConnectionProblem(reason)) {
-          return true;
-        }
-      }
-    }
+function isTransientError(err) {
+  const status = err.response?.status;
+  const errCode = err.code?.toString().toUpperCase() || "";
+  const rawMessage = typeof err.message === "string" ? err.message : typeof err.message === "object" && err.message !== null ? err.message.error?.message || err.message.message || JSON.stringify(err.message) : String(err.message || "");
+  const message = rawMessage.toLowerCase();
+  if (status && [401, 405, 412].includes(status))
+    return false;
+  const gcsErrors = err.response?.data?.error?.errors || [];
+  const hasRateLimitReason = gcsErrors.some((e2) => e2?.reason && ["rateLimitExceeded", "userRateLimitExceeded"].includes(e2.reason));
+  if (hasRateLimitReason)
+    return true;
+  const retryableCodes = [408, 429, 500, 502, 503, 504];
+  if (status && retryableCodes.includes(status))
+    return true;
+  if (retryableCodes.includes(Number(errCode)))
+    return true;
+  const connectionErrors = [
+    "ECONNRESET",
+    "EPIPE",
+    "ETIMEDOUT",
+    "EADDRINUSE",
+    "ECONNREFUSED",
+    "ENOTFOUND",
+    "ENETUNREACH",
+    "EAI_AGAIN"
+  ];
+  if (connectionErrors.includes(errCode) || message.includes("socket hang up")) {
+    return true;
+  }
+  if (message.includes("unexpected end of json input") || message.includes("unexpected token") || message.includes("operation was aborted") || message.includes("unexpected connection closure")) {
+    return true;
   }
   return false;
+}
+function isRequestIdempotent(config) {
+  const method = (config.method || "GET").toUpperCase();
+  const url2 = config.url ? config.url.toString() : "";
+  const params = config.params || {};
+  const data = config.data || config.body;
+  let hasEtag = false;
+  if (typeof data === "string") {
+    try {
+      hasEtag = !!JSON.parse(data).etag;
+    } catch {
+    }
+  } else if (typeof data === "object" && data !== null) {
+    hasEtag = !!data.etag;
+  }
+  const hasPrecondition = !!(params.ifGenerationMatch !== void 0 || params.ifMetagenerationMatch !== void 0 || params.ifSourceGenerationMatch !== void 0 || hasEtag || config.hasPrecondition);
+  if (["GET", "HEAD"].includes(method) || hasPrecondition) {
+    return true;
+  }
+  if (method === "PUT") {
+    const isResumable = url2.includes("upload_id=");
+    const isSpecialMutation = /\/iam($|\?)/.test(url2) || /\/hmacKeys\//.test(url2);
+    return isResumable || !isSpecialMutation;
+  }
+  if (method === "DELETE") {
+    return !url2.includes("/o/");
+  }
+  if (method === "POST") {
+    return /\/v1\/b(\?|$)/.test(url2);
+  }
+  return false;
+}
+var RETRYABLE_ERR_FN_DEFAULT = function(err) {
+  if (!err || !err.config)
+    return false;
+  return isRequestIdempotent(err.config) && isTransientError(err);
 };
-var Storage = class _Storage extends Service {
+var Storage = class _Storage {
+  /**
+   * {@link Bucket} class.
+   *
+   * @name Storage.Bucket
+   * @see Bucket
+   * @type {Constructor}
+   */
+  static Bucket = Bucket;
+  /**
+   * {@link Channel} class.
+   *
+   * @name Storage.Channel
+   * @see Channel
+   * @type {Constructor}
+   */
+  static Channel = Channel;
+  /**
+   * {@link File} class.
+   *
+   * @name Storage.File
+   * @see File
+   * @type {Constructor}
+   */
+  static File = File4;
+  /**
+   * {@link HmacKey} class.
+   *
+   * @name Storage.HmacKey
+   * @see HmacKey
+   * @type {Constructor}
+   */
+  static HmacKey = HmacKey;
+  static acl = {
+    OWNER_ROLE: "OWNER",
+    READER_ROLE: "READER",
+    WRITER_ROLE: "WRITER"
+  };
+  /**
+   * Reference to {@link Storage.acl}.
+   *
+   * @name Storage#acl
+   * @see Storage.acl
+   */
+  acl;
+  crc32cGenerator;
+  projectId;
+  apiEndpoint;
+  storageTransport;
+  interceptors;
+  universeDomain;
+  customEndpoint = false;
+  useAuthWithCustomEndpoint;
+  name = "";
+  baseUrl = "";
+  /**
+   * @private
+   * @internal
+   */
+  get showCustomEndpointHint() {
+    return this.storageTransport?.showCustomEndpointHint ?? false;
+  }
   getBucketsStream() {
     return new import_stream8.Readable();
   }
   getHmacKeysStream() {
     return new import_stream8.Readable();
   }
+  retryOptions;
   /**
    * @callback Crc32cGeneratorToStringCallback
    * A method returning the CRC32C as a base64-encoded string.
@@ -54856,6 +54664,9 @@ var Storage = class _Storage extends Service {
    * @property {object} [credentials] Credentials object.
    * @property {string} [credentials.client_email]
    * @property {string} [credentials.private_key]
+   * @property {string} [apiKey] An API key to use, optional. Cannot be used with `credentials`.
+   *     Specifying `universeDomain` explicitly is recommended; if omitted, it defaults to
+   *     the `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable if set, or `'googleapis.com'`.
    * @property {object} [retryOptions] Options for customizing retries. Retriable server errors
    *     will be retried with exponential delay between them dictated by the formula
    *     max(maxRetryDelay, retryDelayMultiplier*retryNumber) until maxRetries or totalTimeout
@@ -54886,7 +54697,14 @@ var Storage = class _Storage extends Service {
    * @property {object} [authClient] `AuthClient` or `GoogleAuth` client to reuse instead of creating a new one.
    * @property {number} [timeout] The amount of time in milliseconds to wait per http request before timing out.
    * @property {object[]} [interceptors_] Array of custom request interceptors to be returned in the order they were assigned.
-   * @property {string} [apiEndpoint = storage.google.com] The API endpoint of the service used to make requests.
+   * @property {string} [apiEndpoint = storage.googleapis.com] The API endpoint of the service used to make requests.
+   *     Overrides only the Storage API request endpoint and does not configure `universeDomain`
+   *     (nor update IAM signing endpoints, virtual-hosted signed URL hosts, or Pub/Sub notification
+   *     topic prefixes for non-default universes; configure `universeDomain` or
+   *     `GOOGLE_CLOUD_UNIVERSE_DOMAIN` instead).
+   * @property {string} [universeDomain = googleapis.com] The default service domain for a given Cloud universe.
+   *     If omitted, falls back to the `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable,
+   *     and then `'googleapis.com'`.
    * @property {boolean} [useAuthWithCustomEndpoint = false] Controls whether or not to use authentication when using a custom endpoint.
    * @property {Crc32cGeneratorCallback} [callback] A function that generates a CRC32C Validator. Defaults to {@link CRC32C}
    */
@@ -54957,55 +54775,61 @@ var Storage = class _Storage extends Service {
    * @param {StorageOptions} [options] Configuration options.
    */
   constructor(options = {}) {
-    var _a2, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p;
-    const universe = options.universeDomain || import_google_auth_library4.DEFAULT_UNIVERSE;
+    const configuredUniverse = resolveConfiguredUniverseDomain(options.universeDomain);
+    const universe = configuredUniverse || import_google_auth_library4.DEFAULT_UNIVERSE;
     let apiEndpoint = `https://storage.${universe}`;
-    let customEndpoint = false;
+    this.projectId = options.projectId;
+    let hasCustomApiEndpoint = false;
     const EMULATOR_HOST = process.env.STORAGE_EMULATOR_HOST;
     if (typeof EMULATOR_HOST === "string") {
-      apiEndpoint = _Storage.sanitizeEndpoint(EMULATOR_HOST);
-      customEndpoint = true;
+      apiEndpoint = sanitizeEndpoint(EMULATOR_HOST);
+      this.customEndpoint = true;
     }
-    if (options.apiEndpoint && options.apiEndpoint !== apiEndpoint) {
-      apiEndpoint = _Storage.sanitizeEndpoint(options.apiEndpoint);
-      customEndpoint = true;
+    if (options.apiEndpoint) {
+      if (options.apiEndpoint !== apiEndpoint) {
+        apiEndpoint = sanitizeEndpoint(options.apiEndpoint);
+        this.customEndpoint = true;
+      }
+      hasCustomApiEndpoint = isCustomEndpoint(apiEndpoint, universe);
     }
     options = Object.assign({}, options, { apiEndpoint });
-    const baseUrl = EMULATOR_HOST || `${options.apiEndpoint}/storage/v1`;
+    this.baseUrl = EMULATOR_HOST || `${options.apiEndpoint}/storage/v1`;
     const config = {
       apiEndpoint: options.apiEndpoint,
       retryOptions: {
-        autoRetry: ((_a2 = options.retryOptions) === null || _a2 === void 0 ? void 0 : _a2.autoRetry) !== void 0 ? (_b = options.retryOptions) === null || _b === void 0 ? void 0 : _b.autoRetry : AUTO_RETRY_DEFAULT2,
-        maxRetries: ((_c = options.retryOptions) === null || _c === void 0 ? void 0 : _c.maxRetries) ? (_d = options.retryOptions) === null || _d === void 0 ? void 0 : _d.maxRetries : MAX_RETRY_DEFAULT2,
-        retryDelayMultiplier: ((_e = options.retryOptions) === null || _e === void 0 ? void 0 : _e.retryDelayMultiplier) ? (_f = options.retryOptions) === null || _f === void 0 ? void 0 : _f.retryDelayMultiplier : RETRY_DELAY_MULTIPLIER_DEFAULT,
-        totalTimeout: ((_g = options.retryOptions) === null || _g === void 0 ? void 0 : _g.totalTimeout) ? (_h = options.retryOptions) === null || _h === void 0 ? void 0 : _h.totalTimeout : TOTAL_TIMEOUT_DEFAULT,
-        maxRetryDelay: ((_j = options.retryOptions) === null || _j === void 0 ? void 0 : _j.maxRetryDelay) ? (_k = options.retryOptions) === null || _k === void 0 ? void 0 : _k.maxRetryDelay : MAX_RETRY_DELAY_DEFAULT,
-        retryableErrorFn: ((_l = options.retryOptions) === null || _l === void 0 ? void 0 : _l.retryableErrorFn) ? (_m = options.retryOptions) === null || _m === void 0 ? void 0 : _m.retryableErrorFn : RETRYABLE_ERR_FN_DEFAULT,
-        idempotencyStrategy: ((_o = options.retryOptions) === null || _o === void 0 ? void 0 : _o.idempotencyStrategy) !== void 0 ? (_p = options.retryOptions) === null || _p === void 0 ? void 0 : _p.idempotencyStrategy : IDEMPOTENCY_STRATEGY_DEFAULT
+        autoRetry: options.retryOptions?.autoRetry !== void 0 ? options.retryOptions?.autoRetry : AUTO_RETRY_DEFAULT,
+        maxRetries: options.retryOptions?.maxRetries ? options.retryOptions?.maxRetries : MAX_RETRY_DEFAULT,
+        retryDelayMultiplier: options.retryOptions?.retryDelayMultiplier ? options.retryOptions?.retryDelayMultiplier : RETRY_DELAY_MULTIPLIER_DEFAULT,
+        totalTimeout: options.retryOptions?.totalTimeout ? options.retryOptions?.totalTimeout : TOTAL_TIMEOUT_DEFAULT,
+        maxRetryDelay: options.retryOptions?.maxRetryDelay ? options.retryOptions?.maxRetryDelay : MAX_RETRY_DELAY_DEFAULT,
+        retryableErrorFn: options.retryOptions?.retryableErrorFn ? options.retryOptions?.retryableErrorFn : RETRYABLE_ERR_FN_DEFAULT,
+        idempotencyStrategy: options.retryOptions?.idempotencyStrategy !== void 0 ? options.retryOptions?.idempotencyStrategy : IDEMPOTENCY_STRATEGY_DEFAULT
       },
-      baseUrl,
-      customEndpoint,
-      useAuthWithCustomEndpoint: options === null || options === void 0 ? void 0 : options.useAuthWithCustomEndpoint,
-      projectIdRequired: false,
+      baseUrl: this.baseUrl,
+      useAuthWithCustomEndpoint: options?.useAuthWithCustomEndpoint,
       scopes: [
         "https://www.googleapis.com/auth/iam",
         "https://www.googleapis.com/auth/cloud-platform",
         "https://www.googleapis.com/auth/devstorage.full_control"
       ],
-      packageJson: (0, import_package_json_helper3.getPackageJSON)()
+      packageJson: (0, import_package_json_helper4.getPackageJSON)()
     };
-    super(config, options);
+    this.apiEndpoint = options.apiEndpoint;
+    this.useAuthWithCustomEndpoint = options.useAuthWithCustomEndpoint;
     this.acl = _Storage.acl;
     this.crc32cGenerator = options.crc32cGenerator || CRC32C_DEFAULT_VALIDATOR_GENERATOR;
     this.retryOptions = config.retryOptions;
+    this.interceptors = options.interceptors_ || [];
+    this.universeDomain = universe;
+    this.storageTransport = new StorageTransport({
+      ...config,
+      ...options,
+      showCustomEndpointHint: Boolean(!configuredUniverse && hasCustomApiEndpoint),
+      universeDomain: configuredUniverse,
+      interceptors: this.interceptors
+    });
     this.getBucketsStream = import_paginator2.paginator.streamify("getBuckets");
     this.getHmacKeysStream = import_paginator2.paginator.streamify("getHmacKeys");
-  }
-  static sanitizeEndpoint(url2) {
-    if (!PROTOCOL_REGEX2.test(url2)) {
-      url2 = `https://${url2}`;
-    }
-    return url2.replace(/\/+$/, "");
   }
   /**
    * Get a reference to a Cloud Storage bucket.
@@ -55240,20 +55064,24 @@ var Storage = class _Storage extends Service {
       query.projection = body.projection;
       delete body.projection;
     }
-    this.request({
+    this.storageTransport.makeRequest({
       method: "POST",
-      uri: "/b",
-      qs: query,
-      json: body
-    }, (err, resp) => {
+      queryParameters: query,
+      body: JSON.stringify(body),
+      url: "/storage/v1/b",
+      responseType: "json",
+      headers: {
+        "Content-Type": "application/json"
+      }
+    }, (err, data) => {
       if (err) {
-        callback(err, null, resp);
+        callback(err);
         return;
       }
       const bucket = this.bucket(name);
-      bucket.metadata = resp;
-      callback(null, bucket, resp);
-    });
+      bucket.metadata = data;
+      callback(null, bucket, data);
+    }).catch((err) => callback(err));
   }
   /**
    * @typedef {object} CreateHmacKeyOptions
@@ -55336,24 +55164,25 @@ var Storage = class _Storage extends Service {
     const query = Object.assign({}, options, { serviceAccountEmail });
     const projectId = query.projectId || this.projectId;
     delete query.projectId;
-    this.request({
+    this.storageTransport.makeRequest({
       method: "POST",
-      uri: `/projects/${projectId}/hmacKeys`,
-      qs: query,
-      maxRetries: 0
-      //explicitly set this value since this is a non-idempotent function
-    }, (err, resp) => {
+      url: `/storage/v1/projects/${projectId}/hmacKeys`,
+      queryParameters: query,
+      retry: false,
+      responseType: "json"
+    }, (err, data) => {
       if (err) {
-        callback(err, null, null, resp);
+        callback(err);
         return;
       }
-      const metadata = resp.metadata;
-      const hmacKey = this.hmacKey(metadata.accessId, {
-        projectId: metadata.projectId
+      const hmacMetadata = data.metadata;
+      const hmacKey = this.hmacKey(hmacMetadata.accessId, {
+        projectId: hmacMetadata?.projectId
       });
-      hmacKey.metadata = resp.metadata;
-      callback(null, hmacKey, resp.secret, resp);
-    });
+      hmacKey.metadata = hmacMetadata;
+      hmacKey.secret = data?.secret;
+      callback(null, hmacKey, hmacKey.secret, data);
+    }).catch((err) => callback(err));
   }
   /**
    * Query object for listing buckets.
@@ -55445,16 +55274,18 @@ var Storage = class _Storage extends Service {
   getBuckets(optionsOrCallback, cb) {
     const { options, callback } = normalize(optionsOrCallback, cb);
     options.project = options.project || this.projectId;
-    this.request({
-      uri: "/b",
-      qs: options
-    }, (err, resp) => {
+    this.storageTransport.makeRequest({
+      url: "/storage/v1/b",
+      method: "GET",
+      queryParameters: options,
+      responseType: "json"
+    }, (err, data, resp) => {
       if (err) {
         callback(err, null, null, resp);
         return;
       }
-      const itemsArray = resp.items ? resp.items : [];
-      const unreachableArray = resp.unreachable ? resp.unreachable : [];
+      const itemsArray = data?.items ? data?.items : [];
+      const unreachableArray = data?.unreachable ? data.unreachable : [];
       const buckets = itemsArray.map((bucket) => {
         const bucketInstance = this.bucket(bucket.id);
         bucketInstance.metadata = bucket;
@@ -55471,24 +55302,26 @@ var Storage = class _Storage extends Service {
           }
         });
       }
-      const nextQuery = resp.nextPageToken ? Object.assign({}, options, { pageToken: resp.nextPageToken }) : null;
+      const nextQuery = data?.nextPageToken ? Object.assign({}, options, { pageToken: data.nextPageToken }) : null;
       callback(null, buckets, nextQuery, resp);
-    });
+    }).catch((err) => callback(err));
   }
   getHmacKeys(optionsOrCb, cb) {
     const { options, callback } = normalize(optionsOrCb, cb);
     const query = Object.assign({}, options);
     const projectId = query.projectId || this.projectId;
     delete query.projectId;
-    this.request({
-      uri: `/projects/${projectId}/hmacKeys`,
-      qs: query
-    }, (err, resp) => {
+    this.storageTransport.makeRequest({
+      url: `/storage/v1/projects/${projectId}/hmacKeys`,
+      responseType: "json",
+      queryParameters: query,
+      method: "GET"
+    }, (err, data, resp) => {
       if (err) {
         callback(err, null, null, resp);
         return;
       }
-      const itemsArray = resp.items ? resp.items : [];
+      const itemsArray = data?.items ? data.items : [];
       const hmacKeys = itemsArray.map((hmacKey) => {
         const hmacKeyInstance = this.hmacKey(hmacKey.accessId, {
           projectId: hmacKey.projectId
@@ -55496,9 +55329,9 @@ var Storage = class _Storage extends Service {
         hmacKeyInstance.metadata = hmacKey;
         return hmacKeyInstance;
       });
-      const nextQuery = resp.nextPageToken ? Object.assign({}, options, { pageToken: resp.nextPageToken }) : null;
+      const nextQuery = data?.nextPageToken ? Object.assign({}, options, { pageToken: data.nextPageToken }) : null;
       callback(null, hmacKeys, nextQuery, resp);
-    });
+    }).catch((err) => callback(err));
   }
   /**
    * @typedef {array} GetServiceAccountResponse
@@ -55550,23 +55383,25 @@ var Storage = class _Storage extends Service {
    */
   getServiceAccount(optionsOrCallback, cb) {
     const { options, callback } = normalize(optionsOrCallback, cb);
-    this.request({
-      uri: `/projects/${this.projectId}/serviceAccount`,
-      qs: options
-    }, (err, resp) => {
+    this.storageTransport.makeRequest({
+      method: "GET",
+      url: `/storage/v1/projects/${this.projectId}/serviceAccount`,
+      queryParameters: options || {},
+      responseType: "json"
+    }, (err, data, resp) => {
       if (err) {
         callback(err, null, resp);
         return;
       }
       const camelCaseResponse = {};
-      for (const prop in resp) {
-        if (resp.hasOwnProperty(prop)) {
+      for (const prop in data) {
+        if (data.hasOwnProperty(prop)) {
           const camelCaseProp = prop.replace(/_(\w)/g, (_, match) => match.toUpperCase());
-          camelCaseResponse[camelCaseProp] = resp[prop];
+          camelCaseResponse[camelCaseProp] = data[prop];
         }
       }
       callback(null, camelCaseResponse, resp);
-    });
+    }).catch((err) => callback(err));
   }
   /**
    * Get a reference to an HmacKey object.
@@ -55596,57 +55431,19 @@ var Storage = class _Storage extends Service {
     return new HmacKey(this, accessId, options);
   }
 };
-Storage.Bucket = Bucket;
-Storage.Channel = Channel;
-Storage.File = File4;
-Storage.HmacKey = HmacKey;
-Storage.acl = {
-  OWNER_ROLE: "OWNER",
-  READER_ROLE: "READER",
-  WRITER_ROLE: "WRITER"
-};
 import_paginator2.paginator.extend(Storage, ["getBuckets", "getHmacKeys"]);
 (0, import_promisify9.promisifyAll)(Storage, {
   exclude: ["bucket", "channel", "hmacKey"]
 });
 
 // node_modules/@google-cloud/storage/build/esm/src/transfer-manager.js
-var import_google_auth_library5 = __toESM(require_src5(), 1);
+var import_google_auth_library5 = __toESM(require_src7(), 1);
 var import_async_retry4 = __toESM(require_lib(), 1);
-var import_package_json_helper4 = __toESM(require_package_json_helper(), 1);
-var _XMLMultiPartUploadHelper_instances;
-var _XMLMultiPartUploadHelper_setGoogApiClientHeaders;
-var _XMLMultiPartUploadHelper_handleErrorResponse;
-var packageJson2 = (0, import_package_json_helper4.getPackageJSON)();
+var import_package_json_helper5 = __toESM(require_package_json_helper(), 1);
+var packageJson2 = (0, import_package_json_helper5.getPackageJSON)();
 var DOWNLOAD_IN_CHUNKS_FILE_SIZE_THRESHOLD = 32 * 1024 * 1024;
 var DOWNLOAD_IN_CHUNKS_DEFAULT_CHUNK_SIZE = 32 * 1024 * 1024;
 var UPLOAD_IN_CHUNKS_DEFAULT_CHUNK_SIZE = 32 * 1024 * 1024;
-var GCCL_GCS_CMD_FEATURE = {
-  UPLOAD_MANY: "tm.upload_many",
-  DOWNLOAD_MANY: "tm.download_many",
-  UPLOAD_SHARDED: "tm.upload_sharded",
-  DOWNLOAD_SHARDED: "tm.download_sharded"
-};
-_XMLMultiPartUploadHelper_instances = /* @__PURE__ */ new WeakSet(), _XMLMultiPartUploadHelper_setGoogApiClientHeaders = function _XMLMultiPartUploadHelper_setGoogApiClientHeaders2(headers = new Headers()) {
-  const existingGoogApiClient = headers.get("x-goog-api-client");
-  if (existingGoogApiClient) {
-    if (!existingGoogApiClient.includes(GCCL_GCS_CMD_FEATURE.UPLOAD_SHARDED)) {
-      headers.set("x-goog-api-client", `${existingGoogApiClient} gccl-gcs-cmd/${GCCL_GCS_CMD_FEATURE.UPLOAD_SHARDED}`);
-    }
-  } else {
-    headers.set("x-goog-api-client", `${getRuntimeTrackingString()} gccl/${packageJson2.version} gccl-gcs-cmd/${GCCL_GCS_CMD_FEATURE.UPLOAD_SHARDED}`);
-  }
-  if (!headers.has("user-agent")) {
-    headers.set("User-Agent", getUserAgentString());
-  }
-  return headers;
-}, _XMLMultiPartUploadHelper_handleErrorResponse = function _XMLMultiPartUploadHelper_handleErrorResponse2(err, bail) {
-  if (this.bucket.storage.retryOptions.autoRetry && this.bucket.storage.retryOptions.retryableErrorFn(err)) {
-    throw err;
-  } else {
-    bail(err);
-  }
-};
 
 // packages/gcp-cache/src/cache-server.ts
 var import_node_crypto = require("node:crypto");
@@ -55699,7 +55496,7 @@ function createCacheServer(bucketName, prefix, token, shutdownPath) {
         response.destroy();
         return;
       }
-      const code = error2 instanceof Error && "code" in error2 ? Number(error2.code) : 0;
+      const code = typeof error2 === "object" && error2 !== null && "code" in error2 ? Number(error2.code) : 0;
       const status = storageErrors[request2.method][code] ?? 502;
       response.writeHead(
         status,
@@ -55721,7 +55518,9 @@ async function upload2(file, request2, response) {
   const upload3 = file.createWriteStream({
     contentType: archiveType,
     preconditionOpts: { ifGenerationMatch: 0 },
-    resumable: false
+    // Storage v9 buffers the entire archive for non-resumable uploads.
+    resumable: true,
+    chunkSize: 8 * 1024 * 1024
   });
   request2.once("error", () => upload3.destroy());
   response.once("close", () => upload3.destroy());
@@ -55813,78 +55612,6 @@ formdata-polyfill/esm.min.js:
 undici/lib/web/websocket/frame.js:
   (*! ws. MIT License. Einar Otto Stangvik <einaros@gmail.com> *)
 
-web-streams-polyfill/dist/ponyfill.es2018.js:
-  (**
-   * @license
-   * web-streams-polyfill v3.3.3
-   * Copyright 2024 Mattias Buelens, Diwank Singh Tomer and other contributors.
-   * This code is released under the MIT license.
-   * SPDX-License-Identifier: MIT
-   *)
-
-fetch-blob/index.js:
-  (*! fetch-blob. MIT License. Jimmy Wärting <https://jimmy.warting.se/opensource> *)
-
-node-domexception/index.js:
-  (*! node-domexception. MIT License. Jimmy Wärting <https://jimmy.warting.se/opensource> *)
-
-safe-buffer/index.js:
-  (*! safe-buffer. MIT License. Feross Aboukhadijeh <https://feross.org/opensource> *)
-
-teeny-request/build/src/agents.js:
-  (**
-   * @license
-   * Copyright 2019 Google LLC
-   *
-   * Licensed under the Apache License, Version 2.0 (the "License");
-   * you may not use this file except in compliance with the License.
-   * You may obtain a copy of the License at
-   *
-   *      http://www.apache.org/licenses/LICENSE-2.0
-   *
-   * Unless required by applicable law or agreed to in writing, software
-   * distributed under the License is distributed on an "AS IS" BASIS,
-   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-   * See the License for the specific language governing permissions and
-   * limitations under the License.
-   *)
-
-teeny-request/build/src/TeenyStatistics.js:
-  (**
-   * @license
-   * Copyright 2020 Google LLC
-   *
-   * Licensed under the Apache License, Version 2.0 (the "License");
-   * you may not use this file except in compliance with the License.
-   * You may obtain a copy of the License at
-   *
-   *      http://www.apache.org/licenses/LICENSE-2.0
-   *
-   * Unless required by applicable law or agreed to in writing, software
-   * distributed under the License is distributed on an "AS IS" BASIS,
-   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-   * See the License for the specific language governing permissions and
-   * limitations under the License.
-   *)
-
-teeny-request/build/src/index.js:
-  (**
-   * @license
-   * Copyright 2018 Google LLC
-   *
-   * Licensed under the Apache License, Version 2.0 (the "License");
-   * you may not use this file except in compliance with the License.
-   * You may obtain a copy of the License at
-   *
-   *      http://www.apache.org/licenses/LICENSE-2.0
-   *
-   * Unless required by applicable law or agreed to in writing, software
-   * distributed under the License is distributed on an "AS IS" BASIS,
-   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-   * See the License for the specific language governing permissions and
-   * limitations under the License.
-   *)
-
 @google-cloud/paginator/build/src/resource-stream.js:
   (*!
    * Copyright 2019 Google Inc. All Rights Reserved.
@@ -55940,27 +55667,25 @@ teeny-request/build/src/index.js:
    * `nextQuery`.
    *)
 
-@google-cloud/storage/build/esm/src/nodejs-common/util.js:
-  (*!
-   * Copyright 2022 Google LLC. All Rights Reserved.
-   *
-   * Licensed under the Apache License, Version 2.0 (the "License");
-   * you may not use this file except in compliance with the License.
-   * You may obtain a copy of the License at
-   *
-   *      http://www.apache.org/licenses/LICENSE-2.0
-   *
-   * Unless required by applicable law or agreed to in writing, software
-   * distributed under the License is distributed on an "AS IS" BASIS,
-   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-   * See the License for the specific language governing permissions and
-   * limitations under the License.
-   *)
-  (*!
-   * @module common/util
+web-streams-polyfill/dist/ponyfill.es2018.js:
+  (**
+   * @license
+   * web-streams-polyfill v3.3.3
+   * Copyright 2024 Mattias Buelens, Diwank Singh Tomer and other contributors.
+   * This code is released under the MIT license.
+   * SPDX-License-Identifier: MIT
    *)
 
-@google-cloud/storage/build/esm/src/nodejs-common/service.js:
+fetch-blob/index.js:
+  (*! fetch-blob. MIT License. Jimmy Wärting <https://jimmy.warting.se/opensource> *)
+
+node-domexception/index.js:
+  (*! node-domexception. MIT License. Jimmy Wärting <https://jimmy.warting.se/opensource> *)
+
+safe-buffer/index.js:
+  (*! safe-buffer. MIT License. Feross Aboukhadijeh <https://feross.org/opensource> *)
+
+@google-cloud/storage/build/esm/src/nodejs-common/util.js:
 @google-cloud/storage/build/esm/src/nodejs-common/service-object.js:
 @google-cloud/storage/build/esm/src/transfer-manager.js:
   (*!
@@ -55979,8 +55704,8 @@ teeny-request/build/src/index.js:
    * limitations under the License.
    *)
 
-@google-cloud/storage/build/esm/src/acl.js:
 @google-cloud/storage/build/esm/src/file.js:
+@google-cloud/storage/build/esm/src/acl.js:
 @google-cloud/storage/build/esm/src/iam.js:
 @google-cloud/storage/build/esm/src/notification.js:
 @google-cloud/storage/build/esm/src/channel.js:
