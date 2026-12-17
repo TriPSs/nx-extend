@@ -1,0 +1,53 @@
+packages/gcp-cache/package.json
+  s_4092ec3d851e30::t_f7060c7216833d 1-7,9-20
+  s_4092ec3d851e30::t_92a882d8031665 8
+packages/gcp-cache/tsconfig.lib.json
+  s_4092ec3d851e30::t_f7060c7216833d 1-12
+packages/gcp-cache/tsconfig.json
+  s_4092ec3d851e30::t_f7060c7216833d 1-8
+packages/gcp-cache/README.md
+  s_4092ec3d851e30::t_5288b638694471 3
+  s_4092ec3d851e30::t_77a3f560360d41 1-2,4,6-42,46-48,53,55,59,61-67
+  s_4092ec3d851e30::t_2a6800fe38525e 5,43-45,49-52,54,56-58,60
+packages/gcp-cache/src/cache-server.ts
+  s_4092ec3d851e30::t_69712371520008 16,20,27-34,72-73
+  s_4092ec3d851e30::t_f7060c7216833d 1-15,17-19,21-26,35-71,74-104
+packages/gcp-cache/src/cli.ts
+  s_4092ec3d851e30::t_69712371520008 5,11-15,20,30,34,36-38,42,47,52
+  s_4092ec3d851e30::t_f7060c7216833d 1-4,6-10,16-19,21-29,31-33,35,39-41,43-46,48-51,53-55
+packages/gcp-cache/project.json
+  s_4092ec3d851e30::t_f7060c7216833d 1-35
+packages/gcp-cache/src/cache-process.ts
+  s_e05250ffc48bdd::t_a54326ffb1bd55 1-79
+yarn.lock
+  s_4092ec3d851e30::t_c9c55f001aa475 4969-4978
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2a05bcf5cc5c065fa2cdb7d2fb2a6e0f40edb0b5",
+  "prompts": {},
+  "humans": {
+    "h_b13471b77746e9": {
+      "author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  },
+  "sessions": {
+    "s_4092ec3d851e30": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a285c8-774e-72b1-a27f-8b50cf8fea49",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    },
+    "s_e05250ffc48bdd": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a285e4-2cff-7c42-847e-6086b78cbbae",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
