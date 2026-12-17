@@ -4,54 +4,12 @@
   <img src="https://badgen.net/npm/v/@nx-extend/gcp-task-runner" alt="@nx-extend/gcp-task-runner NPM package">
 </a>
 
-**Nx plugin to use [Cloud Storage](https://cloud.google.com/storage) as remote cache**.
+> **Deprecated.** Support for `@nx-extend/gcp-task-runner` has ended.
 
-## Features
+Use `@nx-extend/gcp-cache` to back Nx's HTTP remote cache with Google Cloud Storage. [GCP Cache setup guide](https://github.com/TriPSs/nx-extend/blob/master/packages/gcp-cache/README.md)
 
-- Use Google Cloud Storage as Nx remote cache
-- Automatic authentication via Google Cloud credentials
-- Compatible with Nx's caching infrastructure
-- Drop-in replacement for default Nx cache
+## Migration
 
-## Setup
-
-### Prerequisites
-
-- Google Cloud project with Cloud Storage enabled
-- Google Cloud credentials configured
-
-### Install
-
-```sh
-npm install -D @nx/gcs-cache@npm:@nx-extend/gcp-task-runner@<latest version>
-```
-
-## Usage
-
-### Enable task runner
-
-Update your `nx.json` with the following:
-
-```json
-{
-  "gcs": {
-    "bucket": "your-bucket"
-  }
-}
-```
-
-### Authenticate
-
-The task runner uses `@google-cloud/storage` which in turn is capable of using the env variable `GOOGLE_APPLICATION_CREDENTIALS`.
-
-Set this environment variable to point to your service account key file:
-
-```sh
-export GOOGLE_APPLICATION_CREDENTIALS="/path/to/service-account-key.json"
-```
-
-## Available Options
-
-| Name         | Type     | Default | Description                                    |
-|--------------|----------|---------|------------------------------------------------|
-| **`bucket`** | `string` | -       | Name of the Google Cloud Storage bucket to use |
+1. Remove the `@nx/gcs-cache` dependency alias that points to `@nx-extend/gcp-task-runner`.
+2. Remove the `gcs` entry from `nx.json`.
+3. Configure `@nx-extend/gcp-cache` with your bucket and Google Cloud credentials.
