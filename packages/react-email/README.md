@@ -1,82 +1,39 @@
+<a href="https://github.com/TriPSs/nx-extend"><img src="https://raw.githubusercontent.com/TriPSs/nx-extend/master/docs/assets/nx-extend.png" width="100%" alt="Nx Extend"></a>
+
 # @nx-extend/react-email
 
-<a href="https://www.npmjs.com/package/@nx-extend/react-email" rel="nofollow">
-  <img src="https://badgen.net/npm/v/@nx-extend/react-email" alt="@nx-extend/react-email NPM package">
-</a>
+Preview [React Email](https://react.email/) templates and export them as HTML or plain text.
 
-**Nx plugin for building emails with [React Email](https://react.email)**.
+## Create a template project
 
-## Features
-
-- Build and preview emails using React components
-- Live development server for email templates
-- Export emails to static HTML
-- Full TypeScript support
-- Integration with Nx workspace
-
-## Setup
-
-### Install
+Run these commands in a workspace with `react` and `react-dom` installed.
 
 ```sh
 npm install -D @nx-extend/react-email
-nx g @nx-extend/react-email:init
+npx nx generate @nx-extend/react-email:init emails
+npx nx serve emails --port=3000
 ```
 
-## Usage
+Open [localhost:3000](http://localhost:3000) and edit the default export in `src/index.tsx` inside the new project. Add more templates alongside it. Both targets read the project's `sourceRoot`, falling back to its root.
 
-### Serve
-
-Start the React Email development server to preview your email templates:
+## Export templates
 
 ```sh
-nx serve <project-name>
+npx nx run emails:export
 ```
 
-#### Available options:
+The generated target writes `index.html` to `dist/<project-root>`. For example, `apps/emails/src/index.tsx` becomes `dist/apps/emails/index.html`.
 
-| Name       | Type     | Default | Description                           |
-|------------|----------|---------|---------------------------------------|
-| **`port`** | `string` | -       | Port to run the development server on |
-
-### Export
-
-Export your email templates to static HTML files:
+Use separate output directories to keep both formats.
 
 ```sh
-nx export <project-name>
+npx nx run emails:export --outputPath=dist/mail/html --pretty
+npx nx run emails:export --outputPath=dist/mail/text --plainText
 ```
 
-#### Available options:
-
-| Name              | Type     | Default | Description                        |
-|-------------------|----------|---------|------------------------------------|
-| **`outputPath`**  | `string` | -       | Output path to output the build to |
-
-## Examples
-
-### Start Development Server
-
-```sh
-nx serve my-emails --port=3000
-```
-
-### Export Email Templates
-
-```sh
-nx export my-emails --outputPath=dist/emails
-```
-
-## Project Structure
-
-After initialization, your project will typically have the following structure:
-
-```
-my-emails/
-├── src/
-│   └── emails/
-│       └── welcome.tsx
-└── project.json
-```
-
-Create email components in the `src/emails` directory using React Email components.
+| Target | Option | Behavior |
+| --- | --- | --- |
+| `serve` | `port` | Override the React Email development port. |
+| `export` | `outputPath` | Required destination, set by the generator. |
+| `export` | `pretty` | Format the HTML. Defaults to `false`. |
+| `export` | `plainText` | Generate text instead of HTML. Defaults to `false`. |
