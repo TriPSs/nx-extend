@@ -1,167 +1,86 @@
+<p align="center">
+  <img src="./docs/assets/nx-extend.png" width="100%" alt="Nx Extend">
+</p>
+
 # nx-extend
 
-**A comprehensive collection of Nx plugins for deployment, infrastructure, testing, and development tools.**
+Add deployment, infrastructure, testing and development tasks to an [Nx](https://nx.dev/) workspace. Install the plugin for the task you need, or use the [GitHub Actions](#github-actions) directly in CI.
 
-nx-extend provides production-ready plugins that extend Nx workspace capabilities with deployment targets, infrastructure-as-code tools, testing frameworks, and development utilities. Built to streamline modern full-stack development workflows.
+## Try a plugin
 
----
+In an existing Nx workspace, generate a [Docusaurus site](./packages/docusaurus/README.md) and start the preview server.
 
-## 📦 Available Packages
+```sh
+npm install -D @nx-extend/docusaurus
+npx nx generate @nx-extend/docusaurus:app docs
+npx nx serve docs
+```
 
-### Cloud Deployment & Hosting
+Open [localhost:3000](http://localhost:3000) and edit `docs/intro.md` inside the generated project. Run `npx nx build docs` to create a static site in `dist/<project-root>`.
 
-#### Google Cloud Platform
-- **[@nx-extend/gcp-cloud-run](./packages/gcp-cloud-run/README.md)** - Deploy applications to Google Cloud Run
-  ```sh
-  npm install -D @nx-extend/gcp-cloud-run
-  ```
+The plugins in this branch target Nx 23. Some generators create a project, others add targets to an existing one. For executor-only packages, copy the target from the package guide into `project.json`.
 
-- **[@nx-extend/gcp-functions](./packages/gcp-functions/README.md)** - Build and deploy Google Cloud Functions
-  ```sh
-  npm install -D @nx-extend/gcp-functions
-  ```
+## Plugins
 
-- **[@nx-extend/gcp-storage](./packages/gcp-storage/README.md)** - Upload and manage files in Google Cloud Storage
-  ```sh
-  npm install -D @nx-extend/gcp-storage
-  ```
+### Apps and development
 
-- **[@nx-extend/gcp-secrets](./packages/gcp-secrets/README.md)** - Manage secrets with Google Cloud Secret Manager
-  ```sh
-  npm install -D @nx-extend/gcp-secrets
-  ```
+| Package | What you can do |
+| --- | --- |
+| [Docusaurus](./packages/docusaurus/README.md) | Create a docs site, preview changes and build static pages. |
+| [React Email](./packages/react-email/README.md) | Preview React templates and export HTML or plain text. |
+| [shadcn/ui](./packages/shadcn-ui/README.md) | Share components and Tailwind styles across React apps. |
+| [Strapi](./packages/strapi/README.md) | Scaffold a CMS, develop the admin panel and package the server. |
+| [Translations](./packages/translations/README.md) | Extract FormatJS messages and sync localized catalogs. |
+| [E2E runner](./packages/e2e-runner/README.md) | Start apps and APIs, wait for health checks and run tests. |
+| [Changelog notifications](./packages/changelog-notify/README.md) | Send release notes to chat from a version target. |
 
-- **[@nx-extend/gcp-deployment-manager](./packages/gcp-deployment-manager/README.md)** - Deploy resources with GCP Deployment Manager
-  ```sh
-  npm install -D @nx-extend/gcp-deployment-manager
-  ```
+### Deployment and infrastructure
 
-- **[@nx-extend/gcp-task-runner](./packages/gcp-task-runner/README.md)** - Use Google Cloud Storage as Nx remote cache
-  ```sh
-  npm install -D @nx/gcs-cache@npm:@nx-extend/gcp-task-runner
-  ```
+| Package | What you can do |
+| --- | --- |
+| [Firebase Hosting](./packages/firebase-hosting/README.md) | Publish the build output of an existing app. |
+| [Vercel](./packages/vercel/README.md) | Build and deploy a Vercel project. |
+| [Cloud Run](./packages/gcp-cloud-run/README.md) | Deploy a service from source or a container image. |
+| [Cloud Functions](./packages/gcp-functions/README.md) | Build functions, run them locally and deploy them to Google Cloud. |
+| [Cloud Storage](./packages/gcp-storage/README.md) | Upload build artifacts to a bucket. |
+| [Secret Manager](./packages/gcp-secrets/README.md) | Encrypt local files and publish secret versions. |
+| [GCP Cache](./packages/gcp-cache/README.md) | Share Nx task results through a Cloud Storage bucket. |
+| [Pulumi](./packages/pulumi/README.md) | Preview and update stacks from a TypeScript project. |
+| [Terraform](./packages/terraform/README.md) | Initialize a working directory, validate configuration and apply a saved plan. |
 
-#### Other Platforms
-- **[@nx-extend/firebase-hosting](./packages/firebase-hosting/README.md)** - Deploy to Firebase Hosting
-  ```sh
-  npm install -D @nx-extend/firebase-hosting
-  ```
+### Existing integrations
 
-- **[@nx-extend/vercel](./packages/vercel/README.md)** - Deploy to Vercel
-  ```sh
-  npm install -D @nx-extend/vercel
-  ```
+- [GitHub Pages](./packages/github-pages/README.md) documents a missing executor registration in this branch.
+- [Deployment Manager](./packages/gcp-deployment-manager/README.md) covers existing Google Cloud deployments.
+- [GCP task runner](./packages/gcp-task-runner/README.md) and [Playwright](./packages/playwright/README.md) are deprecated. Their guides cover migration.
 
-- **[@nx-extend/github-pages](./packages/github-pages/README.md)** - Deploy to GitHub Pages
-  ```sh
-  npm install -D @nx-extend/github-pages
-  ```
+## GitHub Actions
 
-### Infrastructure as Code
-- **[@nx-extend/terraform](./packages/terraform/README.md)** - Manage infrastructure with Terraform
-  ```sh
-  npm install -D @nx-extend/terraform
-  ```
+| Action | When to use it |
+| --- | --- |
+| [set-shas](./actions/set-shas/README.md) | Set `NX_BASE` and `NX_HEAD` before running affected tasks. |
+| [plan](./actions/plan/README.md) | Turn matching projects and targets into a job matrix. |
+| [run-many](./actions/run-many/README.md) | Run one target across selected projects or one slice of a matrix. |
+| [gcp-cache](./actions/gcp-cache/README.md) | Start a remote cache for the job and stop it during cleanup. |
 
-- **[@nx-extend/pulumi](./packages/pulumi/README.md)** - Manage infrastructure with Pulumi
-  ```sh
-  npm install -D @nx-extend/pulumi
-  ```
+See the [complete matrix workflow](./actions/plan/README.md#example-workflow) for a pull request that splits builds and tests across runners.
 
-### Testing & Quality
-- **[@nx-extend/e2e-runner](./packages/e2e-runner/README.md)** - Run E2E tests with automatic service startup
-  ```sh
-  npm install -D @nx-extend/e2e-runner
-  ```
+## Contributing
 
-- **[@nx-extend/playwright](./packages/playwright/README.md)** - Playwright integration (deprecated - use @nx/playwright)
-  ```sh
-  npm install -D @nx-extend/playwright
-  ```
+Use Node.js 22.15 or later and Yarn 4.17.0. From the repository root, install dependencies and run the checks for the project you changed. For example, to work on Strapi, run the following commands.
 
-### UI & Frontend
-- **[@nx-extend/shadcn-ui](./packages/shadcn-ui/README.md)** - Add shadcn/ui components to Nx workspace
-  ```sh
-  npm install -D @nx-extend/shadcn-ui
-  ```
+```sh
+yarn install --immutable
+yarn nx lint strapi
+yarn nx test strapi
+yarn nx build strapi
+CI=true yarn nx e2e strapi-e2e --skip-nx-cache
+```
 
-- **[@nx-extend/react-email](./packages/react-email/README.md)** - Build emails with React Email
-  ```sh
-  npm install -D @nx-extend/react-email
-  ```
+Plugins live in `packages/` and share [core utilities](./packages/core/README.md). Actions live in `actions/` and use Nx project names such as `actions-plan`. End-to-end suites in `e2e/` install dependencies in temporary workspaces.
 
-- **[@nx-extend/docusaurus](./packages/docusaurus/README.md)** - Generate and build Docusaurus documentation sites
-  ```sh
-  npm install -D @nx-extend/docusaurus
-  ```
+[Browse issues](https://github.com/TriPSs/nx-extend/issues) or [report a problem](https://github.com/TriPSs/nx-extend/issues/new) with your Nx version, command and error output.
 
-### CMS & Backend
-- **[@nx-extend/strapi](./packages/strapi/README.md)** - Generate and run Strapi projects in Nx
-  ```sh
-  npm install -D @nx-extend/strapi
-  ```
+## License
 
-### Localization & Utilities
-- **[@nx-extend/translations](./packages/translations/README.md)** - Extract, manage, and translate FormatJS messages
-  ```sh
-  npm install -D @nx-extend/translations
-  ```
-
-- **[@nx-extend/changelog-notify](./packages/changelog-notify/README.md)** - Send changelog notifications
-  ```sh
-  npm install -D @nx-extend/changelog-notify
-  ```
-
----
-
-## 🚀 GitHub Actions
-
-nx-extend provides GitHub Actions to streamline your CI/CD workflows:
-
-- **[set-shas](./actions/set-shas/README.md)** - Set SHAs for Nx affected commands
-  ```yaml
-  - uses: tripss/nx-extend/actions/set-shas@master
-  ```
-
-- **[plan](./actions/plan/README.md)** - Plan and analyze Nx tasks
-  ```yaml
-  - uses: tripss/nx-extend/actions/plan@master
-  ```
-
-- **[run-many](./actions/run-many/README.md)** - Execute multiple Nx targets efficiently
-  ```yaml
-  - uses: tripss/nx-extend/actions/run-many@master
-  ```
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! If you have questions, ideas, or run into issues:
-
-- [Open an issue](https://github.com/TriPSs/nx-extend/issues/new) for bug reports or feature requests
-- [Browse existing issues](https://github.com/TriPSs/nx-extend/issues) for discussions and known problems
-- Submit pull requests to help improve the project
-
-## 📄 License
-
-This project is [MIT licensed](./LICENSE).
-
-## 💡 Quick Start
-
-1. **Install a plugin:**
-   ```sh
-   npm install -D @nx-extend/<plugin-name>
-   ```
-
-2. **Run the generator (if available):**
-   ```sh
-   nx g @nx-extend/<plugin-name>:init
-   ```
-
-3. **Use the executor:**
-   ```sh
-   nx <target> <project-name>
-   ```
-
-For detailed documentation, visit the individual package README files linked above.
+[MIT](./LICENSE)
