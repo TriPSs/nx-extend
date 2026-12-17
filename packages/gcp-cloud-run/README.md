@@ -1,102 +1,61 @@
+<a href="https://github.com/TriPSs/nx-extend"><img src="https://raw.githubusercontent.com/TriPSs/nx-extend/master/docs/assets/nx-extend.png" width="100%" alt="Nx Extend"></a>
+
 # @nx-extend/gcp-cloud-run
 
-<a href="https://www.npmjs.com/package/@nx-extend/gcp-cloud-run" rel="nofollow">
-  <img src="https://badgen.net/npm/v/@nx-extend/gcp-cloud-run" alt="@nx-extend/gcp-cloud-run NPM package">
-</a>
+Deploy an Nx project's build directory or a container image to [Cloud Run](https://cloud.google.com/run) with the Google Cloud CLI.
 
-**Nx plugin to deploy your app to [Cloud Run](https://cloud.google.com/run)**.
-
-## Features
-
-- Deploy containerized applications to Google Cloud Run
-- Automatic container builds via Cloud Build or Artifact Registry
-- Configurable scaling and resource limits
-- Environment variable and secret management
-- Cloud SQL instance connectivity
-- Version tagging and traffic management
-
-## Setup
-
-### Install
+## Add a deployment target
 
 ```sh
 npm install -D @nx-extend/gcp-cloud-run
 ```
 
-## Usage
+Authenticate `gcloud` and make sure the application has a `build` target with an `outputPath`. For an app called `api`, merge this target into `project.json`. Replace the Google Cloud project and region with your own.
 
-### Deploy
+```json
+{
+  "targets": {
+    "deploy": {
+      "executor": "@nx-extend/gcp-cloud-run:deploy",
+      "dependsOn": ["build"],
+      "options": {
+        "project": "my-gcp-project",
+        "region": "us-central1",
+        "allowUnauthenticated": false,
+        "memory": "512Mi",
+        "envVars": { "NODE_ENV": "production" }
+      }
+    }
+  }
+}
+```
 
-Deploy your application to Cloud Run:
+## Review and deploy
 
 ```sh
-nx deploy <project-name>
+npx nx run api:deploy --dryRun
 ```
 
-#### Available Options
+Inspect the printed `gcloud run deploy` command, then run `npx nx run api:deploy` to deploy. The dry run still runs the build dependency and copies a configured Dockerfile into its output.
 
-| Name                         | Type                    | Default             | Description                                                             |
-|------------------------------|-------------------------|---------------------|-------------------------------------------------------------------------|
-| **`region`**                 | `string`                | -                   | Region to deploy Cloud Run revision to                                  |
-| **`project`**                | `string`                | -                   | GCP project to deploy Cloud Run revision to                             |
-| **`name`**                   | `string`                | `project name`      | Name of the Cloud Run revision                                          |
-| **`concurrency`**            | `number`                | `250`               | Maximum number of concurrent requests allowed per container instance    |
-| **`maxInstances`**           | `number`                | `10`                | Maximum number of container instances to run                            |
-| **`minInstances`**           | `number`                | `0`                 | Minimum number of container instances to run                            |
-| **`allowUnauthenticated`**   | `boolean`               | `true`              | Whether to allow unauthenticated requests to Cloud Run service          |
-| **`envVars`**                | `{[k: string]: string}` | -                   | Environment variables to load into Cloud Run instance's environment     |
-| **`secrets`**                | `string[]`              | -                   | Secrets to load into Cloud Run instance's environment                   |
-| **`memory`**                 | `string`                | `128Mi`             | Amount of memory to reserve for Cloud Run instance                      |
-| **`cloudSqlInstance`**       | `string`                | -                   | Name of the Cloud SQL instance to connect to Run instance               |
-| **`http2`**                  | `boolean`               | `false`             | Whether to enforce Run instance to use HTTP/2 for end-to-end connections|
-| **`serviceAccount`**         | `string`                | -                   | Service account email of another identity (if not using default)        |
-| **`buildWith`**              | `string`                | `artifact-registry` | Only accepts `artifact-registry`. If provided, deploy runs with `--source` set to app's directory. If not provided, submits build to Cloud Build sourcing app's dist directory, then deploys using `--image` with the built image location |
-| **`logsDir`**                | `string`                | -                   | Note: only relevant if not specifying `--buildWith`. Directory in GCS where to hold Cloud Build's build logs |
-| **`tagWithVersion`**         | `string`                | -                   | Whether to tag Run service with a version (sources version from package.json) |
-| **`noTraffic`**              | `boolean`               | `false`             | Set to true to ensure Cloud Run avoids sending traffic to the revision being deployed |
-| **`revisionSuffix`**         | `boolean`               | `false`             | Set to append to deployed revision's name                               |
-| **`timeout`**                | `number`                | -                   | Set the maximum request execution time                                  |
-| **`cpu`**                    | `number`                | -                   | Set a CPU limit in Kubernetes CPU units                                 |
-| **`cpuBoost`**               | `boolean`               | -                   | Whether to allocate extra CPU to containers on startup to reduce cold start latency |
-| **`ingress`**                | `string`                | -                   | Set the ingress traffic sources allowed to call the service             |
+**By default the executor passes `--allow-unauthenticated`.** The example omits that flag by setting `allowUnauthenticated` to `false`. Review existing access grants separately. The executor passes `--set-env-vars` even when the map is empty, so include all environment variables you want to keep.
 
-## Examples
+## Choose a deployment source
 
-### Basic Deployment
+- **Build output** — The executor runs from the output directory of `<project>:build` and uses `--source=./`. Set `buildTarget` to read another target's output and adjust `dependsOn` accordingly. Set `dockerFile` to a workspace-relative file to copy it into that directory as `Dockerfile`.
+- **Container image** — Set `image` to the registry URL. It takes precedence over `source`. The executor still needs a build output directory for its working directory.
 
-```json
-{
-  "deploy": {
-    "executor": "@nx-extend/gcp-cloud-run:deploy",
-    "options": {
-      "region": "us-central1",
-      "project": "my-gcp-project",
-      "name": "my-app",
-      "memory": "512Mi",
-      "maxInstances": 5
-    }
-  }
-}
-```
+## Service settings
 
-### Deployment with Environment Variables and Secrets
-
-```json
-{
-  "deploy": {
-    "executor": "@nx-extend/gcp-cloud-run:deploy",
-    "options": {
-      "region": "us-central1",
-      "project": "my-gcp-project",
-      "envVars": {
-        "NODE_ENV": "production",
-        "API_URL": "https://api.example.com"
-      },
-      "secrets": [
-        "DATABASE_PASSWORD:latest",
-        "API_KEY:latest"
-      ]
-    }
-  }
-}
-```
+| Options | Behavior |
+| --- | --- |
+| `name`, `serviceAccount` | Override the Nx project name used for the service or choose a runtime identity. |
+| `concurrency`, `minInstances`, `maxInstances` | Default to 250 concurrent requests per instance, zero minimum instances and ten maximum. |
+| `memory`, `cpu`, `cpuBoost`, `timeout` | Set container limits, startup CPU boost and request timeout. Memory defaults to `128Mi`. |
+| `ingress`, `executionEnvironment` | Ingress defaults to `all`. Select `gen1` or `gen2` for the execution environment. |
+| `vpcConnector`, `vpcEgress`, `cloudSqlInstance` | Configure a connector, route `all-traffic` or `private-ranges-only`, or attach Cloud SQL. |
+| `revisionSuffix`, `tagWithVersion`, `noTraffic` | Name a revision, tag it from the project's package version or deploy it without shifting traffic. |
+| `port`, `http2`, `command`, `args` | Set the listening port, HTTP/2 mode, entry point and comma-separated arguments. |
+| `secrets` | Use `{ "API_KEY": "api-key:latest" }` or an array of `KEY=SECRET:VERSION` strings. |
+| `sidecars` | Supply additional container options. Give every container, including the primary one, a `container` name. |
+| `volumeName`, `volumeMount` | For example, pair `cache,type=in-memory,size=64Mi` with `cache,mount-path=/cache`. Volumes select `gcloud beta run deploy`. |
