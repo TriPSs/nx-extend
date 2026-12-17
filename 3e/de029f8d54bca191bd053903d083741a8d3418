@@ -1,0 +1,20 @@
+packages/docusaurus/README.md
+  s_d956b859ad3199::t_06d09d7b6b6616 3,5,7,11-12,15,17,19,22,25,27,30,33,35-39,41,43
+  s_d956b859ad3199::t_decd00e1c70aa6 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3ede029f8d54bca191bd053903d083741a8d3418",
+  "prompts": {},
+  "sessions": {
+    "s_d956b859ad3199": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28605-37ea-73f3-91b6-0b7e6db817ae",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
