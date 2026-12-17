@@ -53,7 +53,7 @@ A named Nx configuration of `production` also selects production for that target
 
 | Target | Options |
 | --- | --- |
-| `vercel-build` | `projectId` and `orgId` are required. `framework` defaults to `nextjs` and `nodeVersion` to `24.x`. |
+| `vercel-build` | `projectId` and `orgId` are required. `framework` defaults to `nextjs`. Set `nodeVersion` to `22.x`, `24.x` (the executor default) or `26.x`. |
 | `vercel-build` | `buildTarget` defaults to `build-next` for Next.js and `build` otherwise. Set `outputPath` to override the inferred directory. |
 | `vercel-build` | `config` selects a workspace-relative Vercel config file. `envVars` adds values to the local environment file. |
 | `deploy` | `regions` selects deployment regions. Set `archive` to `tgz` for an archived upload. |
