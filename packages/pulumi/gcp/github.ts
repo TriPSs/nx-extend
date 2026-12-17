@@ -9,11 +9,31 @@ import { iamRoles } from './iam-roles'
 export interface GithubRepositoryIdentity {
   repo: string
   sa: ServiceAccountResource
+  /** Repository-relative workflow path, optionally followed by a full Git ref such as @refs/heads/main. */
+  workflow?: string
 }
 
 /**
  * Creates one GitHub identity provider for the listed `owner/repo` repositories.
- * Each repository can impersonate its supplied service account.
+ * Each repository can impersonate its supplied service account, optionally restricted to one workflow.
+ *
+ * A workflow path matches that file on any ref. Append the optional `@refs/heads/main`
+ * suffix to restrict access to the `main` branch.
+ *
+ * @example
+ * ```ts
+ * import { createGithubIdentityProvider, ServiceAccountResource } from '@nx-extend/pulumi/gcp'
+ *
+ * const releaseAccount = new ServiceAccountResource('release-ci', 'Release CI')
+ *
+ * export const githubIdentityProvider = createGithubIdentityProvider([
+ *   {
+ *     repo: 'my-org/releases',
+ *     sa: releaseAccount,
+ *     workflow: '.github/workflows/deploy.yml'
+ *   }
+ * ])
+ * ```
  */
 export function createGithubIdentityProvider(
   repos: ReadonlyArray<GithubRepositoryIdentity>,
@@ -31,6 +51,11 @@ export function createGithubIdentityProvider(
 
   if (new Set(repositoryNames.map((repo) => repo.toLowerCase())).size !== repositoryNames.length) {
     throw new Error('GitHub repositories in the identity provider must be unique.')
+  }
+
+  const workflowPattern = /^\.github\/workflows\/[^/\s]+\.ya?ml(?:@refs\/\S+)?$/
+  if (repos.some(({ workflow }) => workflow !== undefined && !workflowPattern.test(workflow))) {
+    throw new Error('GitHub workflows must use .github/workflows/<file>.yml or .yaml, optionally followed by @refs/...')
   }
 
   const attributeCondition = `assertion.repository in ${JSON.stringify(repositoryNames)}`
@@ -61,19 +86,30 @@ export function createGithubIdentityProvider(
       'google.subject': 'assertion.sub',
       'attribute.aud': 'assertion.aud',
       'attribute.actor': 'assertion.actor',
-      'attribute.repository': 'assertion.repository'
+      'attribute.repository': 'assertion.repository',
+      'attribute.workflow_path': 'has(assertion.workflow_ref) ? assertion.workflow_ref.split("@refs/")[0] : "-"',
+      'attribute.workflow_ref': 'has(assertion.workflow_ref) ? assertion.workflow_ref : "-"'
     }
   }, {
     protect: true,
     ...providerOpts
   })
 
-  for (const { repo, sa } of repos) {
+  for (const { repo, sa, workflow } of repos) {
+    let principalPath = `attribute.repository/${repo}`
+    if (workflow !== undefined) {
+      const attribute = workflow.includes('@refs/')
+        ? 'workflow_ref'
+        : 'workflow_path'
+
+      principalPath = `attribute.${attribute}/${repo}/${workflow}`
+    }
+
     new gcp.serviceaccount.IAMMember(`workload-identity-user-${repo}`, {
       serviceAccountId: sa.id,
       role: iamRoles.iam.workloadIdentityUser,
-      member: pulumi.interpolate`principalSet://iam.googleapis.com/${githubPool.name}/attribute.repository/${repo}`
-    })
+      member: pulumi.interpolate`principalSet://iam.googleapis.com/${githubPool.name}/${principalPath}`
+    }, { dependsOn: githubPoolProvider })
   }
 
   return githubPoolProvider.name
