@@ -1,41 +1,32 @@
+<a href="https://github.com/TriPSs/nx-extend"><img src="https://raw.githubusercontent.com/TriPSs/nx-extend/master/docs/assets/nx-extend.png" width="100%" alt="Nx Extend"></a>
+
 # @nx-extend/gcp-deployment-manager
 
-<a href="https://www.npmjs.com/package/@nx-extend/gcp-deployment-manager" rel="nofollow">
-  <img src="https://badgen.net/npm/v/@nx-extend/gcp-deployment-manager" alt="@nx-extend/gcp-deployment-manager NPM package">
-</a>
+Inspect an existing Google Cloud Deployment Manager deployment from Nx.
 
-**Nx plugin for deploying your Google resources with [Deployment Manager](https://cloud.google.com/deployment-manager/docs)**.
+> **Legacy service.** Google [discontinued standard support on April 1, 2026](https://docs.cloud.google.com/deployment-manager/docs/deprecations). Check the migration guidance before relying on these commands. For new infrastructure, see [Terraform](https://github.com/TriPSs/nx-extend/tree/master/packages/terraform) or [Pulumi](https://github.com/TriPSs/nx-extend/tree/master/packages/pulumi).
 
-## Features
+## Locate the configuration
 
-- Deploy Google Cloud resources using configuration files
-- Infrastructure as code with YAML or Python templates
-- Manage resource lifecycle
-- Integration with Nx workspace
-
-## Setup
-
-### Install
+If the workspace already has a Deployment Manager project, run `npx nx show project infra` with its Nx project name. To recreate the Nx project structure for an existing deployment, use the following commands.
 
 ```sh
 npm install -D @nx-extend/gcp-deployment-manager
-nx g @nx-extend/gcp-deployment-manager:init
+npx nx generate @nx-extend/gcp-deployment-manager:init infra --project=my-gcp-project
 ```
 
-## Usage
+Replace the stub in `src/deployment.yml` with your configuration. Confirm the deployment `name` and Google Cloud `project` in `project.json`. The executor runs the authenticated `gcloud` CLI from the project's `sourceRoot`.
 
-### Deploy
-
-Deploy your resources to Google Cloud:
+## Review a change
 
 ```sh
-nx deploy <project-name>
+npx nx run infra:update --preview
 ```
 
-#### Available Options
+The generator creates three targets. Each accepts `project`, `name` and `preview`. The name defaults to the Nx project name.
 
-| Name            | Type     | Default | Description                              |
-|-----------------|----------|---------|------------------------------------------|
-| **`project`**   | `string` | -       | GCP project to deploy to                 |
-| **`file`**      | `string` | -       | File from source to create               |
-| **`name`**      | `string` | -       | Name of the resource inside Google Cloud |
+| Target | Effect |
+| --- | --- |
+| `create` | Create a deployment from `file` (default `deployment.yml` in the generated project). |
+| `update` | Update from `file`. The default `createPolicy` is `create-or-acquire` and `deletePolicy` is `delete`. |
+| `delete` | Delete the named deployment. The executor passes `-q` and skips the confirmation prompt. |
