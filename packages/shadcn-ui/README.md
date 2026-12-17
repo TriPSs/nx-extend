@@ -1,82 +1,44 @@
+<a href="https://github.com/TriPSs/nx-extend"><img src="https://raw.githubusercontent.com/TriPSs/nx-extend/master/docs/assets/nx-extend.png" width="100%" alt="Nx Extend"></a>
+
 # @nx-extend/shadcn-ui
 
-<a href="https://www.npmjs.com/package/@nx-extend/shadcn-ui" rel="nofollow">
-  <img src="https://badgen.net/npm/v/@nx-extend/shadcn-ui" alt="@nx-extend/shadcn-ui NPM package">
-</a>
+Share [shadcn/ui](https://ui.shadcn.com/) components and a Tailwind theme across React apps in an Nx workspace.
 
-**Nx plugin for working with [shadcn/ui](https://ui.shadcn.com/)**.
+## Generate the libraries
 
-## Features
-
-- Add shadcn/ui components to your Nx workspace
-- Automatic setup of UI library and utilities
-- Tailwind CSS integration
-- Theme customization support
-- Add individual or all components at once
-
-## Setup
-
-### Install
+Use a React workspace with `@nx/react`, `@nx/js`, `@nx/eslint` and a root `tsconfig.base.json`. Choose two new library names. The first holds components and the second holds styles and utilities.
 
 ```sh
 npm install -D @nx-extend/shadcn-ui
-nx g @nx-extend/shadcn-ui:init
+npx nx generate @nx-extend/shadcn-ui:init ui ui-utils
+npx nx add-component ui button
 ```
 
-### Configure Tailwind
+The generator writes `components.json` at the workspace root, registers TypeScript aliases and adds the `add-component` target to `ui`. Check any existing `components.json` before running it.
 
-After installation, update your app's `tailwind.config.ts` to:
+## Connect the app
+
+For an app in `apps/web` and utilities in `libs/ui-utils`, use this in `apps/web/tailwind.config.ts`. Adjust the import for your workspace layout.
 
 ```ts
-import { buildConfig } from '../libs/<lib directory>/src/tailwind.config'
+import { buildConfig } from '../../libs/ui-utils/src/tailwind.config'
 
 export default buildConfig(__dirname)
 ```
 
-### Remix Integration
-
-If you are using Remix, you can import `global.css` directly:
+Import the generated `global.css` once in the app entry point. Use the utility alias in `tsconfig.base.json`. For example, in a workspace scoped to `@acme`, use the following imports.
 
 ```tsx
-import stylesheet from '@<scope>/<utils lib name>/global.css'
-
-export const links: LinksFunction = () => [
-  { rel: 'stylesheet', href: stylesheet }
-]
+import '@acme/ui-utils/global.css'
+import { Button } from '@acme/ui/button'
 ```
 
-## Usage
+The generated Tailwind 3 configuration scans app files and project dependencies. Edit the CSS variables in `global.css` to customize the [theme](https://ui.shadcn.com/themes).
 
-### Add Component
-
-Add a single component to your UI library:
+## Add more components
 
 ```sh
-nx add-component <ui lib name> button
+npx nx add-component ui dialog
 ```
 
-### Add All Components
-
-Add all available shadcn/ui components:
-
-```sh
-nx add-component <ui lib name>
-```
-
-## Updating the Theme
-
-The generated `global.css` uses the default shadcn/ui theme. Using the shadcn/ui theme editor, you can effortlessly apply a different theme.
-
-Explore available themes here: https://ui.shadcn.com/themes
-
-## Available Components
-
-shadcn/ui provides a wide range of beautifully designed components including:
-- Buttons, inputs, and forms
-- Cards, dialogs, and modals
-- Dropdowns and menus
-- Navigation components
-- Data tables
-- And many more
-
-Visit https://ui.shadcn.com/docs/components for the full list of available components.
+Choose names from the [component catalog](https://ui.shadcn.com/docs/components). Omitting the name passes `--all` to the shadcn CLI. Use `--overwrite` only when you want to replace existing component files.
