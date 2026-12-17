@@ -1,0 +1,29 @@
+packages/vercel/src/executors/build/build.impl.ts
+  h_b13471b77746e9 34
+  s_d956b859ad3199::t_f9be60013a6245 65,90-92
+packages/vercel/README.md
+  s_d956b859ad3199::t_b9a5b5a3f78ed6 56
+packages/vercel/src/executors/build/schema.json
+  s_d956b859ad3199::t_b9a5b5a3f78ed6 36-37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2fea70a805496f5494574f12cd366779700dc330",
+  "prompts": {},
+  "humans": {
+    "h_b13471b77746e9": {
+      "author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  },
+  "sessions": {
+    "s_d956b859ad3199": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28605-37ea-73f3-91b6-0b7e6db817ae",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
