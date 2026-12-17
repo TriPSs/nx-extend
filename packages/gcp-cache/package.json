@@ -15,6 +15,6 @@
     "nx-gcp-cache": "./src/cli.js"
   },
   "dependencies": {
-    "@google-cloud/storage": "^8.4.0"
+    "@google-cloud/storage": "^9.1.0"
   }
 }

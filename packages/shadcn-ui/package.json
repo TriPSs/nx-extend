@@ -18,8 +18,8 @@
   "devDependencies": {
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "lucide-react": "^1.66.0",
-    "tailwind-merge": "^3.7.0",
+    "lucide-react": "^1.91.0",
+    "tailwind-merge": "^3.7.3",
     "tailwindcss-animate": "^1.0.7"
   },
   "peerDependencies": {
