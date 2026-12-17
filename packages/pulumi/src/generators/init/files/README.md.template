@@ -1,1 +1,15 @@
-# <%= name %>
+<a href="https://github.com/TriPSs/nx-extend"><img src="https://raw.githubusercontent.com/TriPSs/nx-extend/master/docs/assets/nx-extend.png" width="100%" alt="Nx Extend"></a>
+
+# <%= projectName %>
+
+Define resources in `pulumi.ts`. The entry point in `index.ts` loads the workspace TypeScript settings and exports the program.
+
+Sign in to your Pulumi backend and select or create a stack in this project directory. From the workspace root, preview the selected stack before updating it.
+
+```sh
+npx nx run <%= projectName %>:preview
+```
+
+Review the diff, then run `npx nx run <%= projectName %>:up` to apply it. Pass the same `--stack` to both commands to target a specific stack.
+
+[Plugin guide](https://github.com/TriPSs/nx-extend/blob/master/packages/pulumi/README.md)
