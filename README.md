@@ -48,11 +48,16 @@ The plugins in this branch target Nx 23. Some generators create a project, other
 | [Pulumi](./packages/pulumi/README.md) | Preview and update stacks from a TypeScript project. |
 | [Terraform](./packages/terraform/README.md) | Initialize a working directory, validate configuration and apply a saved plan. |
 
-### Existing integrations
+### Deprecated integrations
 
-- [GitHub Pages](./packages/github-pages/README.md) documents a missing executor registration in this branch.
-- [Deployment Manager](./packages/gcp-deployment-manager/README.md) covers existing Google Cloud deployments.
-- [GCP task runner](./packages/gcp-task-runner/README.md) and [Playwright](./packages/playwright/README.md) are deprecated. Their guides cover migration.
+These four plugins have been removed. Follow the migration guide for your existing workspace.
+
+| Migration guide | Replacement |
+| --- | --- |
+| [GitHub Pages](./packages/github-pages/README.md) | Publish the Nx build with GitHub's Pages actions. |
+| [Deployment Manager](./packages/gcp-deployment-manager/README.md) | Migrate existing Google Cloud resources to a supported infrastructure tool. |
+| [GCP task runner](./packages/gcp-task-runner/README.md) | Use [GCP Cache](./packages/gcp-cache/README.md) with Nx's HTTP cache. |
+| [Playwright](./packages/playwright/README.md) | Use the official `@nx/playwright` plugin. |
 
 ## GitHub Actions
 
@@ -67,7 +72,7 @@ See the [complete matrix workflow](./actions/plan/README.md#example-workflow) fo
 
 ## Contributing
 
-Use Node.js 22.15 or later and Yarn 4.17.0. From the repository root, install dependencies and run the checks for the project you changed. For example, to work on Strapi, run the following commands.
+Use Node.js 22.15 or later and the Yarn version pinned in [package.json](./package.json). From the repository root, install dependencies and run the checks for the project you changed. For example, to work on Strapi, run the following commands.
 
 ```sh
 yarn install --immutable

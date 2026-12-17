@@ -2,21 +2,11 @@
 
 # @nx-extend/playwright
 
-**Deprecated.** Use [@nx/playwright](https://nx.dev/docs/technologies/test-tools/playwright/introduction) for new projects. This guide covers workspaces that still use the Nx Extend executors.
+**Deprecated.** The Nx Extend Playwright plugin and its legacy `playwright` runner have been removed. Use [@nx/playwright](https://nx.dev/docs/technologies/test-tools/playwright/introduction) for existing and new projects.
 
-## Check an existing project
+## Migrate a test project
 
-The legacy `init` generator added `e2e` and `codegen` targets. Start the application separately, then run one of these commands with your test project name.
-
-```sh
-npx nx run web-e2e:e2e
-npx nx run web-e2e:codegen --url=http://localhost:4200
-```
-
-`e2e` runs Playwright in the project directory. Add `--headed`, `--debug` or `--ui` to inspect a run. `codegen` opens the recorder at the supplied URL.
-
-## Migrate
-
-1. Add the Nx Playwright plugin with `npx nx add @nx/playwright` and configure it for the existing Playwright config and tests.
-2. Run `npx nx show project web-e2e` and verify the replacement test target. If you use [@nx-extend/e2e-runner](https://github.com/TriPSs/nx-extend/tree/master/packages/e2e-runner), switch its `runner` from `playwright` to `@nx/playwright` and supply the Playwright configuration path.
-3. Run the tests and replace any scripts that call the legacy `codegen` target. Remove `@nx-extend/playwright` once no project references it.
+1. Keep your tests and `playwright.config.ts`. Run `npx nx add @nx/playwright` in the workspace.
+2. Replace `@nx-extend/playwright:test` with the Nx Playwright target. If you use [@nx-extend/e2e-runner](../e2e-runner/README.md), set `runner` to `@nx/playwright` and `config` to the workspace-relative Playwright config path.
+3. Replace calls to the old `codegen` target with `npx playwright codegen http://localhost:4200`, using your application's URL.
+4. Check the target with `npx nx show project web-e2e` and run `npx nx run web-e2e:e2e` using your project name. Remove `@nx-extend/playwright` once no project references it.

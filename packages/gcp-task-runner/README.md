@@ -2,7 +2,7 @@
 
 # @nx-extend/gcp-task-runner
 
-**Deprecated.** Support for this task runner has ended. Use [@nx-extend/gcp-cache](https://github.com/TriPSs/nx-extend/tree/master/packages/gcp-cache) to share Nx artifacts through Cloud Storage.
+**Deprecated.** The GCP task runner has been removed. Use [@nx-extend/gcp-cache](../gcp-cache/README.md) to share Nx artifacts through Cloud Storage.
 
 ## Migrate an existing workspace
 
