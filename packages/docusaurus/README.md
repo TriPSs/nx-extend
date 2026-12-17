@@ -1,102 +1,43 @@
+<a href="https://github.com/TriPSs/nx-extend"><img src="https://raw.githubusercontent.com/TriPSs/nx-extend/master/docs/assets/nx-extend.png" width="100%" alt="Nx Extend"></a>
+
 # @nx-extend/docusaurus
 
-<a href="https://www.npmjs.com/package/@nx-extend/docusaurus" rel="nofollow">
-  <img src="https://badgen.net/npm/v/@nx-extend/docusaurus" alt="@nx-extend/docusaurus NPM package">
-</a>
+Create a [Docusaurus](https://docusaurus.io/) site with Nx targets for local development and static builds.
 
-**Nx plugin for working with [Docusaurus](https://docusaurus.io/)**.
-
-## Features
-
-- Generate Docusaurus applications in your Nx workspace
-- Development server with hot reload
-- Production builds with optimization
-- Bundle analyzer support
-- Full Nx integration with caching and dependencies
-
-## Attribution
-
-This was originally built by [nx-plus](https://github.com/ZachJW34/nx-plus).
-
-## Setup
-
-### Install
+## Create a site
 
 ```sh
 npm install -D @nx-extend/docusaurus
+npx nx generate @nx-extend/docusaurus:app docs
+npx nx serve docs
 ```
 
-## Usage
+Open [localhost:3000](http://localhost:3000). Edit `docs/intro.md` in the generated project to change the first article, `src/pages/index.tsx` for the home page and `docusaurus.config.ts` for site settings.
 
-### Generate Application
+`app` is an alias for `application`. The generator adds the site dependencies and registers `serve` and `build`. Use `--directory=team` to nest the site under the workspace apps directory (the project becomes `team-docs`), `--tags=docs,public` for Nx tags or `--skipFormat` to skip formatting.
 
-Generate a new Docusaurus application:
+## Preview changes
 
 ```sh
-nx g @nx-extend/docusaurus:app my-app
+npx nx serve docs --port=4000 --open
 ```
 
-#### Available Options
+The `@nx-extend/docusaurus:dev-server` executor listens on `localhost:3000` by default. Change `host` and `port` to bind elsewhere. `open` launches the browser and `hotOnly` disables full-page reloads when hot reload fails. Both flags default to `false`.
 
-| Name            | Type      | Default | Description                                |
-|-----------------|-----------|---------|---------------------------------------------|
-| **`name`**      | `string`  | -       | The name of your app                        |
-| **`tags`**      | `string`  | -       | Tags to use for linting (comma-delimited)   |
-| **`directory`** | `string`  | `apps`  | A directory where the project is placed     |
-| **`skipFormat`** | `boolean` | `false` | Skip formatting files                       |
-
-### Serve
-
-Start the development server:
+## Build the site
 
 ```sh
-nx serve my-app
+npx nx build docs
 ```
 
-#### Available Options
+Publish the contents of `dist/<project-root>`. For example, a project rooted at `apps/docs` builds into `dist/apps/docs`.
 
-| Name          | Type      | Default      | Description                                          |
-|---------------|-----------|--------------|------------------------------------------------------|
-| **`port`**    | `number`  | `3000`       | Use specified port                                   |
-| **`host`**    | `string`  | `localhost`  | Use specified host                                   |
-| **`hotOnly`** | `boolean` | `false`      | Do not fallback to page refresh if hot reload fails  |
-| **`open`**    | `boolean` | `false`      | Open page in the browser                             |
+| `@nx-extend/docusaurus:browser` option | Behavior |
+| --- | --- |
+| `outputPath` | Required workspace-relative destination, set by the generator. |
+| `minify` | Minify JavaScript by default. Pass `--minify=false` to disable it. |
+| `bundleAnalyzer` | Pass `--bundleAnalyzer` to inspect bundle sizes. |
 
-### Build
+For the older monorepo error that mentions [Docusaurus issue 3515](https://github.com/facebook/docusaurus/issues/3515), check the Terser version resolved by Yarn.
 
-Build your application for production:
-
-```sh
-nx build my-app
-```
-
-#### Available Options
-
-| Name                | Type      | Default | Description                                                                    |
-|---------------------|-----------|---------|--------------------------------------------------------------------------------|
-| **`bundleAnalyzer`** | `boolean` | `false` | Visualize size of webpack output files with an interactive zoomable treemap    |
-| **`outputPath`**    | `string`  | -       | The full path for the new output directory, relative to the current workspace  |
-| **`minify`**        | `boolean` | `true`  | Build website minimizing JS bundles                                            |
-
-## Troubleshooting
-
-If you encounter this error while building a Docusaurus app, then you may need to add a `terser` resolution to your `package.json`. Note: this only works with Yarn and not npm.
-
-**Error:**
-
-```
-Docusaurus user: you probably have this known error due to using a monorepo/workspace.
-We have a workaround for you, check https://github.com/facebook/docusaurus/issues/3515
-```
-
-**Solution (package.json):**
-
-```json
-{
-  "resolutions": {
-    "terser": "^4.0.0"
-  }
-}
-```
-
-Once this has been updated, run `yarn install` and then build your Docusaurus application.
+Originally built by [nx-plus](https://github.com/ZachJW34/nx-plus).

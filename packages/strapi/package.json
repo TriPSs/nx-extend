@@ -11,12 +11,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tripss/nx-extend"
+    "url": "git+https://github.com/TriPSs/nx-extend"
   },
   "license": "MIT",
   "main": "src/index.js",
   "dependencies": {
-    "create-strapi": "5.60.0"
+    "create-strapi": "5.66.0"
   },
   "peerDependencies": {
     "@nx/devkit": "^23.0.0",

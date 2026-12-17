@@ -1,13 +1,30 @@
+<a href="https://github.com/TriPSs/nx-extend"><img src="https://raw.githubusercontent.com/TriPSs/nx-extend/master/docs/assets/nx-extend.png" width="100%" alt="Nx Extend"></a>
+
 # @nx-extend/core
 
-<a href="https://www.npmjs.com/package/@nx-extend/core" rel="nofollow">
-  <img src="https://badgen.net/npm/v/@nx-extend/core" alt="@nx-extend/core NPM package">
-</a>
+Internal utilities shared by [Nx Extend plugins](https://github.com/TriPSs/nx-extend#plugins). Install the plugin you want to use. It brings in `@nx-extend/core` when needed.
 
-**Internal utility package for nx-extend plugins.**
+## For plugin authors
 
-This package contains shared utilities and helper functions used across all @nx-extend plugins. It is not intended for direct installation or use by end users.
+Import helpers from the package root. For example, a generator can derive the project name, directory and tags from the workspace layout.
 
-## Usage
+```ts
+import { normalizeOptions } from '@nx-extend/core'
 
-This package is automatically installed as a dependency when you install any @nx-extend plugin. You do not need to install it separately.
+const options = normalizeOptions(tree, {
+  name: 'api',
+  directory: 'services',
+  tags: 'backend,team=platform'
+})
+```
+
+With `appsDir` set to `apps`, this yields `projectName` equal to `services-api`, `projectRoot` equal to `apps/services/api` and two entries in `parsedTags`.
+
+| Helper | Use |
+| --- | --- |
+| `buildCommand` | Join command fragments and omit disabled flags. |
+| `execCommand` | Run a command and inspect its result. |
+| `execPackageManagerCommand` | Invoke a CLI with the workspace package manager. |
+| `getOutputDirectoryFromBuildTarget` | Read `outputPath`, following nested `buildTarget` references. |
+
+See the [utility exports](https://github.com/TriPSs/nx-extend/blob/master/packages/core/src/utils/index.ts) for the full list.

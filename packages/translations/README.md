@@ -1,139 +1,65 @@
+<a href="https://github.com/TriPSs/nx-extend"><img src="https://raw.githubusercontent.com/TriPSs/nx-extend/master/docs/assets/nx-extend.png" width="100%" alt="Nx Extend"></a>
+
 # @nx-extend/translations
 
-<a href="https://www.npmjs.com/package/@nx-extend/translations" rel="nofollow">
-  <img src="https://badgen.net/npm/v/@nx-extend/translations" alt="@nx-extend/translations NPM package">
-</a>
+Extract [FormatJS](https://formatjs.io/) messages from an Nx project and its dependencies. Keep local catalogs or sync them with a translation provider.
 
-**Nx plugin to extract, push, pull and translate your [FormatJS](https://formatjs.io/) projects**.
+## Extract the first catalog
 
-## Features
-
-- Extract translations from FormatJS/React Intl projects
-- Push translations to translation providers (SimpleLocalize)
-- Pull translations from providers
-- Automatic translation using DeepL or Google Translate
-- Configurable through `.translationsrc.json`
-- Nx plugin for automatic target generation
-
-## Setup
-
-### Install
+Use the name of an existing project in place of `web`.
 
 ```sh
 npm install -D @nx-extend/translations
-nx g @nx-extend/translations:add
+npx nx generate @nx-extend/translations:add web
+npx nx run web:extract-translations
 ```
 
-## Usage
+The generator writes `.translationsrc.json` in the project and creates a shared file at the workspace root if one is missing. By default, extraction writes `src/translations/en.json` inside the project. It works without a translation service.
 
-### Configuration File
+Extraction includes connected libraries by default. Pass `--withLibs=false` to scan just the app. Use `libPrefix` to include a group of dependencies or `libsBlacklist` to exclude named libraries.
 
-Create a `.translationsrc.json` file in your project root:
+## Share configuration
+
+Put common settings in the workspace `.translationsrc.json`. For example, use the following to keep English and Dutch files locally.
 
 ```json
 {
-  "extends": "../.translationsrc.json",
-  "projectName": "Project name in the provider",
-  "projectId": "id in the provider",
-  "provider": "simplelocalize",
-  "outputDirectory": "<projectRoot>/src/translations",
-  "outputLanguages": "<projectRoot>/src/translations/locales.json",
+  "provider": "file",
   "defaultLanguage": "en",
-  "translator": "deepl",
-  "translatorOptions": {
-    "formality": "less",
-    "fallbackToGooleTranslate": true
-  },
-  "publishAfterPush": true,
-  "autoTranslate": true,
-  "languages": [
-    "en",
-    "de",
-    "nl",
-    "pl",
-    "fr",
-    "ro",
-    "da",
-    "he",
-    "sv"
-  ]
+  "languages": ["en", "nl"],
+  "outputDirectory": "<projectRoot>/src/translations",
+  "outputLanguages": "<projectRoot>/src/translations/locales.json"
 }
 ```
 
-### Extract Translations
-
-Extract translation strings from your source code:
-
-```sh
-nx extract-translations <project-name>
-```
-
-### Push Translations
-
-Push extracted translations to your translation provider:
-
-```sh
-nx push-translations <project-name>
-```
-
-### Pull Translations
-
-Pull translations from your translation provider:
-
-```sh
-nx pull-translations <project-name>
-```
-
-### Translate
-
-Automatically translate missing translations:
-
-```sh
-nx translate <project-name>
-```
-
-## Nx Plugin
-
-Add the plugin to your `nx.json` to automatically generate targets for projects with `.translationsrc.json`:
+The project's `extends` path is relative to its own directory. Project values override shared settings. For an app in `apps/web`, the following switches that app to SimpleLocalize.
 
 ```json
 {
-  "plugins": [
-    {
-      "plugin": "@nx-extend/translations/plugin"
-    }
-  ]
+  "extends": "../../.translationsrc.json",
+  "projectName": "web",
+  "projectId": "your-project-id",
+  "provider": "simplelocalize",
+  "translator": "deepl",
+  "translatorOptions": { "formality": "less" }
 }
 ```
 
-This will add the following targets to all projects with a `.translationsrc.json` file:
-- `extract-translations`
-- `push-translations`
-- `pull-translations`
-- `translate`
+## Sync a project
 
-## Configuration Options
+Set `NX_EXTEND_SIMPLE_LOCALIZE_TOKEN` for the project above. To use a different environment variable, specify its name in `tokenFrom`. The provider can add missing languages to the remote project, so check the language list first.
 
-### Root Configuration
+| Command | Result |
+| --- | --- |
+| `npx nx run web:extract-translations` | Build the source catalog from the current code. |
+| `npx nx run web:push-translations` | Upload the source catalog to the configured provider. |
+| `npx nx run web:translate` | Translate missing messages with `deepl` or `free-deepl` using `DEEPL_API_KEY`. The target writes local files and sends translations to the provider. |
+| `npx nx run web:pull-translations` | Download language files and write the locale list to `outputLanguages`. Set `skipDefaultLanguage` to preserve the source catalog. |
 
-Options that are the same across projects can be placed in the root `.translationsrc.json`:
+SimpleLocalize supports `autoTranslate` after a push and `publishAfterPush` when automatic translation is off. Other remote providers include `poeditor`, `transifex` and `traduora`. The `file` provider reads local catalogs and skips remote uploads.
 
-| Option                | Type       | Description                                                  |
-|-----------------------|------------|--------------------------------------------------------------|
-| **`provider`**        | `string`   | Translation provider to use (e.g., `simplelocalize`)        |
-| **`outputDirectory`** | `string`   | Directory to output translations to                          |
-| **`outputLanguages`** | `string`   | Path to output available languages JSON                      |
-| **`defaultLanguage`** | `string`   | Default language code                                        |
-| **`translator`**      | `string`   | Translation service to use (e.g., `deepl`)                   |
-| **`translatorOptions`** | `object` | Options for the translator service                          |
-| **`publishAfterPush`** | `boolean` | Whether to publish after pushing to provider                |
-| **`autoTranslate`**   | `boolean`  | Whether to automatically translate missing strings          |
-| **`languages`**       | `string[]` | List of language codes to support                            |
+## Infer targets across a workspace
 
-### Project Configuration
+Use `npx nx generate @nx-extend/translations:add web --addPlugin` during setup to register `@nx-extend/translations/plugin` in `nx.json` instead of writing four explicit targets. The plugin looks for `.translationsrc.json` alongside `project.json` and skips directories with `nx.json`.
 
-| Option           | Type     | Description                           |
-|------------------|----------|---------------------------------------|
-| **`projectName`** | `string` | Project name in the translation provider |
-| **`projectId`**  | `string` | Project ID in the translation provider   |
-| **`extends`**    | `string` | Path to extend configuration from        |
+Set `disableExtract`, `disablePush`, `disablePull` or `disableTranslate` in the translation config to omit individual inferred targets. Check the result with `npx nx show project web`.

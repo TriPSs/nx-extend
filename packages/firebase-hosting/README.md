@@ -1,72 +1,48 @@
+<a href="https://github.com/TriPSs/nx-extend"><img src="https://raw.githubusercontent.com/TriPSs/nx-extend/master/docs/assets/nx-extend.png" width="100%" alt="Nx Extend"></a>
+
 # @nx-extend/firebase-hosting
 
-<a href="https://www.npmjs.com/package/@nx-extend/firebase-hosting" rel="nofollow">
-  <img src="https://badgen.net/npm/v/@nx-extend/firebase-hosting" alt="@nx-extend/firebase-hosting NPM package">
-</a>
+Publish an existing Nx application's build output to [Firebase Hosting](https://firebase.google.com/products/hosting).
 
-**Nx plugin to deploy your app to [Firebase Hosting](https://firebase.google.com/products/hosting)**.
+## Add a Hosting site
 
-## Features
-
-- Deploy static sites to Firebase Hosting
-- Automatic integration with Firebase configuration
-- Multi-site hosting support
-- Seamless integration with Nx build targets
-
-## Setup
-
-### Install
+Start with an Nx project named `web` and an existing Firebase site. Authenticate the Firebase CLI, then replace `my-web-site` with your site ID.
 
 ```sh
 npm install -D @nx-extend/firebase-hosting
-nx g @nx-extend/firebase-hosting:add
+npx nx generate @nx-extend/firebase-hosting:add web my-web-site
 ```
 
-This will add the following to the target:
-
-```json
-{
-  "deploy": {
-    "executor": "@nx-extend/firebase-hosting:deploy",
-    "options": {
-      "site": "<site provided in setup>"
-    }
-  }
-}
-```
-
-And create a `.firebase.json` file if it does not exist already. If it exists, it will add this target to the hosting section:
+The generator sets the project's `deploy` target and adds a Hosting entry to `firebase.json` at the workspace root. Check any existing `deploy` target first. For an app with `build.options.outputPath` set to `dist/apps/web`, the new entry looks like this.
 
 ```json
 {
   "hosting": [
     {
-      "target": "<provided site name>",
-      "public": "<target dist directory>",
-      "ignore": [
-        "firebase.json",
-        "**/.*",
-        "**/node_modules/**"
-      ]
+      "target": "my-web-site",
+      "public": "dist/apps/web",
+      "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+      "rewrites": [{ "source": "**", "destination": "/index.html" }]
     }
   ]
 }
 ```
 
-## Usage
+Verify that `public` points to the directory containing the built `index.html`. Set it manually if Nx infers the output path. Review the catch-all rewrite if your site uses multiple HTML pages.
 
-### Deploy
-
-Deploy your application to Firebase Hosting:
+## Build and deploy
 
 ```sh
-nx deploy <project-name>
+npx nx build web
+npx nx run web:deploy --project=my-firebase-project
 ```
 
-#### Available Options
+The executor applies the Hosting target mapping and then deploys only that target. It does not run the build.
 
-| Name               | Type     | Default | Description                                                                                  |
-|--------------------|----------|---------|----------------------------------------------------------------------------------------------|
-| **`site`**         | `string` | -       | Specify the site to deploy from the `.firebase.json`                                         |
-| **`project`**      | `string` | -       | Firebase Project to deploy to                                                                |
-| **`identifier`**   | `string` | -       | Name of the hosting project in Firebase (if not defined `--site` is used by the Firebase CLI) |
+| Option | Purpose |
+| --- | --- |
+| `site` | Hosting target name in `firebase.json`, set by the generator. |
+| `identifier` | Firebase site ID when it differs from `site`. |
+| `project` | Firebase project ID. Omit to use the CLI's selected project. |
+| `message` | Release message for the deployment. |
+| `cliVersion` | Pin the `firebase-tools` version. |

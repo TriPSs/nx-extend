@@ -1,3 +1,15 @@
-# <%= name %>
+<a href="https://github.com/TriPSs/nx-extend"><img src="https://raw.githubusercontent.com/TriPSs/nx-extend/master/docs/assets/nx-extend.png" width="100%" alt="Nx Extend"></a>
 
-Use this runner to watch and compile all your functions
+# <%= projectName %>
+
+Replace the sample map entry in `src/main.ts` with each function's Nx project name and a dynamic import of its entry module. The runner reads the handler name and trigger from each project's `deploy` target.
+
+Start the runner from the workspace root.
+
+```sh
+npx nx serve <%= projectName %>
+```
+
+Check [runner health](http://localhost:8080/_check/health). HTTP functions use `/<functionName>` on the same server.
+
+[Plugin guide](https://github.com/TriPSs/nx-extend/blob/master/packages/gcp-functions/README.md)

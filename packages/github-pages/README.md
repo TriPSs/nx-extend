@@ -1,79 +1,12 @@
+<a href="https://github.com/TriPSs/nx-extend"><img src="https://raw.githubusercontent.com/TriPSs/nx-extend/master/docs/assets/nx-extend.png" width="100%" alt="Nx Extend"></a>
+
 # @nx-extend/github-pages
 
-<a href="https://www.npmjs.com/package/@nx-extend/github-pages" rel="nofollow">
-  <img src="https://badgen.net/npm/v/@nx-extend/github-pages" alt="@nx-extend/github-pages NPM package">
-</a>
+**Deprecated.** The Nx Extend GitHub Pages executor has been removed. Publish the static output of your existing Nx build with [GitHub Pages and GitHub Actions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 
-**Nx plugin to deploy your app to [GitHub Pages](https://pages.github.com/)**.
+## Migrate a site
 
-## Features
-
-- Deploy static sites to GitHub Pages
-- Automatic deployment from build output
-- Configurable target branch
-- Integration with GitHub Actions
-
-## Setup
-
-### Prerequisites
-
-- GitHub repository with Pages enabled
-- `GH_PAGES_ACCESS_TOKEN` environment variable set with a GitHub Personal Access Token
-- A build target configured in your project
-
-### Install
-
-```sh
-npm install -D @nx-extend/github-pages
-```
-
-## Usage
-
-### Configure Deploy Target
-
-Add the deploy target to your `project.json`:
-
-```json
-{
-  "targets": {
-    "build": {
-      "executor": "@nx/web:webpack",
-      "options": {
-        "outputPath": "dist/apps/my-app"
-      }
-    },
-    "deploy": {
-      "executor": "@nx-extend/github-pages:deploy",
-      "options": {
-        "branch": "gh-pages"
-      }
-    }
-  }
-}
-```
-
-### Deploy
-
-```sh
-nx deploy my-app
-```
-
-### Environment Variables
-
-Set the following environment variable before deploying:
-
-```sh
-export GH_PAGES_ACCESS_TOKEN="your-github-token"
-```
-
-## Available Options
-
-| Name         | Type     | Default      | Description                                          |
-|--------------|----------|--------------|------------------------------------------------------|
-| **`branch`** | `string` | `"gh-pages"` | The branch to deploy to (typically `gh-pages`)       |
-
-## Notes
-
-- The executor automatically reads the `outputPath` from your build target configuration
-- Make sure your build target runs before deploying
-- The GitHub token needs repository write permissions
+1. Run `npx nx build web` with your project name. Locate the output directory containing `index.html`, often `dist/apps/web`.
+2. Select GitHub Actions as the Pages publishing source. In the workflow, build the site and pass that directory to [upload-pages-artifact](https://github.com/actions/upload-pages-artifact). Publish the artifact with [deploy-pages](https://github.com/actions/deploy-pages).
+3. Verify the deployed URL, including asset paths. Replace calls to the old `deploy` target and remove the `@nx-extend/github-pages` dependency.
+4. Retire `GH_PAGES_ACCESS_TOKEN` if no other workflow uses it.

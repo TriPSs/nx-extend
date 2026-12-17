@@ -1,89 +1,57 @@
+<a href="https://github.com/TriPSs/nx-extend"><img src="https://raw.githubusercontent.com/TriPSs/nx-extend/master/docs/assets/nx-extend.png" width="100%" alt="Nx Extend"></a>
+
 # @nx-extend/gcp-secrets
 
-<a href="https://www.npmjs.com/package/@nx-extend/gcp-secrets" rel="nofollow">
-  <img src="https://badgen.net/npm/v/@nx-extend/gcp-secrets" alt="@nx-extend/gcp-secrets NPM package">
-</a>
+Encrypt local JSON files and deploy them as versions in [Google Cloud Secret Manager](https://cloud.google.com/secret-manager).
 
-**Nx plugin to deploy your secrets to [Secret Manager](https://cloud.google.com/secret-manager)**.
-
-## Features
-
-- Encrypt and decrypt secrets locally
-- Deploy secrets to Google Cloud Secret Manager
-- Label management for secrets
-- Configurable update behavior (destroy, delete, or disable)
-- Integration with Nx workspace
-
-## Setup
-
-### Prerequisites
-
-- `GCP_SECRETS_ENCRYPTION_KEY` environment variable set with your encryption key
-
-### Install
+## Create a secrets project
 
 ```sh
 npm install -D @nx-extend/gcp-secrets
-nx g @nx-extend/gcp-secrets:init
+npx nx generate @nx-extend/gcp-secrets:init secrets
 ```
 
-## Usage
+The generator creates sample files under the project's `src` directory. Replace the samples before deploying. The executors scan the source directory recursively, so keep unrelated files elsewhere.
 
-Add an environment variable named `GCP_SECRETS_ENCRYPTION_KEY` that holds your key to encrypt and decrypt your secrets:
+Supply `GCP_SECRETS_ENCRYPTION_KEY` through your local environment or CI secret store. **Without this key the executors warn and skip work, even if Nx reports success.** Use the same key to decrypt the files later.
+
+## Prepare a file
+
+For example, save this as `src/notifications.json` in the generated project. The default secret name is the filename without its extension.
+
+```json
+{
+  "apiKey": "example-only",
+  "__gcp_metadata": {
+    "status": "decrypted",
+    "labels": ["team=notifications"],
+    "onUpdateBehavior": "disable"
+  }
+}
+```
 
 ```sh
-export GCP_SECRETS_ENCRYPTION_KEY="your-encryption-key"
+npx nx run secrets:encrypt --secret=notifications
 ```
 
-### Decrypt
+Encryption rewrites the file in place. Check that the values are encrypted before committing. Keep sensitive values as nonempty strings. Metadata, numbers and nested object values can remain readable.
 
-Decrypt secrets locally:
+To edit the file, run `npx nx run secrets:decrypt --secret=notifications`, make your changes and encrypt it again. Omit `--secret` to process all files.
+
+## Publish a version
+
+Authenticate `gcloud`, check the project ID and review the update policy first. **The default policy destroys the previous version.** The example disables it instead.
 
 ```sh
-nx decrypt <project-name>
+npx nx run secrets:deploy --project=my-gcp-project --secret=notifications
 ```
 
-#### Available Options
+Deployment temporarily writes decrypted data to disk. Check the source files and workspace `tmp` directory after an interrupted deployment.
 
-| Name           | Type     | Default | Description                            |
-|----------------|----------|---------|----------------------------------------|
-| **`secret`**   | `string` | -       | Only decrypt the secret with this name |
-
-### Deploy
-
-Deploy secrets to Google Cloud Secret Manager:
-
-```sh
-nx deploy <project-name>
-```
-
-#### Available Options
-
-| Name            | Type     | Default | Description                            |
-|-----------------|----------|---------|----------------------------------------|
-| **`project`**   | `string` | -       | GCP project to deploy to               |
-| **`secret`**    | `string` | -       | Only deploy the secret with this name  |
-
-### Encrypt
-
-Encrypt secrets locally:
-
-```sh
-nx encrypt <project-name>
-```
-
-#### Available Options
-
-| Name           | Type     | Default | Description                            |
-|----------------|----------|---------|----------------------------------------|
-| **`secret`**   | `string` | -       | Only encrypt the secret with this name |
-
-## Meta Data Explained
-
-When configuring secrets, you can use the following metadata attributes:
-
-| Attribute        | Default   | Description                                                 |
-|------------------|-----------|-------------------------------------------------------------|
-| **`status`**     | -         | Status of the file: `encrypted` or `decrypted`              |
-| **`labels`**     | `[]`      | Array of labels to add to the secrets                       |
-| **`onUpdateBehavior`** | `destroy` | What to do when updating: `destroy`, `delete`, or `disable` |
+| Metadata field | Meaning |
+| --- | --- |
+| `status` | `decrypted` or `encrypted`, maintained by the local targets. |
+| `labels` | Array of `key=value` pairs. Supply `[]` for no labels. |
+| `onUpdateBehavior` | `destroy` removes the previous version, `disable` disables it and `none` leaves it unchanged. |
+| `keysAreSecrets` | Set to `true` to create one secret per top-level data key instead of a single JSON secret. |
+| `serviceAccounts` | Desired Secret Accessor members. When supplied, the executor can remove existing members omitted from the list. |

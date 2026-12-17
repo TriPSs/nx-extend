@@ -1,74 +1,57 @@
+<a href="https://github.com/TriPSs/nx-extend"><img src="https://raw.githubusercontent.com/TriPSs/nx-extend/master/docs/assets/nx-extend.png" width="100%" alt="Nx Extend"></a>
+
 # @nx-extend/changelog-notify
 
-<a href="https://www.npmjs.com/package/@nx-extend/changelog-notify" rel="nofollow">
-  <img src="https://badgen.net/npm/v/@nx-extend/changelog-notify" alt="@nx-extend/changelog-notify NPM package">
-</a>
+Send release notes to Slack or Google Chat after [@jscutlery/semver](https://github.com/jscutlery/semver) versions an Nx project.
 
-**Nx plugin to send notifications about generated changelogs to various platforms**.
-
-## Features
-
-- Send changelog notifications to Google Chat
-- Integration with [@jscutlery/semver](https://github.com/jscutlery/semver)
-- Automatic notification on version releases
-- Configurable as post-target for version bumps
-
-## Setup
-
-### Prerequisites
-
-- [@jscutlery/semver](https://github.com/jscutlery/semver) configured in your workspace
-
-### Install
+## Choose a destination
 
 ```sh
 npm install -D @nx-extend/changelog-notify
 ```
 
-## Usage
+Create an incoming webhook for the destination and provide its URL through the corresponding environment variable in your release job.
 
-### Google Chat Notifications
+| Destination | Executor | Environment variable |
+| --- | --- | --- |
+| Slack | `@nx-extend/changelog-notify:slack` | `SLACK_CHANGELOG_WEBHOOK` |
+| Google Chat | `@nx-extend/changelog-notify:google-chat` | `GOOGLE_CHAT_CHANGELOG_WEBHOOK` |
 
-Add the `send-release-to-chat` target to your project's `project.json` and configure it as a post-target for versioning:
+## Connect the version target
+
+For an existing project called `api`, merge these targets into `project.json`. Keep your existing version options and add `api:notify` to any other production `postTargets`.
 
 ```json
 {
-  "version": {
-    "executor": "@jscutlery/semver:version",
-    "options": {
-      ...options
-    },
-    "configurations": {
-      "production": {
-        "postTargets": [
-          "<this project name>:send-release-to-chat"
-        ]
+  "targets": {
+    "version": {
+      "executor": "@jscutlery/semver:version",
+      "configurations": {
+        "production": {
+          "postTargets": ["api:notify"]
+        }
       }
-    }
-  },
-  "send-release-to-chat": {
-    "executor": "@nx-extend/changelog-notify:google-chat",
-    "options": {
-      "tag": "${tag}",
-      "notes": "${notes}"
+    },
+    "notify": {
+      "executor": "@nx-extend/changelog-notify:google-chat",
+      "options": {
+        "tag": "{tag}",
+        "notes": "{notes}",
+        "issueRepo": "my-org/my-repo"
+      }
     }
   }
 }
 ```
 
-## Available Options
+When you release with `npx nx run api:version:production`, semver fills in `{tag}` and `{notes}` before running `notify`. To send to Slack, change the executor and set the Slack webhook. Slack also accepts `username`, `iconEmoji` and `iconUrl`.
 
-| Name        | Type     | Default | Description                                |
-|-------------|----------|---------|--------------------------------------------|
-| **`tag`**   | `string` | -       | Version tag from semver (use `${tag}`)     |
-| **`notes`** | `string` | -       | Release notes from semver (use `${notes}`) |
+## Format release notes
 
-## How It Works
+The executor starts a section at each `###` heading. Text before the first section is skipped. Use `issueRepo` for references such as `closes [#42]` or include the repository in the reference.
 
-1. When you run the version command with the production configuration, it will bump your version
-2. After the version is bumped, the `postTargets` are executed
-3. The `send-release-to-chat` target sends the release information to your configured Google Chat webhook
+```md
+### Bug fixes
 
-## Environment Variables
-
-Make sure to set your Google Chat webhook URL in the appropriate environment variable or configuration file as required by your project setup.
+* Restore the login redirect, closes [my-org/my-repo#42]
+```

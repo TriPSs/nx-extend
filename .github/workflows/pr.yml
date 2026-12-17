@@ -100,17 +100,6 @@ jobs:
         with:
           main-branch-name: master
 
-      - name: GIT config
-        run: |
-          git config user.name "${GITHUB_ACTOR}"
-          git config user.email "${GITHUB_ACTOR}@users.noreply.github.com"
-
-      - name: nx affected:version
-        if: matrix.target == 'build'
-        uses: ./actions/run-many
-        with:
-          target: version
-
       - name: nx affected:${{ matrix.target }}
         uses: ./actions/run-many
         with:

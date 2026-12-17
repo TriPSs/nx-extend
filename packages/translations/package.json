@@ -17,12 +17,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tripss/nx-extend"
+    "url": "git+https://github.com/TriPSs/nx-extend"
   },
   "license": "MIT",
   "main": "src/index.js",
   "dependencies": {
-    "@formatjs/cli": "^6.18.0"
+    "@formatjs/cli": "^6.23.4"
   },
   "peerDependencies": {
     "@nx/devkit": "^23.0.0"

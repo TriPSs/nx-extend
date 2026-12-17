@@ -8,7 +8,7 @@ import { iamRoles } from './iam-roles'
 
 export interface GithubRepositoryIdentity {
   repo: string
-  sa: ServiceAccountResource
+  sa: ServiceAccountResource | gcp.serviceaccount.Account
   /** Repository-relative workflow path, optionally followed by a full Git ref such as @refs/heads/main. */
   workflow?: string
 }

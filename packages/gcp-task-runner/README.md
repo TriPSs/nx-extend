@@ -1,57 +1,14 @@
+<a href="https://github.com/TriPSs/nx-extend"><img src="https://raw.githubusercontent.com/TriPSs/nx-extend/master/docs/assets/nx-extend.png" width="100%" alt="Nx Extend"></a>
+
 # @nx-extend/gcp-task-runner
 
-<a href="https://www.npmjs.com/package/@nx-extend/gcp-task-runner" rel="nofollow">
-  <img src="https://badgen.net/npm/v/@nx-extend/gcp-task-runner" alt="@nx-extend/gcp-task-runner NPM package">
-</a>
+**Deprecated.** The GCP task runner has been removed. Use [@nx-extend/gcp-cache](../gcp-cache/README.md) to share Nx artifacts through Cloud Storage.
 
-**Nx plugin to use [Cloud Storage](https://cloud.google.com/storage) as remote cache**.
+## Migrate an existing workspace
 
-## Features
+1. Remove the `@nx/gcs-cache` dependency alias that points to `@nx-extend/gcp-task-runner`. Use your workspace package manager to update the lockfile.
+2. Remove the `gcs` entry from `nx.json`.
+3. Configure the [bucket and credentials](https://github.com/TriPSs/nx-extend/blob/master/packages/gcp-cache/README.md#cloud-storage-setup).
+4. Start the new cache before running Nx in each job. Choose the [GitHub Action](https://github.com/TriPSs/nx-extend/tree/master/actions/gcp-cache) or [CLI](https://github.com/TriPSs/nx-extend/blob/master/packages/gcp-cache/README.md#cli-use).
 
-- Use Google Cloud Storage as Nx remote cache
-- Automatic authentication via Google Cloud credentials
-- Compatible with Nx's caching infrastructure
-- Drop-in replacement for default Nx cache
-
-## Setup
-
-### Prerequisites
-
-- Google Cloud project with Cloud Storage enabled
-- Google Cloud credentials configured
-
-### Install
-
-```sh
-npm install -D @nx/gcs-cache@npm:@nx-extend/gcp-task-runner@<latest version>
-```
-
-## Usage
-
-### Enable task runner
-
-Update your `nx.json` with the following:
-
-```json
-{
-  "gcs": {
-    "bucket": "your-bucket"
-  }
-}
-```
-
-### Authenticate
-
-The task runner uses `@google-cloud/storage` which in turn is capable of using the env variable `GOOGLE_APPLICATION_CREDENTIALS`.
-
-Set this environment variable to point to your service account key file:
-
-```sh
-export GOOGLE_APPLICATION_CREDENTIALS="/path/to/service-account-key.json"
-```
-
-## Available Options
-
-| Name         | Type     | Default | Description                                    |
-|--------------|----------|---------|------------------------------------------------|
-| **`bucket`** | `string` | -       | Name of the Google Cloud Storage bucket to use |
+The new cache uses a local HTTP server per job. Jobs share artifacts when they use the same bucket and prefix.

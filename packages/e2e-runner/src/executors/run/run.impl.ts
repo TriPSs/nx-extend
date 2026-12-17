@@ -1,10 +1,10 @@
-import { ExecutorContext, logger } from '@nx/devkit'
+import { ExecutorContext } from '@nx/devkit'
 import { RunCommandsOptions } from 'nx/src/executors/run-commands/run-commands.impl'
 
 import { NxTarget, NxTargetOptions } from './utils/nx-target'
 
 export interface RunOptions {
-  runner: 'cypress' | 'playwright' | '@nx/playwright' | 'run-commands'
+  runner: 'cypress' | '@nx/playwright' | 'run-commands'
   runnerTarget?: string
   watch?: boolean
   skipTargets?: boolean
@@ -45,15 +45,6 @@ export async function endToEndRunner(
         const cypressExecutor = require('@nx/cypress/src/executors/cypress/cypress.impl').default
 
         return await cypressExecutor(rest, context)
-
-      case 'playwright':
-        logger.warn('Runner "playwright" is no longer maintained in favor of @nx/playwright!')
-
-        // TODO:: This is still being added to npm package.json
-        // eslint-disable-next-line @typescript-eslint/no-var-requires,no-case-declarations
-        const playwrightExecutor = require('@nx-extend/playwright/src/executors/test/test.impl').default
-
-        return await playwrightExecutor(rest, context)
 
       case '@nx/playwright':
         // eslint-disable-next-line @typescript-eslint/no-var-requires,no-case-declarations

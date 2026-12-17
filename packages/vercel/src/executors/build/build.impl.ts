@@ -31,7 +31,7 @@ export interface BuildOptions {
   buildTarget?: string
   framework?: string
   outputPath?: string
-  nodeVersion?: '20.x' | '22.x' | '24.x'
+  nodeVersion?: '22.x' | '24.x' | '26.x'
   config?: string
   deployment?: 'preview' | 'production'
 }
@@ -62,9 +62,7 @@ export function buildExecutor(
     throw new Error(`Invalid build target "${buildTarget}"!`)
   }
 
-  const outputDirectory =
-    options.outputPath ||
-    getOutputDirectoryFromBuildTarget(context, buildTarget)
+  const outputDirectory = options.outputPath || getOutputDirectoryFromBuildTarget(context, buildTarget)
   if (!outputDirectory) {
     throw new Error(`"${buildTarget}" target has no "outputPath" configured!`)
   }
@@ -89,11 +87,9 @@ export function buildExecutor(
     settings: {}
   })
 
-  const vercelEnvironment =
-    context.configurationName === 'production' ||
-    options.deployment === 'production'
-      ? 'production'
-      : 'preview'
+  const vercelEnvironment = context.configurationName === 'production' || options.deployment === 'production'
+    ? 'production'
+    : 'preview'
 
   const vercelEnvFile = `.env.${vercelEnvironment}.local`
   const vercelEnvFileLocation = join(projectRoot, vercelDirectory)

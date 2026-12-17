@@ -1,1 +1,15 @@
-# <%= name %>
+<a href="https://github.com/TriPSs/nx-extend"><img src="https://raw.githubusercontent.com/TriPSs/nx-extend/master/docs/assets/nx-extend.png" width="100%" alt="Nx Extend"></a>
+
+# <%= projectName %>
+
+Edit the HTTP handler in `src/main.ts`. If you rename the exported `<%= className %>` function, update `deploy.options.entryPoint` in `project.json` to match.
+
+Build from the workspace root.
+
+```sh
+npx nx build <%= projectName %>
+```
+
+Find the bundle and deployment package in `dist/<%= projectRoot %>`. Before deploying, set the Google Cloud project and region, review `src/environments/production.yaml` and choose whether to allow unauthenticated requests. The HTTP target allows them by default.
+
+[Plugin guide](https://github.com/TriPSs/nx-extend/blob/master/packages/gcp-functions/README.md)
