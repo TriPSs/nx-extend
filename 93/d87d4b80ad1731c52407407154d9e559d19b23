@@ -1,0 +1,26 @@
+packages/gcp-cache/src/cache-server.ts
+  s_d956b859ad3199::t_7adb1d92436c25 64-65
+  s_d956b859ad3199::t_531a5358af722e 93-95
+  h_b13471b77746e9 85,97
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "93d87d4b80ad1731c52407407154d9e559d19b23",
+  "prompts": {},
+  "humans": {
+    "h_b13471b77746e9": {
+      "author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  },
+  "sessions": {
+    "s_d956b859ad3199": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28605-37ea-73f3-91b6-0b7e6db817ae",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
