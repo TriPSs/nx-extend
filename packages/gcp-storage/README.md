@@ -1,73 +1,51 @@
+<a href="https://github.com/TriPSs/nx-extend"><img src="https://raw.githubusercontent.com/TriPSs/nx-extend/master/docs/assets/nx-extend.png" width="100%" alt="Nx Extend"></a>
+
 # @nx-extend/gcp-storage
 
-<a href="https://www.npmjs.com/package/@nx-extend/gcp-storage" rel="nofollow">
-  <img src="https://badgen.net/npm/v/@nx-extend/gcp-storage" alt="@nx-extend/gcp-storage NPM package">
-</a>
+Upload a project's files to [Cloud Storage](https://cloud.google.com/storage) with `gsutil rsync -R`. Use one directory for a whole site or map several directories to different bucket prefixes.
 
-**Nx plugin to deploy your app to [Cloud Storage](https://cloud.google.com/storage)**.
+## Upload a build
 
-## Features
-
-- Upload files to Google Cloud Storage buckets
-- Optional gzip compression for uploaded files
-- Configurable gzip extensions
-- Ideal for static site hosting
-
-## Setup
-
-### Install
+Install the plugin and authenticate `gsutil` with access to the destination bucket.
 
 ```sh
 npm install -D @nx-extend/gcp-storage
 ```
 
-## Usage
+For an app named `web`, merge the following target into `project.json`. Replace `my-static-site` with the bucket name, without `gs://`, and set `directory` to the actual workspace-relative build output.
 
-### Upload
-
-Upload files to a Cloud Storage bucket:
+```json
+{
+  "targets": {
+    "upload": {
+      "executor": "@nx-extend/gcp-storage:upload",
+      "dependsOn": ["build"],
+      "options": {
+        "bucket": "my-static-site",
+        "directory": "dist/apps/web",
+        "gzip": true,
+        "gzipExtensions": "js,css,html,svg"
+      }
+    }
+  }
+}
+```
 
 ```sh
-nx upload <project-name>
+npx nx run web:upload
 ```
 
-#### Available Options
+The target builds `web` first, then syncs the directory contents to `gs://my-static-site/`. Gzip compression during transfer is off by default. When enabled, the default extension list is `js,css,html`.
 
-| Name               | Type      | Default | Description                                 |
-|--------------------|-----------|---------|---------------------------------------------|
-| **`bucket`**       | `string`  | -       | What bucket to upload to                    |
-| **`directory`**    | `string`  | -       | Directory to upload                         |
-| **`gzip`**         | `boolean` | `false` | Use gzip when uploading                     |
-| **`gzipExtensions`** | `string` | -       | File extensions to gzip (comma-separated)   |
+## Upload to multiple prefixes
 
-## Examples
-
-### Basic Upload
+Replace the `options` object above with a bucket and a `directories` list. Each entry is `localPath:/bucketPath`. Include the slash after the colon.
 
 ```json
 {
-  "upload": {
-    "executor": "@nx-extend/gcp-storage:upload",
-    "options": {
-      "bucket": "my-static-site",
-      "directory": "dist/apps/my-app"
-    }
-  }
+  "bucket": "my-static-site",
+  "directories": ["dist/apps/web:/web", "dist/apps/docs:/docs"]
 }
 ```
 
-### Upload with Gzip Compression
-
-```json
-{
-  "upload": {
-    "executor": "@nx-extend/gcp-storage:upload",
-    "options": {
-      "bucket": "my-static-site",
-      "directory": "dist/apps/my-app",
-      "gzip": true,
-      "gzipExtensions": "html,css,js,json,svg"
-    }
-  }
-}
-```
+Build both directories before uploading. `directories` takes precedence over `directory`. The executor processes the mappings in order and stops at the first invalid entry or failed upload. It does not pass the deletion flag to `rsync`, so remote-only files remain in the bucket.
