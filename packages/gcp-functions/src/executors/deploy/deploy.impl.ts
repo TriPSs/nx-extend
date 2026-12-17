@@ -8,7 +8,7 @@ import { validateResources } from '../../utils/validate-resources'
 
 export interface DeployExecutorSchema {
   functionName: string
-  runtime?: 'nodejs16' | 'nodejs18' | 'nodejs20' | 'nodejs22' | 'nodejs24' | 'recommended'
+  runtime?: 'nodejs22' | 'nodejs24' | 'nodejs26' | 'recommended'
   entryPoint?: string
   serviceAccount?: string
   memory?: ValidMemory
