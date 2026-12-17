@@ -36180,7 +36180,8 @@ async function runTarget(cwd, projects, runProjects, target, config, parallel, w
     `--target=${target}`,
     `--projects=${projectsWithTarget.join(",")}`,
     config && `--configuration=${config}`,
-    (isDebug() || argv.verbose) && "--verbose --outputStyle=stream",
+    "--outputStyle=stream",
+    (isDebug() || argv.verbose) && "--verbose",
     `${getRestArgs()}`
   ];
   switch (target) {
