@@ -1,4 +1,10 @@
  
+## [11.2.1](https://github.com/TriPSs/nx-extend/compare/terraform@11.2.0...terraform@11.2.1) (2026-12-17)
+
+### Dependency Updates
+
+* `core` updated to version `11.1.1`
+
 ## [11.2.0](https://github.com/tripss/nx-extend/compare/terraform@11.1.0...terraform@11.2.0) (2026-11-04)
 
 ### Dependency Updates
