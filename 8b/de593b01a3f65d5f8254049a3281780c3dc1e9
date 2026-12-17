@@ -1,0 +1,21 @@
+packages/e2e-runner/src/executors/run/run.impl.ts
+  s_d956b859ad3199::t_0bbac10ec7f40c 1,7
+packages/e2e-runner/README.md
+  s_d956b859ad3199::t_0bbac10ec7f40c 56-57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8bde593b01a3f65d5f8254049a3281780c3dc1e9",
+  "prompts": {},
+  "sessions": {
+    "s_d956b859ad3199": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28605-37ea-73f3-91b6-0b7e6db817ae",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
