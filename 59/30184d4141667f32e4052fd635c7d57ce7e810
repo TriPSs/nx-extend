@@ -1,0 +1,19 @@
+packages/firebase-hosting/README.md
+  s_4092ec3d851e30::t_d6d9f0f2a93149 1,3,5,7,9,13,16,22-25,31,33,36-37,40,42-48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5930184d4141667f32e4052fd635c7d57ce7e810",
+  "prompts": {},
+  "sessions": {
+    "s_4092ec3d851e30": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a285c8-774e-72b1-a27f-8b50cf8fea49",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
