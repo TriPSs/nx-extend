@@ -1,99 +1,102 @@
+<a href="../../README.md"><img src="../../docs/assets/nx-extend.png" width="100%" alt="Nx Extend"></a>
+
 # plan action
 
-**GitHub action to plan affected Nx projects**.
+Build a GitHub Actions matrix from the Nx project graph. Pair this action with [run-many](../run-many/README.md) to split work across runners without starting a job for an empty target.
 
-> This GitHub action can be used to run your NX workspace based on tags, this makes it easy to deploy
-> the correct projects or completely disable ones that are not ready to be deployed yet.
+## Example workflow
 
-## Example
+This example uses an npm workspace. The first job finds affected projects. The second uses the same commit range to run each slice of the plan.
 
 ```yaml
-name: Check PR
-
-# Run on all pull requests
-on: [ pull_request ]
-
-env:
-  DEPENDENCIES_CACHE: cache-node-modules
+name: Check affected projects
+on: [pull_request]
 
 permissions:
-  contents: 'read'
-  id-token: 'write'
+  contents: read
 
 jobs:
-  setup:
+  plan:
     runs-on: ubuntu-latest
     outputs:
+      base: ${{ steps.commits.outputs.base }}
+      head: ${{ steps.commits.outputs.head }}
       matrix: ${{ steps.plan.outputs.matrix }}
       hasPlan: ${{ steps.plan.outputs.hasPlan }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v3
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-
-      ...other setup steps
-
-      - name: Derive appropriate SHAs for base and head for `nx affected` commands
-        uses: tripss/nx-extend/actions/set-shas@improvements
+      - uses: actions/setup-node@v7
         with:
-          main-branch-name: master
-
-      - name: Plan
+          node-version: 24
+      - run: npm ci
+      - uses: TriPSs/nx-extend/actions/set-shas@master
+        id: commits
+      - uses: TriPSs/nx-extend/actions/plan@master
         id: plan
-        uses: tripss/nx-extend/actions/plan@improvements
         with:
-          # Plan projects with the following targets          
           targets: |
             test
             build
-            e2e
-
-          # Available options
-          # <target>MaxJobs     - Amount of max jobs for this target
-          # <target>Tag         - Tag the targets project needs to have (Supports conditional)
-          # <target>PreTargets  - Targets of the targeted project to run before running the target
-          # <target>postTargets - Targets of the targeted project to run after running the target
-          # <target>Parallel    - Amount of projects it can run in parallel
-            
-          # Run build target when project has tag "build=enabled" AND "service" tag is not "vercel" OR has tag "service=react" 
-          targetBuildTag:
-            build=enabled,service!=vercel
-            service=react
-
-          testMaxJobs: 1
-          testTag: |
-            tests=enabled
-
           buildMaxJobs: 3
-          buildPreTargets: |
-            pull-translations
+          testMaxJobs: 2
 
-          e2eTag: |
-            service=app-e2e
-          e2eMaxJobs: 2
-
-  distributed-task:
+  run:
+    needs: plan
+    if: needs.plan.outputs.hasPlan == 'true'
     runs-on: ubuntu-latest
-    needs:
-      - setup
-    if: needs.setup.outputs.hasPlan == 'true'
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.setup.outputs.matrix) }}
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      NX_BASE: ${{ needs.plan.outputs.base }}
+      NX_HEAD: ${{ needs.plan.outputs.head }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-
-      - name: nx affected:${{ matrix.target }}
-        uses: tripss/nx-extend/actions/run-many@master
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - uses: TriPSs/nx-extend/actions/run-many@master
         with:
           target: ${{ matrix.target }}
           index: ${{ matrix.index }}
           count: ${{ matrix.count }}
           tag: ${{ matrix.tag }}
+          config: ${{ matrix.config }}
           parallel: ${{ matrix.parallel }}
           preTargets: ${{ matrix.preTargets }}
           postTargets: ${{ matrix.postTargets }}
 ```
+
+## Select projects
+
+`targets` is required. List one target per line. The action skips projects tagged `ci=off` and projects without the requested target. To include unchanged projects, set `affectedOnly: false` on **both** actions.
+
+Use the target name as a prefix for extra settings. For example, add these under the plan step's `with` key to build projects tagged `service=react` or projects with `build=enabled` that match `service!=vercel`.
+
+```yaml
+buildTag: |
+  build=enabled,service!=vercel
+  service=react
+buildConfig: production
+buildPreTargets: pull-translations
+buildParallel: 2
+```
+
+| Setting for `build` | Meaning |
+| --- | --- |
+| `buildTag` | Match any line. Comma-separated key/value conditions on a line must all match. |
+| `buildMaxJobs` | Cap matrix jobs, default `1`. The planner requires at least two projects per job before splitting. Five projects and a cap of three yield two jobs. |
+| `buildParallel` | Set Nx concurrency within each job. |
+| `buildConfig` | Select the main target's configuration. |
+| `buildPreTargets`, `buildPostTargets` | List additional targets, one per line, to run before or after the main target. |
+
+These per-target keys are read dynamically. GitHub may warn about undeclared inputs because the action metadata lists only `targets` and `affectedOnly`.
+
+## Outputs
+
+`matrix` is a JSON object with an `include` array. Each entry supplies the eight fields passed to `run-many` above. Guard the downstream job with `hasPlan` so an empty array skips the job.
