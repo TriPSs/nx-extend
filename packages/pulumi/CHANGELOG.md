@@ -1,4 +1,10 @@
  
+## [15.1.0](https://github.com/tripss/nx-extend/compare/pulumi@15.0.0...pulumi@15.1.0) (2026-12-17)
+
+### Features
+
+* **pulumi:** Support workflow-scoped GitHub identity grants ([235d897](https://github.com/tripss/nx-extend/commit/235d8973fcdf7c5109faa068d93ee79b48fa8de6))
+
 ## [15.0.0](https://github.com/tripss/nx-extend/compare/pulumi@14.0.0...pulumi@15.0.0) (2026-12-07)
 
 ### ⚠ BREAKING CHANGES
