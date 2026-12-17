@@ -1,0 +1,19 @@
+packages/gcp-functions/README.md
+  s_d956b859ad3199::t_301e9153cbe5d2 1,3,5,7,9,13-14,17,19,22,25,30,33,35,37,41-47,51,53-55,58-73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5a39b33fc9403a06cffd606fee6380b333de0594",
+  "prompts": {},
+  "sessions": {
+    "s_d956b859ad3199": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28605-37ea-73f3-91b6-0b7e6db817ae",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
