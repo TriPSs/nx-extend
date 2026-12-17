@@ -1,4 +1,6 @@
  
+## [11.1.1](https://github.com/TriPSs/nx-extend/compare/changelog-notify@11.1.0...changelog-notify@11.1.1) (2026-12-17)
+
 ## [11.1.0](https://github.com/tripss/nx-extend/compare/changelog-notify@11.0.1...changelog-notify@11.1.0) (2026-11-04)
 
 ### Features
