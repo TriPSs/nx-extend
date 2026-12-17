@@ -1,0 +1,14 @@
+actions/gcp-cache/README.md
+  h_b13471b77746e9 16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e476da3515d2ddad0b224c5c64d9f13c2af67ea5",
+  "prompts": {},
+  "humans": {
+    "h_b13471b77746e9": {
+      "author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
