@@ -1,4 +1,14 @@
  
+## [15.2.0](https://github.com/TriPSs/nx-extend/compare/pulumi@15.1.0...pulumi@15.2.0) (2026-12-17)
+
+### Dependency Updates
+
+* `core` updated to version `11.1.1`
+
+### Features
+
+* **pulumi:** Accept native service accounts for GitHub federation ([b0e047e](https://github.com/TriPSs/nx-extend/commit/b0e047e77e0145e1437a64b0af31919df5e52289))
+
 ## [15.1.0](https://github.com/tripss/nx-extend/compare/pulumi@15.0.0...pulumi@15.1.0) (2026-12-17)
 
 ### Features
