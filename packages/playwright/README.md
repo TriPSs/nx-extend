@@ -1,52 +1,22 @@
-> [!IMPORTANT]
-> This package is no longer maintained in favor of @nx/playwright
+<a href="https://github.com/TriPSs/nx-extend"><img src="https://raw.githubusercontent.com/TriPSs/nx-extend/master/docs/assets/nx-extend.png" width="100%" alt="Nx Extend"></a>
 
 # @nx-extend/playwright
 
-<a href="https://www.npmjs.com/package/@nx-extend/playwright" rel="nofollow">
-  <img src="https://badgen.net/npm/v/@nx-extend/playwright" alt="@nx-extend/playwright NPM package">
-</a>
+**Deprecated.** Use [@nx/playwright](https://nx.dev/docs/technologies/test-tools/playwright/introduction) for new projects. This guide covers workspaces that still use the Nx Extend executors.
 
-**Nx plugin for adding [Playwright](https://playwright.dev/) to your app**.
+## Check an existing project
 
-## Features
-
-- Add Playwright E2E testing to your Nx workspace
-- Integration with @nx-extend/e2e-runner for automated setup
-- Support for starting services before tests
-
-## Setup
-
-### Install
+The legacy `init` generator added `e2e` and `codegen` targets. Start the application separately, then run one of these commands with your test project name.
 
 ```sh
-npm install -D @nx-extend/playwright
-nx g @nx-extend/playwright:init
+npx nx run web-e2e:e2e
+npx nx run web-e2e:codegen --url=http://localhost:4200
 ```
 
-## Usage
+`e2e` runs Playwright in the project directory. Add `--headed`, `--debug` or `--ui` to inspect a run. `codegen` opens the recorder at the supplied URL.
 
-When running `nx e2e <your-project>` it will directly start Playwright. If you need to build/serve your app first, update your project targets to the following:
+## Migrate
 
-```json
-{
-  "targets": {
-    "e2e": {
-      "executor": "@nx-extend/e2e-runner:run",
-      "options": {
-        "runner": "playwright",
-        "targets": [
-          {
-            "target": "<target to start your app>",
-            "checkUrl": "<url the target will come online on>"
-          }
-        ]
-      }
-    }
-  }
-}
-```
-
-## Migration
-
-This package is deprecated. Please migrate to [@nx/playwright](https://nx.dev/packages/playwright) for continued support and updates.
+1. Add the Nx Playwright plugin with `npx nx add @nx/playwright` and configure it for the existing Playwright config and tests.
+2. Run `npx nx show project web-e2e` and verify the replacement test target. If you use [@nx-extend/e2e-runner](https://github.com/TriPSs/nx-extend/tree/master/packages/e2e-runner), switch its `runner` from `playwright` to `@nx/playwright` and supply the Playwright configuration path.
+3. Run the tests and replace any scripts that call the legacy `codegen` target. Remove `@nx-extend/playwright` once no project references it.
