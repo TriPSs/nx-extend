@@ -1,7 +1,7 @@
 import nx from '@nx/eslint-plugin'
 import stylistic from '@stylistic/eslint-plugin'
 import simpleImportSort from 'eslint-plugin-simple-import-sort'
-import jsonParser from 'jsonc-eslint-parser'
+import * as jsonParser from 'jsonc-eslint-parser'
 
 export default [
   { ignores: ['**/node_modules/**', '**/dist/**', '**/coverage/**', '.nx/**', '.yarn/**'] },
