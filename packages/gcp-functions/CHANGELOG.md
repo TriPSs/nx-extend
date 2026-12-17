@@ -1,4 +1,14 @@
  
+## [20.0.0](https://github.com/tripss/nx-extend/compare/gcp-functions@19.1.0...gcp-functions@20.0.0) (2026-12-17)
+
+### ⚠ BREAKING CHANGES
+
+* **gcp-functions:** nodejs16, nodejs18, and nodejs20 are no longer accepted.
+
+### Features
+
+* **gcp-functions:** Support Node.js 26 runtime ([0f10c2e](https://github.com/tripss/nx-extend/commit/0f10c2ece06b13cd7dd30b6ef49c84344e6f734d))
+
 ## [19.1.0](https://github.com/tripss/nx-extend/compare/gcp-functions@19.0.1...gcp-functions@19.1.0) (2026-11-04)
 
 ### Dependency Updates
