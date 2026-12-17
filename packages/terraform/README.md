@@ -1,191 +1,84 @@
+<a href="https://github.com/TriPSs/nx-extend"><img src="https://raw.githubusercontent.com/TriPSs/nx-extend/master/docs/assets/nx-extend.png" width="100%" alt="Nx Extend"></a>
+
 # @nx-extend/terraform
 
-<a href="https://www.npmjs.com/package/@nx-extend/terraform" rel="nofollow">
-  <img src="https://badgen.net/npm/v/@nx-extend/terraform" alt="@nx-extend/terraform NPM package">
-</a>
+Run [Terraform](https://developer.hashicorp.com/terraform) against an Nx project. The generated targets share a working directory and pass a saved plan from `plan` to `apply`.
 
-**Nx plugin for deploying your resources with [Terraform](https://www.terraform.io/)**.
+## Create a project
 
-## Features
-
-- Manage infrastructure as code with Terraform
-- Full lifecycle management (init, plan, apply, destroy)
-- Workspace management for multiple environments
-- Variable and secret management
-- Backend configuration support
-- State migration and reconfiguration
-- Format validation and testing
-- Provider lock file management
-- CI mode for automated deployments
-
-## Setup
-
-### Prerequisites
-
-- Terraform CLI installed and available in PATH
-
-### Install
+Install the Terraform CLI on your PATH before running the generator.
 
 ```sh
 npm install -D @nx-extend/terraform
-nx g @nx-extend/terraform:init
+npx nx generate @nx-extend/terraform:init infra
 ```
 
-#### Available Options
+Define the backend, providers and resources in the project's `src/main.tf`. Set any credentials required by your provider. Use `--directory` to nest the project or `--tags` for comma-separated Nx tags.
 
-| Name              | Type      | Required | Default | Description                                                      |
-|-------------------|-----------|----------|---------|------------------------------------------------------------------|
-| **`name`**        | `string`  | `true`   | -       | Terraform project name                                           |
-| **`directory`**   | `string`  | `false`  | -       | A directory where the project is placed, based on the sourceRoot |
-| **`tags`**        | `string`  | `false`  | -       | Comma separated list for tags                                    |
-
-## Usage
-
-### Initialize
-
-Initialize Terraform working directory:
+## Review and apply a plan
 
 ```sh
-nx run <terraform-project-name>:initialize
+npx nx run infra:initialize
+npx nx run infra:fmt
+npx nx run infra:validate
+npx nx run infra:plan
 ```
 
-### Plan
+`initialize` runs `terraform init`. The generated `plan` target saves `defaultplan` in the Terraform working directory. Keep saved plans and state files out of version control.
 
-Generate and show an execution plan:
+**Review the plan before applying it.** Running `npx nx run infra:apply` uses that file without an additional confirmation prompt. Generate a fresh plan after changing configuration, inputs or workspaces.
+
+## Target reference
+
+| Target | Options and behavior |
+| --- | --- |
+| `initialize` | Use `upgrade` for provider and module updates. Choose `reconfigure` or `migrateState` when changing backends. |
+| `fmt` | Check formatting recursively. Pass `--formatWrite` to rewrite files. |
+| `validate` | Validate the initialized configuration. |
+| `test` | Run Terraform tests, optionally with `varFile` or `varString`. |
+| `plan` | Set `planFile`, `varFile` or `varString`. Keep state locking enabled unless you control concurrent access. |
+| `apply` | Use the same `planFile` as `plan`. Only when no plan file is configured does the executor forward `varFile` and `varString`. |
+| `destroy` | Remove managed resources. `autoApproval` skips confirmation for `destroy` and unsaved `apply` operations. |
+| `workspace` | Use `workspaceAction` with `list`, `new`, `select` or `delete`. The generator selects `default` unless you specify another `workspace`. |
+| `providers` | Update the provider lock file with `lock`, download a local copy with `mirror`, or enable both to run them in sequence. |
+
+Generated targets set `ciMode` to `true`, which sets `TF_IN_AUTOMATION=true` and `TF_INPUT=0`. Set `--ciMode=false` if you need interactive input. For `initialize` and `plan`, `--lock=false` disables state locking and can lead to conflicting operations.
+
+## Workspaces and variables
 
 ```sh
-nx run <terraform-project-name>:plan
+npx nx run infra:workspace --workspaceAction=list
+npx nx run infra:workspace --workspaceAction=new --workspace=staging
+npx nx run infra:workspace --workspace=staging
+npx nx run infra:plan --varFile=config/staging.tfvars
 ```
 
-### Apply
+Store `config/staging.tfvars` under the Terraform working directory. For a single input, use `--varString="region=us-east-1"`.
 
-Apply the changes required to reach the desired state:
+## Backends and provider downloads
 
-```sh
-nx run <terraform-project-name>:apply
-```
+The working directory is the first configured value of target `root`, project `terraformRoot` and project `sourceRoot`. The generator sets `sourceRoot` to the project's `src` directory.
 
-### Destroy
-
-Destroy Terraform-managed infrastructure:
-
-```sh
-nx run <terraform-project-name>:destroy
-```
-
-### Validate
-
-Validate Terraform configuration files:
-
-```sh
-nx run <terraform-project-name>:validate
-```
-
-### Test
-
-Run Terraform tests:
-
-```sh
-nx run <terraform-project-name>:test
-```
-
-### Workspace
-
-Manage Terraform workspaces:
-
-```sh
-nx run <terraform-project-name>:workspace
-```
-
-### Providers
-
-Manage provider versions and lock files:
-
-```sh
-nx run <terraform-project-name>:providers
-```
-
-### Format
-
-Format Terraform configuration files:
-
-```sh
-nx run <terraform-project-name>:fmt
-```
-
-## Available Options
-
-| Name                  | Type      | Default  | Description                                                                                    | Supported Commands                 |
-|:----------------------|:----------|:---------|:-----------------------------------------------------------------------------------------------|:-----------------------------------|
-| **`ciMode`**          | `boolean` | `false`  | Enables CI mode (sets `TF_IN_AUTOMATION=true` and `TF_INPUT=0`)                                | All                                |
-| **`varFile`**         | `string`  | -        | Path to a variable file (passed as `--var-file`)                                               | `plan`, `apply`, `test`            |
-| **`varString`**       | `string`  | -        | Inline variables (passed as `--var`)                                                           | `plan`, `apply`, `test`            |
-| **`planFile`**        | `string`  | -        | Path to output the plan file (e.g., `tfplan`)                                                  | `plan`, `apply`                    |
-| **`autoApproval`**    | `boolean` | `false`  | Skips interactive approval (passed as `-auto-approve`)                                         | `apply`, `destroy`                 |
-| **`workspace`**       | `string`  | -        | Name of the workspace. **Required** for `new`, `select`, and `delete` actions                  | `workspace`                        |
-| **`workspaceAction`** | `string`  | `select` | Action to perform on the workspace. Accepted values: `select`, `new`, `delete`, `list`         | `workspace`                        |
-| **`backendConfig`**   | `array`   | `[]`     | Backend configuration (e.g., `[{ "key": "bucket", "name": "my-bucket" }]`)                     | `init`                             |
-| **`reconfigure`**     | `boolean` | `false`  | Reconfigure the backend (passed as `-reconfigure`)                                             | `init`                             |
-| **`migrateState`**    | `boolean` | `false`  | Migrate state during init (passed as `-migrate-state`)                                         | `init`                             |
-| **`upgrade`**         | `boolean` | `false`  | Install the latest module and provider versions (passed as `-upgrade`)                         | `init`                             |
-| **`formatWrite`**     | `boolean` | `false`  | If `true`, updates files in place. If `false`, only checks formatting                          | `fmt`                              |
-| **`lock`**            | `boolean` | `true`   | `init`/`plan`: skip state file locking. Warning: dangerous `providers`: Update the lock file   | `init`, `plan`, `providers`        |
-| **`cacheEnabled`**    | `boolean` | `false`  | Enable plugin cache for lock operations. Speeds up locking but providers aren't authoritative. | `providers`                        |
-| **`cacheDir`**        | `string`  | -        | Directory for caching downloaded providers (sets `TF_PLUGIN_CACHE_DIR`)                        | `init`, `providers`                |
-| **`mirror`**          | `boolean` | `false`  | Mirror providers to a local directory for offline installation                                 | `providers`                        |
-| **`mirrorDir`**       | `string`  | -        | Directory where mirrored providers will be written (used with `mirror: true`)                  | `providers`                        |
-| **`platforms`**       | `array`   | -        | Target platforms for lock and mirror operations (e.g., `["linux_amd64", "darwin_arm64"]`)      | `providers`                        |
-| **`root`**            | `string`  | -        | Working dir: executor `root`, then project.json `terraformRoot`, then `sourceRoot`             | `all`                              |
-
-> **Note on `lock` option:** For `init` and `plan` commands, setting `lock=false` skips acquiring a lock on the state file, allowing operations on read-only state storage. However, disabling locks can lead to state corruption if concurrent state-changing operations are performed on the same state. Only disable locking when you have read-only access and are certain no other processes are modifying the state.
-
-## Usage Examples
-
-### Using Variables Files
-
-```sh
-# Plan with a specific tfvars file
-nx run my-project:plan --varFile=config/dev.tfvars
-
-# Apply with inline variables
-nx run my-project:apply --varString="region=us-east-1"
-```
-
-### Managing Workspaces
-
-```sh
-# List all workspaces
-nx run my-project:workspace --workspaceAction=list
-
-# Create a new workspace named 'staging'
-nx run my-project:workspace --workspaceAction=new --workspace=staging
-
-# Select 'staging' workspace (default action is select)
-nx run my-project:workspace --workspace=staging
-
-# Delete 'staging' workspace
-nx run my-project:workspace --workspaceAction=delete --workspace=staging
-```
-
-### CI/CD Integration
-
-```sh
-# Run in CI mode with auto-approval
-nx run my-project:apply --ciMode --autoApproval
-```
-
-### Backend Configuration
+For a backend that accepts a bucket and prefix, merge this into `targets.initialize.options`. Each entry uses `name` for the value.
 
 ```json
 {
-  "initialize": {
-    "executor": "@nx-extend/terraform:init",
-    "options": {
-      "backendConfig": [
-        { "key": "bucket", "value": "my-terraform-state" },
-        { "key": "prefix", "value": "terraform/state" }
-      ]
-    }
-  }
+  "backendConfig": [
+    { "key": "bucket", "name": "my-terraform-state" },
+    { "key": "prefix", "name": "terraform/state" }
+  ]
 }
 ```
+
+For a provider mirror, configure `targets.providers.options`.
+
+```json
+{
+  "lock": true,
+  "mirror": true,
+  "mirrorDir": "{projectRoot}/.terraform/providers",
+  "platforms": ["linux_amd64", "darwin_arm64"]
+}
+```
+
+Set `cacheEnabled` and `cacheDir` together to set `TF_PLUGIN_CACHE_DIR`. Both `cacheDir` and `mirrorDir` accept absolute paths, project-relative paths and the tokens `{workspaceRoot}` and `{projectRoot}`.
