@@ -13,6 +13,7 @@ After checkout and dependency installation, authenticate to Google Cloud and sta
   with:
     workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
     service_account: ${{ vars.GCP_CACHE_SERVICE_ACCOUNT }}
+
 - uses: TriPSs/nx-extend/actions/gcp-cache@master
   with:
     bucket: ${{ vars.NX_CACHE_BUCKET }}
