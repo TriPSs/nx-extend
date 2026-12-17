@@ -1,4 +1,18 @@
  
+## [15.0.0](https://github.com/TriPSs/nx-extend/compare/e2e-runner@14.1.0...e2e-runner@15.0.0) (2026-12-17)
+
+### Dependency Updates
+
+* `core` updated to version `11.1.1`
+
+### ⚠ BREAKING CHANGES
+
+* **e2e-runner:** Use @nx/playwright for Playwright targets.
+
+### Features
+
+* **e2e-runner:** Remove the legacy Playwright runner ([8bde593](https://github.com/TriPSs/nx-extend/commit/8bde593b01a3f65d5f8254049a3281780c3dc1e9))
+
 ## [14.1.0](https://github.com/tripss/nx-extend/compare/e2e-runner@14.0.1...e2e-runner@14.1.0) (2026-11-04)
 
 ### Dependency Updates
