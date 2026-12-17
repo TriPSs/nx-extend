@@ -1,0 +1,19 @@
+packages/terraform/README.md
+  s_d956b859ad3199::t_301e9153cbe5d2 1,3,5,7,9,13,16,18,21-24,27,29,31,33-43,45,47,50-53,56,58,60,62,64-70,73,77-80,83-84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fb7f00eee3f37958671caf205c9aeba477f0ed01",
+  "prompts": {},
+  "sessions": {
+    "s_d956b859ad3199": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28605-37ea-73f3-91b6-0b7e6db817ae",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
