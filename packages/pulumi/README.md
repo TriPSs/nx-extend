@@ -1,123 +1,61 @@
+<a href="https://github.com/TriPSs/nx-extend"><img src="https://raw.githubusercontent.com/TriPSs/nx-extend/master/docs/assets/nx-extend.png" width="100%" alt="Nx Extend"></a>
+
 # @nx-extend/pulumi
 
-<a href="https://www.npmjs.com/package/@nx-extend/pulumi" rel="nofollow">
-  <img src="https://badgen.net/npm/v/@nx-extend/pulumi" alt="@nx-extend/pulumi NPM package">
-</a>
+Manage [Pulumi](https://www.pulumi.com/) stacks from Nx and share TypeScript code with your applications.
 
-**Nx plugin for deploying your resources with [Pulumi](https://www.pulumi.com/)**.
+## Create a project
 
-## Features
-
-- Manage infrastructure as code with Pulumi
-- Multiple executors for different Pulumi operations
-- Stack management and configuration
-- Preview changes before applying
-- Import existing resources
-- Refresh state
-
-## Setup
-
-### Prerequisites
-
-- Pulumi CLI installed and available in PATH
-- Pulumi account and project configured
-
-### Install
+Install the Pulumi CLI on your PATH, sign in to your backend and configure your cloud credentials. Choose `gcp`, `aws` or `azure` for the TypeScript template.
 
 ```sh
 npm install -D @nx-extend/pulumi
-nx g @nx-extend/pulumi:init
+npx nx generate @nx-extend/pulumi:init infra --provider=gcp
+npx nx show project infra
 ```
 
-## Usage
+The generator creates a project with an `index.ts` entry point and a `pulumi.ts` program. In the generated project directory, select an existing stack with `pulumi stack select dev` or create one with `pulumi stack init dev`. Set any provider configuration the program needs.
 
-### Available Executors
+## Preview and update
 
-#### Up
-
-Deploy your Pulumi stack:
+From the workspace root, review the proposed changes.
 
 ```sh
-nx run <project-name>:up
+npx nx run infra:preview --stack=dev
 ```
 
-##### Available options:
+When the diff matches your intent, run `npx nx run infra:up --stack=dev`. Each target uses the selected stack when `stack` is omitted. Set `root` to override the workspace-relative Pulumi working directory, which defaults to the project's `sourceRoot`.
 
-| Name       | Type     | Default | Description                                           |
-|------------|----------|---------|-------------------------------------------------------|
-| **`stack`** | `string` | -       | The target stack to use, if specified                 |
-| **`root`**  | `string` | -       | The working directory to run Pulumi commands from     |
+| Generated target | Behavior |
+| --- | --- |
+| `preview` | Show a detailed diff. Pass `--expectNoChanges` to fail when changes are pending. |
+| `up` | Update resources. `--yes` accepts the update and `--skipPreview` omits the preview. |
+| `refresh` | Reconcile stack state with the provider. Review the proposed state changes before confirming. |
+| `import` | Adopt an existing resource. Provide its type token, logical name and provider ID as `target`, `name` and `id`. |
 
-#### Preview
+## Add a configuration target
 
-Preview changes to your stack:
+The generator creates the four targets above. To manage configuration from Nx, add the following entry inside `targets` in `project.json`.
+
+```json
+{
+  "config": {
+    "executor": "@nx-extend/pulumi:config"
+  }
+}
+```
 
 ```sh
-nx run <project-name>:preview
+npx nx run infra:config --action=set --name=gcp:region --value=us-central1 --stack=dev
 ```
 
-##### Available options:
+Use `--path` for nested keys. The executor supports `--secret`, but passing a value on the command line can expose it in logs or shell history. Use Pulumi's interactive secret prompt for sensitive values.
 
-| Name       | Type     | Default | Description                                           |
-|------------|----------|---------|-------------------------------------------------------|
-| **`stack`** | `string` | -       | The target stack to use, if specified                 |
-| **`root`**  | `string` | -       | The working directory to run Pulumi commands from     |
+## Google Cloud helpers
 
-#### Refresh
+The `@nx-extend/pulumi/gcp` entry point reads `gcp:project` and `gcpR:projectNumber` from the stack. Set both before importing the helpers.
 
-Refresh the state of your stack:
-
-```sh
-nx run <project-name>:refresh
-```
-
-##### Available options:
-
-| Name       | Type     | Default | Description                                           |
-|------------|----------|---------|-------------------------------------------------------|
-| **`stack`** | `string` | -       | The target stack to use, if specified                 |
-| **`root`**  | `string` | -       | The working directory to run Pulumi commands from     |
-
-#### Import
-
-Import existing resources into your Pulumi stack:
-
-```sh
-nx run <project-name>:import
-```
-
-##### Available options:
-
-| Name       | Type     | Default | Description                                           |
-|------------|----------|---------|-------------------------------------------------------|
-| **`stack`** | `string` | -       | The target stack to use, if specified                 |
-| **`root`**  | `string` | -       | The working directory to run Pulumi commands from     |
-
-### Config
-
-Set config variable:
-
-```sh
-nx config <project-name> set --name="<name>" --value="<value>"
-```
-
-Set secret config variable:
-
-```sh
-nx config <project-name> set --secret --name="<name>" --value="<value>"
-```
-
-##### Available options:
-
-| Name         | Type      | Default | Description                                         |
-|--------------|-----------|---------|-----------------------------------------------------|
-| **`stack`**  | `string`  | -       | The target stack to use, if specified               |
-| **`root`**   | `string`  | -       | The working directory to run Pulumi commands from   |
-| **`name`**   | `string`  | -       | The name of the config key to set                   |
-| **`value`**  | `string`  | -       | The value to set                                    |
-| **`secret`** | `boolean` | `false` | Whether to store the value as a secret              |
-
-### GCP load balancers and security policies
+### Load balancers and security policies
 
 Import `LoadBalancerResource` and `SecurityPolicyResource` from `@nx-extend/pulumi/gcp`.
 Register at least one IP address with `addIp()` before calling `create()`. If creating
@@ -133,7 +71,7 @@ across the policy.
 ### GitHub Workload Identity Federation
 
 `createGithubIdentityProvider` creates one GCP workload identity provider that accepts tokens
-from the listed GitHub repositories. Supply at least one `{ repo, sa }` entry. Use `owner/repo`
+from the listed GitHub repositories. Supply at least one `{ repo, sa }` entry. Each `sa` may be a `ServiceAccountResource` or a native `gcp.serviceaccount.Account`. Use `owner/repo`
 with the casing GitHub includes in its token. Duplicate names are rejected case-insensitively.
 Each repository gets an individual `roles/iam.workloadIdentityUser` grant on its supplied account.
 The generated provider attribute condition must fit within Google Cloud's 4,096-character limit.
@@ -190,25 +128,4 @@ const worker = new ServiceAccountResource('email-api')
 worker.addTaskQueueAccess(queue, ['email-worker'], undefined, {
   aliases: [{ name: 'email-queue-email-api-enqueuer', parent: rootStackResource }]
 })
-```
-
-## Examples
-
-### Basic Stack Deployment
-
-```sh
-nx run my-infrastructure:up --stack=production
-```
-
-### Preview Changes
-
-```sh
-nx run my-infrastructure:preview --stack=staging
-```
-
-### Set Configuration
-
-```sh
-nx config my-infrastructure set --name="region" --value="us-east-1"
-nx config my-infrastructure set --secret --name="api-key" --value="secret-value"
 ```
