@@ -1,4 +1,10 @@
  
+## [14.1.1](https://github.com/TriPSs/nx-extend/compare/gcp-secrets@14.1.0...gcp-secrets@14.1.1) (2026-12-17)
+
+### Dependency Updates
+
+* `core` updated to version `11.1.1`
+
 ## [14.1.0](https://github.com/tripss/nx-extend/compare/gcp-secrets@14.0.1...gcp-secrets@14.1.0) (2026-11-04)
 
 ### Dependency Updates
