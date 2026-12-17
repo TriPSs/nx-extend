@@ -53,7 +53,8 @@ Install the runner you select. The executor forwards the remaining options along
 | `@nx/playwright` | Nx Playwright executor |
 | `cypress` | Nx Cypress executor |
 | `run-commands` | Nx command runner using `command` or `commands` |
-| `playwright` | Legacy [@nx-extend/playwright](https://github.com/TriPSs/nx-extend/tree/master/packages/playwright) executor |
+
+If your target still uses `"runner": "playwright"`, follow the [migration guide](https://github.com/TriPSs/nx-extend/tree/master/packages/playwright) to switch to `@nx/playwright`.
 
 ## Configure each service
 
