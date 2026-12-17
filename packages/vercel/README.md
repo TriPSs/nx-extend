@@ -1,100 +1,61 @@
+<a href="https://github.com/TriPSs/nx-extend"><img src="https://raw.githubusercontent.com/TriPSs/nx-extend/master/docs/assets/nx-extend.png" width="100%" alt="Nx Extend"></a>
+
 # @nx-extend/vercel
 
-<a href="https://www.npmjs.com/package/@nx-extend/vercel" rel="nofollow">
-  <img src="https://badgen.net/npm/v/@nx-extend/vercel" alt="@nx-extend/vercel NPM package">
-</a>
+Use Nx to build a [Vercel](https://vercel.com/) project and deploy its prebuilt output. Preview and production builds use separate environment settings.
 
-**Nx plugin to deploy your app to [Vercel](https://vercel.com)**.
-
-## Features
-
-- Build Vercel projects from Nx workspace
-- Deploy to Vercel with full configuration
-- Support for project and organization IDs
-- Debug mode for troubleshooting
-
-## Setup
-
-### Install
+## Connect an existing app
 
 ```sh
 npm install -D @nx-extend/vercel
 ```
 
-## Usage
+Choose the Vercel team and project that own the app. Copy their IDs from the project settings or an existing `.vercel/project.json`. Authenticate the Vercel CLI or supply `VERCEL_TOKEN` through your CI environment. Keep `.vercel/` out of version control.
 
-### Build
-
-Build your application for Vercel:
-
-```sh
-nx build <project-name>
-```
-
-#### Available Options
-
-| Name              | Type      | Default | Description               |
-|-------------------|-----------|---------|---------------------------|
-| **`projectId`**   | `string`  | -       | Project ID of Vercel      |
-| **`orgId`**       | `string`  | -       | Organisation ID of Vercel |
-| **`debug`**       | `boolean` | `false` | Run Vercel in debug mode  |
-
-### Deploy
-
-Deploy your application to Vercel:
-
-```sh
-nx deploy <project-name>
-```
-
-#### Available Options
-
-| Name          | Type      | Default | Description              |
-|---------------|-----------|---------|--------------------------|
-| **`debug`**   | `boolean` | `false` | Run Vercel in debug mode |
-
-## How to Create a Vercel Project Through the CLI
-
-To create a new Vercel project, run the following commands:
-
-```sh
-# Make sure you are in the right org
-npx vercel teams list
-
-# If needed, switch to correct team
-npx vercel teams switch <team-id>
-
-# Create the project
-npx vercel project add <my-project>
-
-# Go to the Vercel dashboard, <my-project> > settings > Project ID
-```
-
-## Examples
-
-### Build with Project Configuration
+For a Next.js project called `web`, keep the existing `build` target and merge these additional targets into `project.json`. Set `buildTarget` to the underlying application build, which needs an `outputPath`.
 
 ```json
 {
-  "build": {
-    "executor": "@nx-extend/vercel:build",
-    "options": {
-      "projectId": "prj_abc123xyz",
-      "orgId": "team_abc123xyz"
+  "targets": {
+    "vercel-build": {
+      "executor": "@nx-extend/vercel:build",
+      "options": {
+        "projectId": "prj_example",
+        "orgId": "team_example",
+        "framework": "nextjs",
+        "buildTarget": "web:build"
+      }
+    },
+    "deploy": {
+      "executor": "@nx-extend/vercel:deploy"
     }
   }
 }
 ```
 
-### Deploy with Debug Mode
+## Publish a preview
 
-```json
-{
-  "deploy": {
-    "executor": "@nx-extend/vercel:deploy",
-    "options": {
-      "debug": true
-    }
-  }
-}
+```sh
+npx nx run web:vercel-build --deployment=preview
+npx nx run web:deploy --deployment=preview
 ```
+
+The first step writes the Vercel project settings and runs `vercel build`. The second runs `vercel deploy --prebuilt`. Run both in the same checkout.
+
+## Publish to production
+
+```sh
+npx nx run web:vercel-build --deployment=production
+npx nx run web:deploy --deployment=production
+```
+
+A named Nx configuration of `production` also selects production for that target. Use the same environment in both steps.
+
+| Target | Options |
+| --- | --- |
+| `vercel-build` | `projectId` and `orgId` are required. `framework` defaults to `nextjs` and `nodeVersion` to `24.x`. |
+| `vercel-build` | `buildTarget` defaults to `build-next` for Next.js and `build` otherwise. Set `outputPath` to override the inferred directory. |
+| `vercel-build` | `config` selects a workspace-relative Vercel config file. `envVars` adds values to the local environment file. |
+| `deploy` | `regions` selects deployment regions. Set `archive` to `tgz` for an archived upload. |
+
+Use `--verbose` to enable Vercel CLI debug logging. Avoid sharing logs containing access tokens.
