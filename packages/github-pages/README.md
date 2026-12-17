@@ -1,79 +1,26 @@
+<a href="https://github.com/TriPSs/nx-extend"><img src="https://raw.githubusercontent.com/TriPSs/nx-extend/master/docs/assets/nx-extend.png" width="100%" alt="Nx Extend"></a>
+
 # @nx-extend/github-pages
 
-<a href="https://www.npmjs.com/package/@nx-extend/github-pages" rel="nofollow">
-  <img src="https://badgen.net/npm/v/@nx-extend/github-pages" alt="@nx-extend/github-pages NPM package">
-</a>
+This package contains a deployment implementation for [GitHub Pages](https://pages.github.com/).
 
-**Nx plugin to deploy your app to [GitHub Pages](https://pages.github.com/)**.
+> **Executor unavailable in this branch.** The [executor manifest](https://github.com/TriPSs/nx-extend/blob/master/packages/github-pages/executors.json) registers `build` with a missing implementation. It does not register `@nx-extend/github-pages:deploy`. Adding that target to a project will fail during executor resolution.
 
-## Features
-
-- Deploy static sites to GitHub Pages
-- Automatic deployment from build output
-- Configurable target branch
-- Integration with GitHub Actions
-
-## Setup
-
-### Prerequisites
-
-- GitHub repository with Pages enabled
-- `GH_PAGES_ACCESS_TOKEN` environment variable set with a GitHub Personal Access Token
-- A build target configured in your project
-
-### Install
+## Check an existing installation
 
 ```sh
-npm install -D @nx-extend/github-pages
+npx nx list @nx-extend/github-pages
 ```
 
-## Usage
+Check whether your installed version lists `deploy` before relying on an existing workflow. If it is missing, use a separate [GitHub Pages publishing workflow](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) for the site's build output.
 
-### Configure Deploy Target
+## Existing deployment settings
 
-Add the deploy target to your `project.json`:
+For maintainers reviewing [the deployment code](https://github.com/TriPSs/nx-extend/blob/master/packages/github-pages/src/executors/deploy/deploy.impl.ts), these are the inputs it reads.
 
-```json
-{
-  "targets": {
-    "build": {
-      "executor": "@nx/web:webpack",
-      "options": {
-        "outputPath": "dist/apps/my-app"
-      }
-    },
-    "deploy": {
-      "executor": "@nx-extend/github-pages:deploy",
-      "options": {
-        "branch": "gh-pages"
-      }
-    }
-  }
-}
-```
-
-### Deploy
-
-```sh
-nx deploy my-app
-```
-
-### Environment Variables
-
-Set the following environment variable before deploying:
-
-```sh
-export GH_PAGES_ACCESS_TOKEN="your-github-token"
-```
-
-## Available Options
-
-| Name         | Type     | Default      | Description                                          |
-|--------------|----------|--------------|------------------------------------------------------|
-| **`branch`** | `string` | `"gh-pages"` | The branch to deploy to (typically `gh-pages`)       |
-
-## Notes
-
-- The executor automatically reads the `outputPath` from your build target configuration
-- Make sure your build target runs before deploying
-- The GitHub token needs repository write permissions
+| Setting | Purpose |
+| --- | --- |
+| `targets.build.options.outputPath` | Directory containing the static site. The build must finish before publication. |
+| `branch` | Destination branch, defaulting to `gh-pages`. |
+| `GH_PAGES_ACCESS_TOKEN` | Token supplied through the workflow environment. |
+| `GITHUB_WORKSPACE` | Checkout directory provided by GitHub Actions. |
