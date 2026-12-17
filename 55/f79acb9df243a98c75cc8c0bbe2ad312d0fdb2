@@ -1,0 +1,19 @@
+actions/plan/README.md
+  s_d956b859ad3199::t_b33dad65f4d8c9 1-2,5,7,9,12-13,16,19,22-23,27,30,32-36,43,45-47,51-54,56,59-63,69,74-102
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "55f79acb9df243a98c75cc8c0bbe2ad312d0fdb2",
+  "prompts": {},
+  "sessions": {
+    "s_d956b859ad3199": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28605-37ea-73f3-91b6-0b7e6db817ae",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
