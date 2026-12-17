@@ -1,4 +1,18 @@
  
+## [18.0.0](https://github.com/TriPSs/nx-extend/compare/vercel@17.1.0...vercel@18.0.0) (2026-12-17)
+
+### Dependency Updates
+
+* `core` updated to version `11.1.1`
+
+### ⚠ BREAKING CHANGES
+
+* **vercel:** Set nodeVersion to 22.x, 24.x or 26.x. The executor no longer accepts 20.x and still defaults to 24.x.
+
+### Features
+
+* **vercel:** Update supported Node.js build versions ([2fea70a](https://github.com/TriPSs/nx-extend/commit/2fea70a805496f5494574f12cd366779700dc330))
+
 ## [17.1.0](https://github.com/tripss/nx-extend/compare/vercel@17.0.1...vercel@17.1.0) (2026-11-04)
 
 ### Dependency Updates
