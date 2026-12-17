@@ -1,4 +1,10 @@
  
+## [15.2.1](https://github.com/TriPSs/nx-extend/compare/strapi@15.2.0...strapi@15.2.1) (2026-12-17)
+
+### Dependency Updates
+
+* `core` updated to version `11.1.1`
+
 ## [15.2.0](https://github.com/tripss/nx-extend/compare/strapi@15.1.0...strapi@15.2.0) (2026-11-04)
 
 ### Dependency Updates
