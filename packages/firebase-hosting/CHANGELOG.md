@@ -1,4 +1,10 @@
  
+## [11.1.1](https://github.com/TriPSs/nx-extend/compare/firebase-hosting@11.1.0...firebase-hosting@11.1.1) (2026-12-17)
+
+### Dependency Updates
+
+* `core` updated to version `11.1.1`
+
 ## [11.1.0](https://github.com/tripss/nx-extend/compare/firebase-hosting@11.0.1...firebase-hosting@11.1.0) (2026-11-04)
 
 ### Dependency Updates
