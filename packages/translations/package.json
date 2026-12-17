@@ -17,7 +17,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tripss/nx-extend"
+    "url": "git+https://github.com/TriPSs/nx-extend"
   },
   "license": "MIT",
   "main": "src/index.js",

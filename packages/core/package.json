@@ -2,6 +2,11 @@
   "name": "@nx-extend/core",
   "version": "11.1.0",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TriPSs/nx-extend.git",
+    "directory": "packages/core"
+  },
   "main": "src/index.js",
   "peerDependencies": {
     "@nx/devkit": "^23.0.0"
