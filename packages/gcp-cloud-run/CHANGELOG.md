@@ -1,4 +1,10 @@
  
+## [15.1.1](https://github.com/TriPSs/nx-extend/compare/gcp-cloud-run@15.1.0...gcp-cloud-run@15.1.1) (2026-12-17)
+
+### Dependency Updates
+
+* `core` updated to version `11.1.1`
+
 ## [15.1.0](https://github.com/tripss/nx-extend/compare/gcp-cloud-run@15.0.1...gcp-cloud-run@15.1.0) (2026-11-04)
 
 ### Dependency Updates
