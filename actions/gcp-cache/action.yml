@@ -1,0 +1,15 @@
+name: 'Nx GCP Cache'
+description: 'Run an Nx remote cache backed by Google Cloud Storage for this job'
+
+inputs:
+  bucket:
+    description: 'Google Cloud Storage bucket name'
+    required: true
+  prefix:
+    description: 'Cache object prefix, defaults to nx-cache/v1'
+    required: false
+
+runs:
+  using: 'node24'
+  main: './dist/index.js'
+  post: './dist/post.js'

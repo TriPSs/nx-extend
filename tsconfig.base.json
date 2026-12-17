@@ -23,6 +23,7 @@
       "@nx-extend/docusaurus": ["packages/docusaurus/src/index.ts"],
       "@nx-extend/e2e-runner": ["packages/e2e-runner/src/index.ts"],
       "@nx-extend/firebase-hosting": ["packages/firebase-hosting/src/index.ts"],
+      "@nx-extend/gcp-cache/cache-process": ["packages/gcp-cache/src/cache-process.ts"],
       "@nx-extend/gcp-cloud-run": ["packages/gcp-cloud-run/src/index.ts"],
       "@nx-extend/gcp-deployment-manager": [
         "packages/gcp-deployment-manager/src/index.ts"

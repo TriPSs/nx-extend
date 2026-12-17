@@ -1,0 +1,32 @@
+{
+  "name": "actions-gcp-cache",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "actions/gcp-cache/src",
+  "projectType": "library",
+  "targets": {
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "lintFilePatterns": ["actions/gcp-cache/**/*.ts"]
+      }
+    },
+    "compile": {
+      "executor": "nx:run-commands",
+      "outputs": ["{projectRoot}/dist"],
+      "options": {
+        "command": "yarn esbuild actions/gcp-cache/src/index.ts actions/gcp-cache/src/post.ts --bundle --platform=node --target=node24 --format=cjs --outdir=actions/gcp-cache/dist"
+      }
+    },
+    "publish": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["compile"],
+      "options": {
+        "commands": [
+          "git add --force -- actions/gcp-cache/dist/index.js actions/gcp-cache/dist/post.js",
+          "git diff --cached --quiet -- actions/gcp-cache/dist || git commit -m 'chore(actions-gcp-cache): Add dist' -- actions/gcp-cache/dist/index.js actions/gcp-cache/dist/post.js"
+        ],
+        "parallel": false
+      }
+    }
+  }
+}
