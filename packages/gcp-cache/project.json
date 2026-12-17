@@ -1,0 +1,35 @@
+{
+  "name": "gcp-cache",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/gcp-cache/src",
+  "projectType": "library",
+  "targets": {
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "lintFilePatterns": ["packages/gcp-cache/**/*.ts"]
+      }
+    },
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/packages/gcp-cache",
+        "main": "packages/gcp-cache/src/cli.ts",
+        "tsConfig": "packages/gcp-cache/tsconfig.lib.json",
+        "packageJson": "packages/gcp-cache/package.json",
+        "assets": ["packages/gcp-cache/*.md"]
+      }
+    },
+    "version": {
+      "executor": "@jscutlery/semver:version",
+      "options": {}
+    },
+    "publish": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npm publish ./dist/packages/gcp-cache --access public || true"
+      }
+    }
+  }
+}

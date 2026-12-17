@@ -4966,6 +4966,16 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@nx-extend/gcp-cache@workspace:packages/gcp-cache":
+  version: 0.0.0-use.local
+  resolution: "@nx-extend/gcp-cache@workspace:packages/gcp-cache"
+  dependencies:
+    "@google-cloud/storage": "npm:^8.4.0"
+  bin:
+    nx-gcp-cache: ./src/cli.js
+  languageName: unknown
+  linkType: soft
+
 "@nx-extend/gcp-cloud-run@workspace:packages/gcp-cloud-run":
   version: 0.0.0-use.local
   resolution: "@nx-extend/gcp-cloud-run@workspace:packages/gcp-cloud-run"

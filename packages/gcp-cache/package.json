@@ -1,0 +1,20 @@
+{
+  "name": "@nx-extend/gcp-cache",
+  "version": "0.1.0",
+  "description": "Nx HTTP remote cache backed by Google Cloud Storage",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TriPSs/nx-extend.git",
+    "directory": "packages/gcp-cache"
+  },
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "bin": {
+    "nx-gcp-cache": "./src/cli.js"
+  },
+  "dependencies": {
+    "@google-cloud/storage": "^8.4.0"
+  }
+}
