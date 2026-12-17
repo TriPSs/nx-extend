@@ -1,16 +1,20 @@
+<a href="https://github.com/TriPSs/nx-extend"><img src="https://raw.githubusercontent.com/TriPSs/nx-extend/master/docs/assets/nx-extend.png" width="100%" alt="Nx Extend"></a>
+
 # @nx-extend/gcp-cache
 
-Run an Nx HTTP remote cache on your CI runner and store the artifacts in Google Cloud Storage. Each job starts its own loopback server and shares artifacts through the bucket. [Nx self-hosted remote cache](https://nx.dev/docs/kb/self-hosted-caching)
+Share Nx task results between CI runners through a private Cloud Storage bucket. Each job runs its own [Nx HTTP cache](https://nx.dev/docs/kb/self-hosted-caching) on `127.0.0.1`. Use the [GitHub Action](#github-actions) for automatic cleanup or the [CLI](#cli-use) for other runners.
 
 ## Cloud Storage setup
 
-Create a private cache bucket and grant the CI service account `roles/storage.objectViewer` and `roles/storage.objectCreator` on that bucket. The server uses Google Application Default Credentials. Restrict write credentials to trusted workflows on protected refs. [Cloud Storage IAM roles](https://docs.cloud.google.com/storage/docs/access-control/iam-roles)
+1. Create a private bucket and grant the CI service account `roles/storage.objectViewer` and `roles/storage.objectCreator` on it. See [Cloud Storage IAM roles](https://docs.cloud.google.com/storage/docs/access-control/iam-roles).
+2. Supply Google Application Default Credentials to the job. Restrict write credentials to trusted workflows on protected refs.
+3. Choose a shared object prefix. The default is `nx-cache/v1`. A [generation precondition](https://docs.cloud.google.com/storage/docs/request-preconditions) prevents overwriting an existing artifact.
 
-When migrating from `@nx-extend/gcp-task-runner`, remove the `@nx/gcs-cache` package alias and the `gcs` entry in `nx.json`.
+Migrating from `@nx-extend/gcp-task-runner`? Remove the `@nx/gcs-cache` alias and the `gcs` entry in `nx.json` first.
 
 ## GitHub Actions
 
-Set `GCP_WORKLOAD_IDENTITY_PROVIDER`, `GCP_CACHE_SERVICE_ACCOUNT`, and `NX_CACHE_BUCKET` as repository variables. Configure the Workload Identity grant for this workflow on your protected branch. [Authenticate to Google Cloud from GitHub Actions](https://github.com/google-github-actions/auth)
+Configure [Workload Identity Federation](https://github.com/google-github-actions/auth) for your protected branch. Set `GCP_WORKLOAD_IDENTITY_PROVIDER`, `GCP_CACHE_SERVICE_ACCOUNT` and `NX_CACHE_BUCKET` as repository variables. Use the bucket name without `gs://`.
 
 ```yaml
 name: Cached CI
@@ -47,21 +51,26 @@ jobs:
       - run: yarn nx run-many -t build
 ```
 
-The action starts the server on `127.0.0.1`, configures Nx for subsequent steps, and stops the server at the end of the job. Objects use the `nx-cache/v1` prefix by default. Set the optional `prefix` input to choose another namespace. The server uses a generation precondition to reject writes to existing objects. [GCS request preconditions](https://docs.cloud.google.com/storage/docs/request-preconditions)
+The [cache action](https://github.com/TriPSs/nx-extend/tree/master/actions/gcp-cache) handles startup, Nx environment variables and shutdown. Use the optional `prefix` input to separate repositories in the same bucket.
 
 ## CLI use
 
-Install the package to run the cache directly.
+Use Node.js 22.15 or later. Install the CLI as a development dependency.
 
 ```sh
 yarn add -D @nx-extend/gcp-cache
 ```
 
-With Application Default Credentials configured, load the exports printed by the start command. Pass `--prefix <object-prefix>` to choose an object namespace.
+Outside GitHub Actions, the CLI prints shell exports. Run this in a subshell to keep the access token local and stop the process even if the build fails.
 
 ```sh
-cache_env="$(yarn nx-gcp-cache start --bucket my-cache-bucket)"
-eval "$cache_env"
-yarn nx run-many -t build
-kill "$NX_GCP_CACHE_PID"
+(
+  set -e
+  cache_env="$(yarn nx-gcp-cache start --bucket my-cache-bucket)"
+  eval "$cache_env"
+  trap 'kill "$NX_GCP_CACHE_PID"' EXIT
+  yarn nx run-many -t build
+)
 ```
+
+Pass `--prefix my-repo/v1` to change the object prefix. When `GITHUB_ENV` is set, the CLI writes the variables there for subsequent steps instead of printing shell exports.
