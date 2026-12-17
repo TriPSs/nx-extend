@@ -1,0 +1,29 @@
+packages/github-pages/README.md
+  s_d956b859ad3199::t_a1d1103812e78f 5,7,9-12
+packages/playwright/README.md
+  s_d956b859ad3199::t_c1543256d818cd 5,7,9-12
+packages/gcp-deployment-manager/README.md
+  s_d956b859ad3199::t_de98974d8d99f3 5,7,9-11,13
+packages/gcp-task-runner/README.md
+  s_d956b859ad3199::t_0bbac10ec7f40c 5
+README.md
+  s_d956b859ad3199::t_0bbac10ec7f40c 51,53-60,75
+yarn.lock
+  s_d956b859ad3199::t_763c510c29d4af 20,30,39,74,8603,8653
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "53f6be4c4a3082220c4281fb22c3b25634d74baa",
+  "prompts": {},
+  "sessions": {
+    "s_d956b859ad3199": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28605-37ea-73f3-91b6-0b7e6db817ae",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
