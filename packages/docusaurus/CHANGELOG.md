@@ -1,4 +1,6 @@
  
+## [6.1.1](https://github.com/TriPSs/nx-extend/compare/docusaurus@6.1.0...docusaurus@6.1.1) (2026-12-17)
+
 ## [6.1.0](https://github.com/tripss/nx-extend/compare/docusaurus@6.0.1...docusaurus@6.1.0) (2026-11-04)
 
 ### Features
