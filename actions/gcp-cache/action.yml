@@ -6,7 +6,7 @@ inputs:
     description: 'Google Cloud Storage bucket name'
     required: true
   prefix:
-    description: 'Cache object prefix, defaults to nx-cache/v1'
+    description: 'Cache object prefix, defaults to the branch or pull request namespace'
     required: false
 
 runs:

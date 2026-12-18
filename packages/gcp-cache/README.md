@@ -8,7 +8,7 @@ Share Nx task results between CI runners through a private Cloud Storage bucket.
 
 1. Create a private bucket and grant the CI service account `roles/storage.objectViewer` and `roles/storage.objectCreator` on it. See [Cloud Storage IAM roles](https://docs.cloud.google.com/storage/docs/access-control/iam-roles).
 2. Supply Google Application Default Credentials to the job. Restrict write credentials to trusted workflows on protected refs.
-3. Choose a shared object prefix. The default is `nx-cache/v1`. A [generation precondition](https://docs.cloud.google.com/storage/docs/request-preconditions) prevents overwriting an existing artifact.
+3. Use a private write prefix for pull request jobs and allow them to read the base branch cache. A [generation precondition](https://docs.cloud.google.com/storage/docs/request-preconditions) prevents overwriting an existing artifact.
 
 Migrating from `@nx-extend/gcp-task-runner`? Remove the `@nx/gcs-cache` alias and the `gcs` entry in `nx.json` first.
 
@@ -51,7 +51,7 @@ jobs:
       - run: yarn nx run-many -t build
 ```
 
-The [cache action](https://github.com/TriPSs/nx-extend/tree/master/actions/gcp-cache) handles startup, Nx environment variables and shutdown. Use the optional `prefix` input to separate repositories in the same bucket.
+The [cache action](https://github.com/TriPSs/nx-extend/tree/master/actions/gcp-cache) handles startup, Nx environment variables and shutdown. It uses the branch or tag as the default prefix. PR jobs write to `pull-requests/<number>/<head-branch>` and try the base branch cache on a miss. Use the optional `prefix` input to choose a single namespace for reads and writes.
 
 ## CLI use
 
@@ -73,4 +73,4 @@ Outside GitHub Actions, the CLI prints shell exports. Run this in a subshell to 
 )
 ```
 
-Pass `--prefix my-repo/v1` to change the object prefix. When `GITHUB_ENV` is set, the CLI writes the variables there for subsequent steps instead of printing shell exports.
+The CLI uses the current Git branch as the default prefix. Pass `--prefix` from a detached checkout or outside a Git repository, or use `--prefix nx-cache/v1` to keep using entries from the previous default. When `GITHUB_ENV` is set, the CLI writes the variables there for subsequent steps instead of printing shell exports.

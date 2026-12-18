@@ -13,7 +13,13 @@ const storageErrors: Record<'GET' | 'PUT', Record<number, number>> = {
   PUT: { 403: 403, 412: 409 }
 }
 
-export function createCacheServer(bucketName: string, prefix: string, token: string, shutdownPath: string) {
+export function createCacheServer(
+  bucketName: string,
+  prefix: string,
+  token: string,
+  shutdownPath: string,
+  readFallbackPrefix?: string
+) {
   const bucket = new Storage().bucket(bucketName)
   const expectedAuthorization = Buffer.from(`Bearer ${token}`)
 
@@ -46,7 +52,8 @@ export function createCacheServer(bucketName: string, prefix: string, token: str
     try {
       const file = bucket.file(`${prefix}/${hash}`)
       if (request.method === 'GET') {
-        await download(file, response)
+        const fallbackFile = readFallbackPrefix ? bucket.file(`${readFallbackPrefix}/${hash}`) : undefined
+        await downloadWithFallback(file, fallbackFile, response)
       } else {
         await upload(file, request, response)
         response.writeHead(200).end()
@@ -62,8 +69,7 @@ export function createCacheServer(bucketName: string, prefix: string, token: str
       }
 
       // Resumable uploads can return a plain Cloud Storage error at finalization.
-      const code = typeof error === 'object' && error !== null && 'code' in error ? Number(error.code) : 0
-      const status = storageErrors[request.method][code] ?? 502
+      const status = storageErrors[request.method][storageErrorCode(error)] ?? 502
       response.writeHead(
         status,
         { 'Content-Type': 'text/plain' }
@@ -74,16 +80,37 @@ export function createCacheServer(bucketName: string, prefix: string, token: str
   return server
 }
 
+function storageErrorCode(error: unknown) {
+  return typeof error === 'object' && error !== null && 'code' in error ? Number(error.code) : 0
+}
+
+async function downloadWithFallback(file: File, fallbackFile: File | undefined, response: ServerResponse) {
+  try {
+    await download(file, response)
+  } catch (error) {
+    if (!fallbackFile || storageErrorCode(error) !== 404 || response.headersSent || response.destroyed) {
+      throw error
+    }
+
+    await download(fallbackFile, response)
+  }
+}
+
 async function download(file: File, response: ServerResponse) {
   const download = file.createReadStream({ decompress: false })
-  response.once('close', () => download.destroy())
+  const onClose = () => download.destroy()
+  response.once('close', onClose)
   response.setHeader('Content-Type', archiveType)
 
   // Keep the response open for a cache miss if Cloud Storage rejects the read.
   const complete = finished(download, { cleanup: true })
   download.pipe(response)
 
-  await complete
+  try {
+    await complete
+  } finally {
+    response.off('close', onClose)
+  }
 }
 
 async function upload(file: File, request: IncomingMessage, response: ServerResponse) {
