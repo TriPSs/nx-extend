@@ -270,8 +270,7 @@ export class LoadBalancerResource extends ComponentResource {
     return importExisting
       ? {
         parent,
-        import: `projects/${GCP_PROJECT_ID}/global/${path}`,
-        protect: true
+        import: `projects/${GCP_PROJECT_ID}/global/${path}`
       }
       : { parent }
   }
