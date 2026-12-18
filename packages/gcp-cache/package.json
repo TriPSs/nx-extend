@@ -1,6 +1,6 @@
 {
   "name": "@nx-extend/gcp-cache",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Nx HTTP remote cache backed by Google Cloud Storage",
   "license": "MIT",
   "repository": {

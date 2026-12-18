@@ -1,4 +1,15 @@
  
+## [1.0.0](https://github.com/TriPSs/nx-extend/compare/gcp-cache@0.1.0...gcp-cache@1.0.0) (2026-12-18)
+
+### ⚠ BREAKING CHANGES
+
+* **actions-gcp-cache,gcp-cache:** The cache defaults to a Git ref instead of nx-cache/v1.
+Set an explicit prefix to continue using the previous object namespace.
+
+### Features
+
+* **actions-gcp-cache,gcp-cache:** Default cache prefixes to Git refs ([db2029d](https://github.com/TriPSs/nx-extend/commit/db2029de6085694edd5c44336c0a49fc29fc887b))
+
 ## 0.1.0 (2026-12-17)
 
 ### Features
