@@ -27,6 +27,10 @@ Use a private bucket and limit write access to trusted jobs. See the [bucket set
 | Input | Meaning |
 | --- | --- |
 | `bucket` | Required bucket name without `gs://`. |
-| `prefix` | Object prefix. Defaults to `nx-cache/v1`. Use the same value in jobs that share results. |
+| `prefix` | Optional object prefix for reads and writes. Defaults to the branch or tag name on regular runs and `pull-requests/<number>/<head-branch>` on pull requests. |
+
+With defaults, a pull request checks its own prefix first and reads the base branch prefix on a miss. Writes go to the pull request prefix. Scope the PR service account's write access to `pull-requests/` in Cloud Storage and grant read access to the base branch cache.
+
+Set `prefix: nx-cache/v1` to keep using entries from the previous default. An explicit prefix selects a single namespace for both reads and writes.
 
 The action exports `NX_SELF_HOSTED_REMOTE_CACHE_SERVER` and `NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN` for the rest of the job. Start a separate instance in each matrix job. The action bundles the cache server, so you can skip installing the CLI.

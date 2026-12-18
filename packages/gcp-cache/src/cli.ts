@@ -9,7 +9,7 @@ const usage = 'Usage: nx-gcp-cache start --bucket <bucket-name> [--prefix <objec
 async function main() {
   const [command, ...args] = process.argv.slice(2)
   if (command === 'serve' && process.send) {
-    await serveCacheProcess(args[0], args[1])
+    await serveCacheProcess(args[0], args[1], args[2])
     return
   }
 
@@ -31,7 +31,7 @@ async function main() {
     throw new Error(usage)
   }
 
-  await startCacheProcess(__filename, values.bucket, values.prefix, async ({ url, token }, pid) => {
+  await startCacheProcess(__filename, values.bucket, { prefix: values.prefix }, async ({ url, token }, pid) => {
     const entries = [
       `NX_SELF_HOSTED_REMOTE_CACHE_SERVER=${url}`,
       `NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN=${token}`,
