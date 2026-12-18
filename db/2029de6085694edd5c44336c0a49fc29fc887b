@@ -1,0 +1,31 @@
+actions/gcp-cache/README.md
+  s_7a59570161bc4a::t_1931a40ba6c825 30-34
+actions/gcp-cache/action.yml
+  s_7a59570161bc4a::t_7917c8f8660974 9
+actions/gcp-cache/src/index.ts
+  s_7a59570161bc4a::t_11f3b19967200b 2,5-28,30,32,37
+packages/gcp-cache/README.md
+  s_7a59570161bc4a::t_48f23eecd6f6d5 11,54,76
+packages/gcp-cache/src/cache-process.ts
+  s_7a59570161bc4a::t_960666d1a498d6 1,17-21,24-33,37,44,49-55,85,89
+packages/gcp-cache/src/cache-server.ts
+  s_7a59570161bc4a::t_c2ff9f14423a83 16-22,55-56,72,83-98,101-102,109-113
+packages/gcp-cache/src/cli.ts
+  s_7a59570161bc4a::t_68037e0e454bb9 12,34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "db2029de6085694edd5c44336c0a49fc29fc887b",
+  "prompts": {},
+  "sessions": {
+    "s_7a59570161bc4a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a288b2-36cf-7e21-8d3a-1be7fcac9f0d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
