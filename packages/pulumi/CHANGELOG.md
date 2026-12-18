@@ -1,4 +1,11 @@
  
+## [15.2.1](https://github.com/TriPSs/nx-extend/compare/pulumi@15.2.0...pulumi@15.2.1) (2026-12-18)
+
+### Bug Fixes
+
+* **pulumi:** Allow multiple GitHub workflow grants per repository ([20c9ec3](https://github.com/TriPSs/nx-extend/commit/20c9ec32586e47b72864b6365c267bde6526baa4))
+* **pulumi:** Stop forcing protection on imported load balancer resources ([6cb6727](https://github.com/TriPSs/nx-extend/commit/6cb6727309afaaa784468b889b840bb13dea3ff7))
+
 ## [15.2.0](https://github.com/TriPSs/nx-extend/compare/pulumi@15.1.0...pulumi@15.2.0) (2026-12-17)
 
 ### Dependency Updates
