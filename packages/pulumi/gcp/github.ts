@@ -15,7 +15,7 @@ export interface GithubRepositoryIdentity {
 
 /**
  * Creates one GitHub identity provider for the listed `owner/repo` repositories.
- * Each repository can impersonate its supplied service account, optionally restricted to one workflow.
+ * Repeat a repository with distinct workflows to grant each workflow access to its supplied service account.
  *
  * A workflow path matches that file on any ref. Append the optional `@refs/heads/main`
  * suffix to restrict access to the `main` branch.
@@ -44,18 +44,31 @@ export function createGithubIdentityProvider(
     throw new Error('Provide at least one GitHub repository in owner/repo form.')
   }
 
-  const repositoryNames = repos.map((entry) => entry.repo)
+  const repositoryNames = [...new Set(repos.map((entry) => entry.repo))]
   if (repositoryNames.some((repo) => !/^[^/\s]+\/[^/\s]+$/.test(repo))) {
     throw new Error('GitHub repositories must use owner/repo form.')
   }
 
   if (new Set(repositoryNames.map((repo) => repo.toLowerCase())).size !== repositoryNames.length) {
-    throw new Error('GitHub repositories in the identity provider must be unique.')
+    throw new Error('Use consistent casing for each GitHub repository.')
   }
 
   const workflowPattern = /^\.github\/workflows\/[^/\s]+\.ya?ml(?:@refs\/\S+)?$/
-  if (repos.some(({ workflow }) => workflow !== undefined && !workflowPattern.test(workflow))) {
-    throw new Error('GitHub workflows must use .github/workflows/<file>.yml or .yaml, optionally followed by @refs/...')
+  const grants = repos.map(({ repo, sa, workflow }) => {
+    if (workflow === undefined) {
+      return { repo, sa, path: repo, attribute: 'repository' }
+    }
+    if (!workflowPattern.test(workflow)) {
+      throw new Error('GitHub workflows must use .github/workflows/<file>.yml or .yaml, optionally followed by @refs/...')
+    }
+
+    const attribute = workflow.includes('@refs/') ? 'workflow_ref' : 'workflow_path'
+    return { repo, sa, path: `${repo}/${workflow}`, attribute }
+  })
+
+  const usedNames = new Set(grants.map(({ path }) => path))
+  if (usedNames.size !== grants.length) {
+    throw new Error('Each GitHub repository and workflow combination must be unique.')
   }
 
   const attributeCondition = `assertion.repository in ${JSON.stringify(repositoryNames)}`
@@ -95,21 +108,16 @@ export function createGithubIdentityProvider(
     ...providerOpts
   })
 
-  for (const { repo, sa, workflow } of repos) {
-    let principalPath = `attribute.repository/${repo}`
-    if (workflow !== undefined) {
-      const attribute = workflow.includes('@refs/')
-        ? 'workflow_ref'
-        : 'workflow_path'
+  for (const { repo, sa, path, attribute } of grants) {
+    // The first workflow inherits the old name unless a repository-wide grant uses it.
+    const aliases = usedNames.has(repo) ? [] : [{ name: `workload-identity-user-${repo}` }]
+    usedNames.add(repo)
 
-      principalPath = `attribute.${attribute}/${repo}/${workflow}`
-    }
-
-    new gcp.serviceaccount.IAMMember(`workload-identity-user-${repo}`, {
+    new gcp.serviceaccount.IAMMember(`workload-identity-user-${path}`, {
       serviceAccountId: sa.id,
       role: iamRoles.iam.workloadIdentityUser,
-      member: pulumi.interpolate`principalSet://iam.googleapis.com/${githubPool.name}/${principalPath}`
-    }, { dependsOn: githubPoolProvider })
+      member: pulumi.interpolate`principalSet://iam.googleapis.com/${githubPool.name}/attribute.${attribute}/${path}`
+    }, { dependsOn: githubPoolProvider, aliases })
   }
 
   return githubPoolProvider.name
