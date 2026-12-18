@@ -72,8 +72,9 @@ across the policy.
 
 `createGithubIdentityProvider` creates one GCP workload identity provider that accepts tokens
 from the listed GitHub repositories. Supply at least one `{ repo, sa }` entry. Each `sa` may be a `ServiceAccountResource` or a native `gcp.serviceaccount.Account`. Use `owner/repo`
-with the casing GitHub includes in its token. Duplicate names are rejected case-insensitively.
-Each repository gets an individual `roles/iam.workloadIdentityUser` grant on its supplied account.
+with the casing GitHub includes in its token. Repeat a repository with a different `workflow`
+or ref to grant access to the same or a different service account. Each repository and workflow
+combination must be unique and gets its own `roles/iam.workloadIdentityUser` grant.
 The generated provider attribute condition must fit within Google Cloud's 4,096-character limit.
 
 Set `workflow` to a path such as `.github/workflows/deploy.yml` to allow that workflow on any ref.
@@ -90,9 +91,13 @@ import { createGithubIdentityProvider, ServiceAccountResource } from '@nx-extend
 const releaseAccount = new ServiceAccountResource('release-ci', 'Release CI')
 
 export const githubIdentityProvider = createGithubIdentityProvider([
-  { repo: 'my-org/releases', sa: releaseAccount, workflow: '.github/workflows/deploy.yml@refs/heads/main' }
+  { repo: 'my-org/releases', sa: releaseAccount, workflow: '.github/workflows/deploy.yml@refs/heads/main' },
+  { repo: 'my-org/releases', sa: releaseAccount, workflow: '.github/workflows/rollback.yml@refs/heads/main' }
 ])
 ```
+
+When adding workflows to an existing workflow grant for the first time, list the existing workflow
+first so Pulumi can match its previous resource name. A repository-wide entry always keeps that name.
 
 When upgrading from the shared IAM binding, run `pulumi state unprotect <binding-urn>` for the
 `workload-identity-user` IAM binding, then remove it with `pulumi destroy --target <binding-urn>`.
