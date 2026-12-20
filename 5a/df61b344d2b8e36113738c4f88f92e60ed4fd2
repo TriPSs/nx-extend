@@ -1,0 +1,31 @@
+packages/gcp-functions/src/utils/validate-resources.spec.ts
+  s_3eb3c7e0dc8547::t_ad620e97b42ceb 1,8,17,23,26,35,44
+packages/gcp-functions/src/executors/deploy/deploy.impl.ts
+  s_3eb3c7e0dc8547::t_dcfcc5282bac72 2,54-57,60,62-63,65-66,69-70,82,84,111,114,117,119,126,131-132,135-136,138,156,158
+  s_3eb3c7e0dc8547::t_ad620e97b42ceb 5,20,31-32,46-49,87,89-93,113,115-116,118,120-125,127-130,139,141,143,148,159
+packages/gcp-functions/src/utils/validate-resources.ts
+  s_3eb3c7e0dc8547::t_fbfdecc1b9be51 1,18
+packages/gcp-functions/src/executors/deploy/schema.json
+  s_3eb3c7e0dc8547::t_ad620e97b42ceb 7,17-20,36-43,55,84-91,116-117
+  s_3eb3c7e0dc8547::t_dcfcc5282bac72 69-70
+packages/gcp-functions/README.md
+  s_3eb3c7e0dc8547::t_ad620e97b42ceb 61,68,73-74
+  s_3eb3c7e0dc8547::t_6fdee819d577e4 60
+  s_3eb3c7e0dc8547::t_dcfcc5282bac72 51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5adf61b344d2b8e36113738c4f88f92e60ed4fd2",
+  "prompts": {},
+  "sessions": {
+    "s_3eb3c7e0dc8547": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2942e-2c50-7652-b133-d2df6c53092e",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
