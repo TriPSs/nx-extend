@@ -1,0 +1,41 @@
+packages/gcp-cloud-run/src/executors/deploy/utils/get-container-flags.ts
+  s_3eb3c7e0dc8547::t_dcfcc5282bac72 1-2,50,53,59,62-63,67,69-70
+  s_3eb3c7e0dc8547::t_20cf030430f5c1 57
+  s_3eb3c7e0dc8547::t_bcbdadabc7e5f8 14-15,51-52,54-56,61,64,66,68
+  s_3eb3c7e0dc8547::t_8c35d9a98a965e 65
+packages/gcp-cloud-run/README.md
+  s_3eb3c7e0dc8547::t_6fdee819d577e4 95
+  s_3eb3c7e0dc8547::t_8c35d9a98a965e 41,62-94
+packages/gcp-cloud-run/src/executors/deploy/deploy.impl.ts
+  s_3eb3c7e0dc8547::t_dcfcc5282bac72 2,74,98,120-123,125-128,137-141
+  s_3eb3c7e0dc8547::t_bcbdadabc7e5f8 129-136
+packages/gcp-cloud-run/executors.json
+  s_3eb3c7e0dc8547::t_8c35d9a98a965e 7-11
+packages/gcp-cloud-run/src/executors/deploy/schema.json
+  s_3eb3c7e0dc8547::t_f80b61d32666e4 182,284,303-321
+  s_3eb3c7e0dc8547::t_6c59aed5337f0d 123-131,134-145,225-233,236-247
+  s_3eb3c7e0dc8547::t_dcfcc5282bac72 17-20
+  s_3eb3c7e0dc8547::t_9eed5f3f23038b 6-7,66-122,132-133,146-181,183-190,194-224,234-235,248-283,285-302
+packages/gcp-cloud-run/src/executors/deploy-job/deploy-job.impl.ts
+  s_3eb3c7e0dc8547::t_5396e4576b1787 1-171,173-207
+  s_3eb3c7e0dc8547::t_20cf030430f5c1 172
+packages/gcp-cloud-run/src/executors/deploy-job/schema.json
+  s_3eb3c7e0dc8547::t_06a38356a5bc61 53,70-71,90-91
+  s_3eb3c7e0dc8547::t_9eed5f3f23038b 1-52,54-69,72-89,92-189
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1e566972cc583c5a2429a3d60acdea5efb240cb8",
+  "prompts": {},
+  "sessions": {
+    "s_3eb3c7e0dc8547": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2942e-2c50-7652-b133-d2df6c53092e",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
