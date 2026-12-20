@@ -1,0 +1,28 @@
+packages/core/src/utils/flags.ts
+  s_3eb3c7e0dc8547::t_ad620e97b42ceb 1-11
+  s_3eb3c7e0dc8547::t_dcfcc5282bac72 12-30
+packages/core/src/utils/get-output-directory-from-build-target.ts
+  s_3eb3c7e0dc8547::t_5396e4576b1787 1-8,10-18,20-49,52
+packages/core/src/utils/index.ts
+  s_3eb3c7e0dc8547::t_dcfcc5282bac72 3
+packages/core/README.md
+  s_3eb3c7e0dc8547::t_5396e4576b1787 31
+  s_3eb3c7e0dc8547::t_dcfcc5282bac72 27-28
+  s_3eb3c7e0dc8547::t_ad620e97b42ceb 26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1e1b375b4cc073001c9057513e16f2d9865630cb",
+  "prompts": {},
+  "sessions": {
+    "s_3eb3c7e0dc8547": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2942e-2c50-7652-b133-d2df6c53092e",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
