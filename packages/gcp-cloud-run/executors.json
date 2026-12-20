@@ -4,6 +4,11 @@
       "implementation": "./src/executors/deploy/deploy.impl",
       "schema": "./src/executors/deploy/schema.json",
       "description": "Deploy executor"
+    },
+    "deploy-job": {
+      "implementation": "./src/executors/deploy-job/deploy-job.impl",
+      "schema": "./src/executors/deploy-job/schema.json",
+      "description": "Deploy a Cloud Run job"
     }
   },
   "builders": {

@@ -1,5 +1,5 @@
 import { ExecutorContext, logger, readJsonFile } from '@nx/devkit'
-import { buildCommand, execCommand, getOutputDirectoryFromBuildTarget } from '@nx-extend/core'
+import { booleanFlag, buildCommand, execCommand, flag, getOutputDirectoryFromBuildTarget } from '@nx-extend/core'
 import { existsSync, readFileSync, writeFileSync } from 'fs'
 import { join } from 'path'
 
@@ -71,7 +71,7 @@ export async function deployExecutor(
     vpcConnector,
     vpcEgress,
 
-    revisionSuffix = false,
+    revisionSuffix,
     timeout,
 
     cpuBoost,
@@ -95,7 +95,7 @@ export async function deployExecutor(
     writeFileSync(join(distDirectory, 'Dockerfile'), dockerFile)
   }
 
-  let packageVersion = null
+  let packageVersion: string | undefined
 
   if (tagWithVersion) {
     const packageJsonLocation = join(context.root, `${root}`, 'package.json')
@@ -117,28 +117,28 @@ export async function deployExecutor(
   }
 
   return execCommand(buildCommand([
-    `${gcloudDeploy} ${name}`,
-    `--project=${project}`,
-    '--platform=managed',
+    gcloudDeploy,
+    name,
+    flag('project', project),
+    flag('platform', 'managed'),
     '--quiet',
-    `--region=${region}`,
-    `--min-instances=${minInstances}`,
-    `--max-instances=${maxInstances}`,
-    `--concurrency=${concurrency}`,
-    executionEnvironment && `--execution-environment=${executionEnvironment}`,
-    vpcConnector && `--vpc-connector=${vpcConnector}`,
-    vpcEgress && `--vpc-egress=${vpcEgress}`,
-    ingress && `--ingress=${ingress}`,
-    revisionSuffix && `--revision-suffix=${revisionSuffix}`,
-    serviceAccount && `--service-account=${serviceAccount}`,
-    timeout && `--timeout=${timeout}`,
-    cloudSqlInstance && `--add-cloudsql-instances=${cloudSqlInstance}`,
-    tagWithVersion && packageVersion && `--tag=${packageVersion}`,
-    typeof cpuBoost === 'boolean' && cpuBoost && '--cpu-boost',
-    typeof cpuBoost === 'boolean' && !cpuBoost && '--no-cpu-boost',
-    noTraffic && '--no-traffic',
-    allowUnauthenticated && '--allow-unauthenticated',
-    volumeName && `--add-volume=name=${volumeName}`,
+    flag('region', region),
+    flag('min-instances', minInstances),
+    flag('max-instances', maxInstances),
+    flag('concurrency', concurrency),
+    flag('execution-environment', executionEnvironment),
+    flag('vpc-connector', vpcConnector),
+    flag('vpc-egress', vpcEgress),
+    flag('ingress', ingress),
+    flag('revision-suffix', revisionSuffix),
+    flag('service-account', serviceAccount),
+    timeout !== 0 && flag('timeout', timeout),
+    flag('add-cloudsql-instances', cloudSqlInstance),
+    flag('tag', packageVersion),
+    booleanFlag('cpu-boost', cpuBoost, { negatable: true }),
+    booleanFlag('no-traffic', noTraffic),
+    booleanFlag('allow-unauthenticated', allowUnauthenticated, { negatable: true }),
+    flag('add-volume', volumeName ? `name=${volumeName}` : undefined),
 
     // Add the primary container
     ...getContainerFlags(options, sidecars.length > 0),

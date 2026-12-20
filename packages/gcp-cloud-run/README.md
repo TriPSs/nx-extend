@@ -38,7 +38,7 @@ npx nx run api:deploy --dryRun
 
 Inspect the printed `gcloud run deploy` command, then run `npx nx run api:deploy` to deploy. The dry run still runs the build dependency and copies a configured Dockerfile into its output.
 
-**By default the executor passes `--allow-unauthenticated`.** The example omits that flag by setting `allowUnauthenticated` to `false`. Review existing access grants separately. The executor passes `--set-env-vars` even when the map is empty, so include all environment variables you want to keep.
+**By default the executor passes `--allow-unauthenticated`.** Set `allowUnauthenticated` to `false` to pass `--no-allow-unauthenticated`, as in the example. The executor accepts an `envVars` map, an `envVarsFile`, or `clearEnvVars`. For map-based deployments, include all environment variables you want to keep because an empty map clears them.
 
 ## Choose a deployment source
 
@@ -59,3 +59,37 @@ Inspect the printed `gcloud run deploy` command, then run `npx nx run api:deploy
 | `secrets` | Use `{ "API_KEY": "api-key:latest" }` or an array of `KEY=SECRET:VERSION` strings. |
 | `sidecars` | Supply additional container options. Give every container, including the primary one, a `container` name. |
 | `volumeName`, `volumeMount` | For example, pair `cache,type=in-memory,size=64Mi` with `cache,mount-path=/cache`. Volumes select `gcloud beta run deploy`. |
+
+## Deploy a job
+
+Add a `deploy-job` target to your job's `project.json`.
+
+```json
+{
+  "targets": {
+    "deploy-job": {
+      "executor": "@nx-extend/gcp-cloud-run:deploy-job",
+      "options": {
+        "project": "my-gcp-project",
+        "region": "us-central1",
+        "image": "us-central1-docker.pkg.dev/my-gcp-project/jobs/nightly-export:latest",
+        "tasks": 4,
+        "parallelism": 2,
+        "maxRetries": 1,
+        "taskTimeout": "15m"
+      }
+    }
+  }
+}
+```
+
+```sh
+npx nx run nightly-export:deploy-job --dryRun
+npx nx run nightly-export:deploy-job
+```
+
+The job name defaults to the Nx project name. Set `executeNow` to start the job after deployment, or `wait` to start it and wait until it finishes. The dry run prints the gcloud arguments with environment values and secret references redacted.
+
+Use `source` for a workspace-relative directory, absolute path, or gzipped `gs://` archive. To deploy build output, omit `image` and `source` and add a dependency on your build target. `buildTarget` defaults to `build` and uses its `outputPath` or a single declared output directory. Set `dockerFile` to stage a workspace-relative or absolute Dockerfile for local source.
+
+Set `container` on the primary container when using `sidecars`. Give every sidecar a unique name and its own image. Jobs support container arguments, environment variables, secrets, Cloud SQL, VPC connectors, labels, and volumes. [Cloud Run jobs CLI reference](https://docs.cloud.google.com/sdk/gcloud/reference/run/jobs/deploy)
