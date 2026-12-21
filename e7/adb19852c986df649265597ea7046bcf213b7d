@@ -1,0 +1,43 @@
+packages/webpack/package.json
+  s_1a8c8d0c185fe7::t_ec9ac4155a097d 12
+  s_1c6f9160c52cee::t_df824309f33667 4
+packages/webpack/src/build-with-webpack.ts
+  s_1a8c8d0c185fe7::t_13b850ad129b06 45-46
+packages/webpack/src/executors/build/build.impl.ts
+  s_1a8c8d0c185fe7::t_ec9ac4155a097d 1
+packages/webpack/README.md
+  s_1a8c8d0c185fe7::t_ec9ac4155a097d 5-33,37,48
+  s_1c6f9160c52cee::t_784def2e70ea8f 3-4
+README.md
+  s_1a8c8d0c185fe7::t_ec9ac4155a097d 33
+packages/webpack/src/executors/build/schema.json
+  s_1a8c8d0c185fe7::t_ec9ac4155a097d 1-66
+packages/webpack/executors.json
+  s_1a8c8d0c185fe7::t_ec9ac4155a097d 1-9
+packages/webpack/project.json
+  s_1c6f9160c52cee::t_fe56f304518a2e 16-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e7adb19852c986df649265597ea7046bcf213b7d",
+  "prompts": {},
+  "sessions": {
+    "s_1a8c8d0c185fe7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2996c-5e44-7e32-a80c-a767bd782bfe",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    },
+    "s_1c6f9160c52cee": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a298e2-3ce9-7292-b7ef-ee191bb0a48c",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
