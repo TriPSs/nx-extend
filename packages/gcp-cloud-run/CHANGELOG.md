@@ -1,5 +1,11 @@
 # Changelog
 
+## 15.2.1 (2026-12-21)
+
+### Dependency updates
+
+- @nx-extend/webpack 0.2.0 → 0.2.1
+
 ## 15.2.0 (2026-12-21)
 
 ### Features
