@@ -1,0 +1,27 @@
+packages/strapi/src/generators/init/init.impl.ts
+  s_dd4459dec5998f::t_892363f0ae3dd7 18
+  s_dd4459dec5998f::t_e597ec31257b26 7-8,14-15,17,19,27-30,33-34
+  s_dd4459dec5998f::t_c60d41958a16d7 9,13,32,35,67
+e2e/strapi-e2e/tests/strapi.spec.ts
+  s_dd4459dec5998f::t_892363f0ae3dd7 25
+packages/strapi/README.md
+  s_dd4459dec5998f::t_c60d41958a16d7 17
+yarn.lock
+  s_dd4459dec5998f::t_8352f25daf9e74 3769,6669,8008,9241-9247,11357,12259,13449,14719,19429,19820,20796,22317
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c4f7b42fe35280e04b2ee9f8b85041aaba72a561",
+  "prompts": {},
+  "sessions": {
+    "s_dd4459dec5998f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29924-5dc1-7200-9449-667a3470c884",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
