@@ -41,6 +41,14 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 
+      - name: Compile and commit action bundles
+        run: |
+          yarn nx run-many --target compile --all
+          git add --update -- ':(glob)actions/*/dist/**'
+          if ! git diff --cached --quiet -- ':(glob)actions/*/dist/**'; then
+            git commit -m 'chore: Rebuild GitHub Action bundles' -- ':(glob)actions/*/dist/**'
+          fi
+
       - name: Derive appropriate SHAs for base and head for `nx affected` commands
         uses: ./actions/set-shas
         with:
@@ -52,18 +60,16 @@ jobs:
           target: version
           parallel: 1
 
-      - name: Compile latest actions
-        run: yarn nx run-many --target compile --all
-
       - name: nx affected:build
         uses: ./actions/run-many
         with:
           target: build
 
       - name: nx affected:publish
-        uses: ./actions/run-many
-        with:
-          target: publish
+        env:
+          NX_BAIL: 'true'
+          NPM_CONFIG_LOGLEVEL: verbose
+        run: yarn nx affected --target=publish --exclude='actions-*,tag:ci=off' --parallel=1 --outputStyle=stream
 
-      - name: Push GIT
+      - name: Push release commits and tags
         run: git push --follow-tags

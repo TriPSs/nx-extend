@@ -51,6 +51,10 @@
       }
     },
     "@nx-extend/npm:publish": {
+      "dependsOn": [
+        "build",
+        { "target": "publish", "dependencies": true, "params": "forward" }
+      ],
       "options": {
         "skipExistingVersion": true
       }
