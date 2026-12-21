@@ -1,4 +1,11 @@
- 
+# Changelog
+
+## 14.1.2 (2026-12-21)
+
+### Dependency updates
+
+- @nx-extend/core 11.1.1 → 11.2.0
+
 ## [14.1.1](https://github.com/TriPSs/nx-extend/compare/gcp-secrets@14.1.0...gcp-secrets@14.1.1) (2026-12-17)
 
 ### Dependency Updates
