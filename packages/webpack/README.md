@@ -32,6 +32,8 @@ Run `npx nx build api` to emit `dist/apps/api/main.js`. The executor defaults to
 
 Set `generatePackageJson` to `true` to emit a package manifest and lockfile. Set `webpackConfig` to a workspace-relative file or array of files. Each file can export Webpack options to merge or a function that receives the configuration and `{ options, context }`.
 
+The `node` and `async-node` targets expose entry exports through `module.exports` by default. To use a different output format, set it in `webpackConfig`.
+
 ## Use in a custom executor
 
 Add `@nx-extend/webpack` to your plugin's dependencies. The [Cloud Run](../gcp-cloud-run/README.md) and [Cloud Functions](../gcp-functions/README.md) executors use the shared helper this way.
