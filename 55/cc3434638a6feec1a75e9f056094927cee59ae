@@ -1,0 +1,25 @@
+.github/workflows/release.yml
+  s_7fcbdbfd9d130f::t_df665095f43980 44-51,72,74
+  s_7fcbdbfd9d130f::t_5cbdfa6dfa3172 69-71
+nx.json
+  s_7fcbdbfd9d130f::t_5cbdfa6dfa3172 54-57
+README.md
+  s_7fcbdbfd9d130f::t_5cbdfa6dfa3172 92-95,97
+  s_7fcbdbfd9d130f::t_df665095f43980 96
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "55cc3434638a6feec1a75e9f056094927cee59ae",
+  "prompts": {},
+  "sessions": {
+    "s_7fcbdbfd9d130f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a299f0-f653-79f1-ac56-da33b071b05b",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
