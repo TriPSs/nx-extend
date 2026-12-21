@@ -1,0 +1,22 @@
+packages/webpack/src/build-with-webpack.ts
+  s_8b125975fb541b::t_62e73bfc1aa05c 63-65,73
+  s_8b125975fb541b::t_3861827307d5e7 62,66-72,74-77
+packages/webpack/README.md
+  s_8b125975fb541b::t_3861827307d5e7 35-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b263434f139cc7ef47dedf50bab33922519de46b",
+  "prompts": {},
+  "sessions": {
+    "s_8b125975fb541b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29a14-075f-77d1-b814-2afe989a8bf3",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
