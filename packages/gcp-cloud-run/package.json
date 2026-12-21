@@ -12,8 +12,18 @@
   "license": "MIT",
   "main": "src/index.js",
   "peerDependencies": {
-    "@nx/devkit": "^23.0.0"
+    "@nx/devkit": "^23.0.0 || ^24.0.0",
+    "@nx/webpack": "^23.0.0 || ^24.0.0",
+    "webpack": "^5.0.0"
   },
   "builders": "./executors.json",
-  "generators": "./generators.json"
+  "generators": "./generators.json",
+  "peerDependenciesMeta": {
+    "@nx/webpack": {
+      "optional": true
+    },
+    "webpack": {
+      "optional": true
+    }
+  }
 }

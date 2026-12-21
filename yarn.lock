@@ -4788,7 +4788,14 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@nx-extend/gcp-cloud-run@workspace:packages/gcp-cloud-run"
   peerDependencies:
-    "@nx/devkit": ^23.0.0
+    "@nx/devkit": ^23.0.0 || ^24.0.0
+    "@nx/webpack": ^23.0.0 || ^24.0.0
+    webpack: ^5.0.0
+  peerDependenciesMeta:
+    "@nx/webpack":
+      optional: true
+    webpack:
+      optional: true
   languageName: unknown
   linkType: soft
 

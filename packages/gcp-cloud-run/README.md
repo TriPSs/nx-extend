@@ -4,6 +4,30 @@
 
 Deploy an Nx project's build directory or a container image to [Cloud Run](https://cloud.google.com/run) with the Google Cloud CLI.
 
+## Build a Node.js application
+
+Install the version of `@nx/webpack` that matches your Nx workspace and add `webpack`.
+Add a build target to the application’s `project.json`.
+
+```json
+{
+  "targets": {
+    "build": {
+      "executor": "@nx-extend/gcp-cloud-run:build",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "main": "apps/api/src/main.ts",
+        "tsConfig": "apps/api/tsconfig.app.json",
+        "outputPath": "dist/apps/api"
+      }
+    }
+  }
+}
+```
+
+Run `npx nx build api` to produce the bundle, deployment manifest and lockfile.
+The manifest starts the bundle with `node .` by default and preserves a project’s existing start script.
+
 ## Add a deployment target
 
 ```sh
