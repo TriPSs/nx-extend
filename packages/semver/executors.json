@@ -1,0 +1,9 @@
+{
+  "executors": {
+    "version": {
+      "implementation": "./src/executors/version/version.impl",
+      "schema": "./src/executors/version/schema.json",
+      "description": "Version Nx projects from conventional commits."
+    }
+  }
+}

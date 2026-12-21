@@ -1,0 +1,37 @@
+{
+  "name": "npm",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/npm/src",
+  "projectType": "library",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": [
+        "{options.outputPath}"
+      ],
+      "options": {
+        "outputPath": "dist/packages/npm",
+        "tsConfig": "packages/npm/tsconfig.lib.json",
+        "packageJson": "packages/npm/package.json",
+        "main": "packages/npm/src/index.ts",
+        "updateBuildableProjectDepsInPackageJson": true,
+        "assets": [
+          "LICENSE",
+          "packages/npm/*.md",
+          "packages/npm/executors.json",
+          "packages/npm/src/executors/**/*.json"
+        ]
+      }
+    },
+    "version": {
+      "executor": "@jscutlery/semver:version"
+    },
+    "publish": {
+      "executor": "@nx-extend/npm:publish",
+      "options": {
+        "packageRoot": "dist/packages/npm",
+        "access": "public"
+      }
+    }
+  }
+}

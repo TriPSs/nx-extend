@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "version": 2,
+  "outputCapture": "direct-nodejs",
+  "title": "Release a semantic version",
+  "type": "object",
+  "properties": {
+    "dryRun": {
+      "type": "boolean",
+      "default": false,
+      "description": "Preview the version and changelog without writing files or running post targets."
+    },
+    "releaseAs": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Override the calculated bump with major, minor, patch, or an exact semantic version."
+    },
+    "preid": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*$",
+      "description": "Prerelease identifier, such as alpha or beta."
+    },
+    "tagPrefix": {
+      "type": "string",
+      "description": "Git tag prefix. Supports {projectName}. Defaults to {projectName}@ for independent releases and v for synchronized releases."
+    },
+    "trackDeps": {
+      "type": "boolean",
+      "default": false,
+      "description": "Include newer versions of workspace dependencies and bump patch when only dependencies changed."
+    },
+    "syncVersions": {
+      "type": "boolean",
+      "default": false,
+      "description": "Version all workspace manifests together and create a shared tag and root changelog."
+    },
+    "skipCommit": {
+      "type": "boolean",
+      "default": false,
+      "description": "Stage the release files and tag the existing HEAD."
+    },
+    "skipProjectChangelog": {
+      "type": "boolean",
+      "default": false,
+      "description": "Skip project changelog files while generating release notes for post targets."
+    },
+    "commitMessageFormat": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Release commit message template. Supports {projectName} and {version}."
+    },
+    "push": {
+      "type": "boolean",
+      "default": false,
+      "description": "Push the release tag and, when created, the release commit before running post targets."
+    },
+    "remote": {
+      "type": "string",
+      "minLength": 1,
+      "default": "origin",
+      "description": "Git remote for pushing the release."
+    },
+    "postTargets": {
+      "type": "array",
+      "default": [],
+      "description": "Nx targets to run in order after the release is tagged.",
+      "items": {
+        "oneOf": [
+          { "type": "string", "minLength": 1 },
+          {
+            "type": "object",
+            "properties": {
+              "target": { "type": "string", "minLength": 1 },
+              "options": { "type": "object" }
+            },
+            "required": ["target"],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

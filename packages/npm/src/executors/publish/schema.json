@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "version": 2,
+  "outputCapture": "direct-nodejs",
+  "title": "Publish an npm package",
+  "type": "object",
+  "properties": {
+    "packageRoot": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Workspace-relative directory containing the package.json to publish."
+    },
+    "buildTarget": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Target whose output directory contains the package. Defaults to the project's build target when present."
+    },
+    "access": {
+      "type": "string",
+      "enum": ["public", "restricted"],
+      "description": "Registry access to set for the package."
+    },
+    "tag": {
+      "type": "string",
+      "minLength": 1,
+      "description": "npm distribution tag, such as next or latest."
+    },
+    "registry": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Override the registry configured for npm."
+    },
+    "provenance": {
+      "type": "boolean",
+      "description": "Generate provenance in a supported CI environment."
+    },
+    "dryRun": {
+      "type": "boolean",
+      "description": "Preview the publication with npm publish --dry-run."
+    },
+    "skipExistingVersion": {
+      "type": "boolean",
+      "description": "Skip publishing when the registry already has this exact package version."
+    }
+  },
+  "additionalProperties": false
+}

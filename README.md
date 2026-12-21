@@ -34,6 +34,8 @@ The plugins in this branch target Nx 23. Some generators create a project, other
 | [Translations](./packages/translations/README.md) | Extract FormatJS messages and sync localized catalogs. |
 | [E2E runner](./packages/e2e-runner/README.md) | Start apps and APIs, wait for health checks and run tests. |
 | [Changelog notifications](./packages/changelog-notify/README.md) | Send release notes to chat from a version target. |
+| [Semver](./packages/semver/README.md) | Version packages and generate changelogs from Conventional Commits. |
+| [npm](./packages/npm/README.md) | Publish package build artifacts to an npm registry. |
 
 ### Deployment and infrastructure
 
