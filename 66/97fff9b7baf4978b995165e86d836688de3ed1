@@ -1,0 +1,82 @@
+.github/workflows/release.yml
+  s_1a8c8d0c185fe7::t_ff1f69de4a7c00 53-56
+packages/e2e-runner/project.json
+  s_1a8c8d0c185fe7::t_ff1f69de4a7c00 49,52,54-55
+nx.json
+  s_1a8c8d0c185fe7::t_ff1f69de4a7c00 46,50-55
+packages/pulumi/project.json
+  s_1a8c8d0c185fe7::t_ff1f69de4a7c00 39,42,44-45
+packages/changelog-notify/README.md
+  s_1a8c8d0c185fe7::t_ff1f69de4a7c00 5,28
+  s_1a8c8d0c185fe7::t_cfb109fde2a534 10
+packages/vercel/project.json
+  s_1a8c8d0c185fe7::t_ff1f69de4a7c00 39,42,44-45
+packages/gcp-storage/project.json
+  s_1a8c8d0c185fe7::t_ff1f69de4a7c00 39,42,44-45
+packages/strapi/project.json
+  s_1a8c8d0c185fe7::t_ff1f69de4a7c00 39,42,44-45
+packages/webpack/project.json
+  s_1a8c8d0c185fe7::t_ff1f69de4a7c00 25,28,30-31
+packages/core/project.json
+  s_1a8c8d0c185fe7::t_ff1f69de4a7c00 39,42,44-45
+packages/shadcn-ui/project.json
+  s_1a8c8d0c185fe7::t_ff1f69de4a7c00 39,42,44-45
+packages/gcp-cache/project.json
+  s_1a8c8d0c185fe7::t_ff1f69de4a7c00 19,22,24-25
+packages/terraform/project.json
+  s_1a8c8d0c185fe7::t_ff1f69de4a7c00 39,42,44-45
+packages/gcp-secrets/project.json
+  s_1a8c8d0c185fe7::t_ff1f69de4a7c00 39,42,44-45
+packages/translations/project.json
+  s_1a8c8d0c185fe7::t_ff1f69de4a7c00 39,42,44-45
+packages/react-email/project.json
+  s_1a8c8d0c185fe7::t_ff1f69de4a7c00 39,42,44-45
+packages/changelog-notify/project.json
+  s_1a8c8d0c185fe7::t_ff1f69de4a7c00 39,42,44-45
+packages/gcp-cloud-run/project.json
+  s_1a8c8d0c185fe7::t_ff1f69de4a7c00 39,42,44-45
+packages/gcp-functions/project.json
+  s_1a8c8d0c185fe7::t_ff1f69de4a7c00 51,54,56-57
+packages/docusaurus/project.json
+  s_1a8c8d0c185fe7::t_ff1f69de4a7c00 39,42,44-45
+packages/firebase-hosting/project.json
+  s_1a8c8d0c185fe7::t_ff1f69de4a7c00 44,47,49-50
+packages/npm/project.json
+  s_1c6f9160c52cee::t_dbe4a72b2619e8 27
+packages/semver/project.json
+  s_7088b9dcbb7f46::t_5a1447f5ce1e5d 28
+yarn.lock
+  s_1a8c8d0c185fe7::t_ce94d70a749f44 317,6878,7805,8746,10682,11465,12128,12755,16382,19036,19427,20872
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6697fff9b7baf4978b995165e86d836688de3ed1",
+  "prompts": {},
+  "sessions": {
+    "s_1a8c8d0c185fe7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2996c-5e44-7e32-a80c-a767bd782bfe",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    },
+    "s_1c6f9160c52cee": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a298e2-3ce9-7292-b7ef-ee191bb0a48c",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    },
+    "s_7088b9dcbb7f46": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a299b6-4530-7b02-a88a-78f134733733",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
