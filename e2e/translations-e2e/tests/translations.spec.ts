@@ -9,12 +9,15 @@ describe('translations e2e', () => {
     '@nx-extend/translations:dist/packages/translations'
   ]))
 
-  const appName = 'translations'
+  const appRoot = 'translations'
+  const appManifest = `${appRoot}/package.json`
+
   it('should be able to add', async () => {
-    await runNxCommandAsync(`generate @nx/react:app ${appName} --no-interactive --e2eTestRunner=none`)
+    await runNxCommandAsync(`generate @nx/react:app ${appRoot} --no-interactive --e2eTestRunner=none`)
+    const { name: appName } = readJson(appManifest)
     await runNxCommandAsync(`generate @nx-extend/translations:add ${appName}`)
 
-    expect(readJson(`${appName}/project.json`).targets).toEqual(
+    expect(readJson(appManifest).nx.targets).toEqual(
       expect.objectContaining({
         'extract-translations': {
           executor: '@nx-extend/translations:extract',
@@ -35,7 +38,7 @@ describe('translations e2e', () => {
       })
     )
 
-    expect(readJson(`${appName}/.translationsrc.json`)).toEqual({
+    expect(readJson(`${appRoot}/.translationsrc.json`)).toEqual({
       extends: '../.translationsrc.json',
       projectName: appName
     })
@@ -52,8 +55,9 @@ describe('translations e2e', () => {
   })
 
   it('should be able to extract translations', async () => {
+    const { name: appName } = readJson(appManifest)
     updateFile(
-      `${appName}/src/app/app.tsx`,
+      `${appRoot}/src/app/app.tsx`,
       `
     import { FormattedMessage, useIntl } from 'react-intl'
 
@@ -83,7 +87,7 @@ describe('translations e2e', () => {
       }
     })
 
-    expect(readJson(`${appName}/src/translations/en.json`)).toEqual({
+    expect(readJson(`${appRoot}/src/translations/en.json`)).toEqual({
       'message-id': 'Message',
       'message-id-2': 'Message 2'
     })

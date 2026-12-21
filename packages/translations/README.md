@@ -18,6 +18,8 @@ The generator writes `.translationsrc.json` in the project and creates a shared 
 
 Extraction includes connected libraries by default. Pass `--withLibs=false` to scan just the app. Use `libPrefix` to include a group of dependencies or `libsBlacklist` to exclude named libraries.
 
+The default glob scans JS, JSX, TS, and TSX files and skips files such as `app.test.tsx`. Set `pattern` in the extraction target options to supply a custom glob.
+
 ## Share configuration
 
 Put common settings in the workspace `.translationsrc.json`. For example, use the following to keep English and Dutch files locally.

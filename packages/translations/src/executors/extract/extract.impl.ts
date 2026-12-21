@@ -72,13 +72,17 @@ export async function extractExecutor(
     context.root
   )
 
+  const useDefaultPattern = options.pattern === undefined || options.pattern === '/**/!(*.test).{js,jsx,ts,tsx}'
+  const pattern = useDefaultPattern ? '**/*.{js,jsx,ts,tsx}' : options.pattern
+
   return execCommand(buildCommand([
     'npx formatjs extract',
-    `'${join(templatedSourceDirectory, options.pattern)}'`,
+    `'${join(templatedSourceDirectory, pattern)}'`,
+    useDefaultPattern && `--ignore='${join(templatedSourceDirectory, '**/*.test.{js,jsx,ts,tsx}')}'`,
     `--out-file='${templatedOutputDirectory}/${defaultLanguage}.json'`,
     '--id-interpolation-pattern=\'[sha512:contenthash:base64:6]\'',
     '--format=simple'
-  ]))
+  ]), { cwd: context.root })
 }
 
 export const getConnectedLibs = (

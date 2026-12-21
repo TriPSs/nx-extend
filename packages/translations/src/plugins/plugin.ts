@@ -44,7 +44,7 @@ function createTargets(
     return {}
   }
 
-  const config = getConfigFileInRoot(projectRoot)
+  const config = getConfigFileInRoot(projectRoot, context.workspaceRoot)
   const normalizedOptions = normalizeOptions(options)
 
   return {

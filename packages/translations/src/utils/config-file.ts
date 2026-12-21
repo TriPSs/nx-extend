@@ -65,17 +65,19 @@ export interface BaseConfigFile {
 export const getConfigFile = <Config extends BaseConfigFile>(
   context: ExecutorContext
 ): Config => {
-  return getConfigFileInRoot(getProjectRoot(context))
+  return getConfigFileInRoot(getProjectRoot(context), context.root)
 }
 
 export const getConfigFileInRoot = <Config extends BaseConfigFile>(
-  projectRoot: string
+  projectRoot: string,
+  workspaceRoot: string
 ): Config => {
-  let configFile = readJsonFile<Config>(resolve(projectRoot, '.translationsrc.json'))
+  const projectDirectory = resolve(workspaceRoot, projectRoot)
+  let configFile = readJsonFile<Config>(resolve(projectDirectory, '.translationsrc.json'))
 
   if (configFile.extends) {
     configFile = Object.assign(
-      readJsonFile(resolve(projectRoot, configFile.extends)),
+      readJsonFile(resolve(projectDirectory, configFile.extends)),
       configFile
     )
   }
@@ -89,7 +91,7 @@ export const getConfigFileInRoot = <Config extends BaseConfigFile>(
 }
 
 export const updateConfigFile = (context: ExecutorContext, update: object): void => {
-  const fileLocation = resolve(getProjectRoot(context), '.translationsrc.json')
+  const fileLocation = resolve(context.root, getProjectRoot(context), '.translationsrc.json')
 
   writeJsonFile(fileLocation, Object.assign(readJsonFile(fileLocation), update))
 }
