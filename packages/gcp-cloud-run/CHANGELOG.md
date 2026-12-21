@@ -1,4 +1,16 @@
- 
+# Changelog
+
+## 15.2.0 (2026-12-21)
+
+### Features
+
+* **gcp-cloud-run:** Add a Webpack build executor 20e3823
+* **gcp-cloud-run:** Add the deploy-job executor 1e56697
+
+### Dependency updates
+
+- @nx-extend/core 11.1.1 → 11.2.0
+
 ## [15.1.1](https://github.com/TriPSs/nx-extend/compare/gcp-cloud-run@15.1.0...gcp-cloud-run@15.1.1) (2026-12-17)
 
 ### Dependency Updates
