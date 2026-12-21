@@ -1,4 +1,12 @@
- 
+# Changelog
+
+## 11.2.0 (2026-12-21)
+
+### Features
+
+* **core:** Add CLI flag helpers and declared output resolution 1e1b375
+* **core:** Support package manager roots and npx options 0f77719
+
 ## [11.1.1](https://github.com/TriPSs/nx-extend/compare/core@11.1.0...core@11.1.1) (2026-12-17)
 
 ## [11.1.0](https://github.com/TriPSs/nx-extend/compare/core@11.0.1...core@11.1.0) (2026-11-04)
