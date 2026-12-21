@@ -30,6 +30,7 @@ The plugins in this branch target Nx 23. Some generators create a project, other
 | [React Email](./packages/react-email/README.md) | Preview React templates and export HTML or plain text. |
 | [shadcn/ui](./packages/shadcn-ui/README.md) | Share components and Tailwind styles across React apps. |
 | [Strapi](./packages/strapi/README.md) | Scaffold a CMS, develop the admin panel and package the server. |
+| [Webpack](./packages/webpack/README.md) | Bundle an Nx project with a standalone build target. |
 | [Translations](./packages/translations/README.md) | Extract FormatJS messages and sync localized catalogs. |
 | [E2E runner](./packages/e2e-runner/README.md) | Start apps and APIs, wait for health checks and run tests. |
 | [Changelog notifications](./packages/changelog-notify/README.md) | Send release notes to chat from a version target. |

@@ -13,7 +13,12 @@
         "packageJson": "packages/webpack/package.json",
         "main": "packages/webpack/src/index.ts",
         "updateBuildableProjectDepsInPackageJson": true,
-        "assets": ["LICENSE", "packages/webpack/*.md"]
+        "assets": [
+          "LICENSE",
+          "packages/webpack/*.md",
+          "packages/webpack/executors.json",
+          "packages/webpack/src/executors/**/*.json"
+        ]
       }
     },
     "version": {

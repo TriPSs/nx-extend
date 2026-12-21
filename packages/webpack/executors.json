@@ -1,0 +1,9 @@
+{
+  "executors": {
+    "build": {
+      "implementation": "./src/executors/build/build.impl",
+      "schema": "./src/executors/build/schema.json",
+      "description": "Build an Nx project with Webpack."
+    }
+  }
+}

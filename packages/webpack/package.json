@@ -1,7 +1,7 @@
 {
   "name": "@nx-extend/webpack",
   "version": "0.1.0",
-  "description": "Webpack build utilities for Nx executors",
+  "description": "Webpack builds for Nx projects",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -9,6 +9,7 @@
     "directory": "packages/webpack"
   },
   "main": "src/index.js",
+  "executors": "./executors.json",
   "dependencies": {
     "webpack-merge": "^6.0.1"
   },

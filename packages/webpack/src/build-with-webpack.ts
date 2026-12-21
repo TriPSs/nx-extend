@@ -42,6 +42,8 @@ export async function* buildWithWebpack(
 
   let config: Configuration = {
     context: resolve(context.root, project.root),
+    // NxAppWebpackPlugin supplies the entries after Webpack normalizes the config.
+    entry: {},
     output: { path: outputPath },
     watch: rawOptions.watch,
     watchOptions: { poll: rawOptions.poll },
