@@ -1,6 +1,6 @@
 {
   "name": "@nx-extend/npm",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Publish npm packages from Nx",
   "license": "MIT",
   "repository": {
