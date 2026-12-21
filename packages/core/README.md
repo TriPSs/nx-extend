@@ -23,8 +23,11 @@ With `appsDir` set to `apps`, this yields `projectName` equal to `services-api`,
 | Helper | Use |
 | --- | --- |
 | `buildCommand` | Join command fragments and omit disabled flags. |
+| `flag` | Format `--name=value`, skipping missing values and empty strings. Enable `allowEmpty` to send `--name=`. |
+| `booleanFlag` | Format `--name` for `true`. Pass `{ negatable: true }` to emit `--no-name` for `false`. |
+| `commandArgs` | Collect string arguments and skip `false` and `undefined`. |
 | `execCommand` | Run a command and inspect its result. |
-| `execPackageManagerCommand` | Invoke a CLI with the workspace package manager. |
-| `getOutputDirectoryFromBuildTarget` | Read `outputPath`, following nested `buildTarget` references. |
+| `execPackageManagerCommand` | Invoke a CLI with the workspace package manager. Set `packageManagerRoot` to detect the manager from a specific directory and `npxOptions` to supply flags to `npx`. |
+| `getOutputDirectoryFromBuildTarget` | Read `outputPath`, following nested `buildTarget` references. Enable `useDeclaredOutputs` to also accept a single declared output. |
 
 See the [utility exports](https://github.com/TriPSs/nx-extend/blob/master/packages/core/src/utils/index.ts) for the full list.

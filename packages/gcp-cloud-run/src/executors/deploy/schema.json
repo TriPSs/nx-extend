@@ -3,8 +3,8 @@
   "outputCapture": "direct-nodejs",
   "$schema": "https://json-schema.org/schema",
   "type": "object",
-  "title": "Deploy executor",
-  "description": "Deploy",
+  "title": "Deploy a Cloud Run service",
+  "description": "Deploy or update a Cloud Run service",
   "properties": {
     "region": {
       "type": "string",
@@ -13,6 +13,10 @@
     "project": {
       "type": "string",
       "description": "Project id to deploy to"
+    },
+    "allowUnauthenticated": {
+      "type": "boolean",
+      "description": "Whether to allow unauthenticated requests. Defaults to true."
     },
     "concurrency": {
       "type": "number",
@@ -59,9 +63,262 @@
       "type": "string",
       "description": "Should be in format 'VOLUME_NAME,type=VOLUME_TYPE,<specific type options>'"
     },
+    "name": {
+      "type": "string",
+      "description": "Service name. Defaults to the Nx project name."
+    },
+    "buildTarget": {
+      "type": "string",
+      "description": "Nx target whose output directory is used for deployment."
+    },
+    "dockerFile": {
+      "type": "string",
+      "description": "Workspace-relative Dockerfile to copy into the build output."
+    },
+    "serviceAccount": {
+      "type": "string",
+      "description": "Service account for the deployed service."
+    },
+    "cloudSqlInstance": {
+      "type": "string",
+      "description": "Cloud SQL instance connection name."
+    },
+    "tagWithVersion": {
+      "type": "boolean",
+      "description": "Tag the revision using the project package version."
+    },
+    "revisionSuffix": {
+      "type": "string",
+      "description": "Suffix to append to the revision name."
+    },
+    "noTraffic": {
+      "type": "boolean",
+      "description": "Deploy the revision without routing traffic to it."
+    },
+    "cpuBoost": {
+      "type": "boolean",
+      "description": "Enable or disable startup CPU boost."
+    },
+    "container": {
+      "type": "string",
+      "description": "Container name. Required for the primary container and each sidecar when using sidecars."
+    },
+    "image": {
+      "type": "string",
+      "description": "Container image to deploy."
+    },
+    "source": {
+      "type": "string",
+      "description": "Build source. Relative paths start from the build output directory."
+    },
+    "args": {
+      "type": "string",
+      "description": "Comma-separated arguments to pass to the container."
+    },
+    "command": {
+      "type": "string",
+      "description": "Entrypoint command to run in the container."
+    },
+    "cpu": {
+      "description": "CPU limit in Kubernetes CPU units.",
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        }
+      ]
+    },
+    "dependsOn": {
+      "description": "Containers to start before this one.",
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "memory": {
+      "type": "string",
+      "description": "Container memory limit. Defaults to 128Mi."
+    },
+    "port": {
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string",
+          "enum": [
+            "default"
+          ]
+        }
+      ],
+      "description": "Port to receive requests on."
+    },
+    "http2": {
+      "type": "boolean",
+      "description": "Enable or disable HTTP/2."
+    },
+    "clearEnvVars": {
+      "type": "boolean",
+      "description": "Clear environment variables for this container."
+    },
+    "envVarsFile": {
+      "type": "string",
+      "description": "Path to a file defining environment variables."
+    },
+    "envVars": {
+      "type": "object",
+      "description": "Environment variables as key-value pairs."
+    },
+    "secrets": {
+      "$ref": "#/definitions/secrets"
+    },
+    "labels": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "List of KEY=VALUE labels."
+    },
     "volumeMount": {
       "type": "string",
       "description": "Should be in format 'VOLUME_NAME,mount-path=MOUNT_PATH'"
+    },
+    "sidecars": {
+      "type": "array",
+      "description": "Additional containers to deploy alongside the primary container.",
+      "items": {
+        "type": "object",
+        "required": [
+          "container"
+        ],
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container name. Required for the primary container and each sidecar when using sidecars."
+          },
+          "image": {
+            "type": "string",
+            "description": "Container image to deploy."
+          },
+          "source": {
+            "type": "string",
+            "description": "Build source. Relative paths start from the build output directory."
+          },
+          "args": {
+            "type": "string",
+            "description": "Comma-separated arguments to pass to the container."
+          },
+          "command": {
+            "type": "string",
+            "description": "Entrypoint command to run in the container."
+          },
+          "cpu": {
+            "description": "CPU limit in Kubernetes CPU units.",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "dependsOn": {
+            "description": "Containers to start before this one.",
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "memory": {
+            "type": "string",
+            "description": "Container memory limit. Defaults to 128Mi."
+          },
+          "port": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "default"
+                ]
+              }
+            ],
+            "description": "Port to receive requests on."
+          },
+          "http2": {
+            "type": "boolean",
+            "description": "Enable or disable HTTP/2."
+          },
+          "clearEnvVars": {
+            "type": "boolean",
+            "description": "Clear environment variables for this container."
+          },
+          "envVarsFile": {
+            "type": "string",
+            "description": "Path to a file defining environment variables."
+          },
+          "envVars": {
+            "type": "object",
+            "description": "Environment variables as key-value pairs."
+          },
+          "secrets": {
+            "$ref": "#/definitions/secrets"
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "List of KEY=VALUE labels."
+          },
+          "volumeMount": {
+            "type": "string",
+            "description": "Should be in format 'VOLUME_NAME,mount-path=MOUNT_PATH'"
+          }
+        }
+      }
+    },
+    "dryRun": {
+      "type": "boolean",
+      "description": "Print the gcloud command without deploying."
+    }
+  },
+  "definitions": {
+    "secrets": {
+      "description": "Secret Manager references as a map, an array of KEY=SECRET:VERSION entries, or JSON.",
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "object"
+        },
+        {
+          "type": "string"
+        }
+      ]
     }
   }
 }

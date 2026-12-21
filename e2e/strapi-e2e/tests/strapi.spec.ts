@@ -22,8 +22,7 @@ describe('(e2e) strapi', () => {
     )).not.toThrow()
 
     const packageJson = readJsonFile(join(tmpProjPath(), appName, 'package.json'))
-    const pluginPackageJson = readJsonFile(join(__dirname, '../../../packages/strapi/package.json'))
-    expect(packageJson.dependencies['@strapi/strapi']).toBe(pluginPackageJson.dependencies['create-strapi'])
+    expect(packageJson.dependencies['@strapi/strapi']).toBe('5.66.0')
 
     // The generator deliberately skips installs; install the generated application
     // separately so the build exercises the project's local Strapi 5 CLI.

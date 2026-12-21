@@ -1,0 +1,35 @@
+{
+  "name": "webpack",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/webpack/src",
+  "projectType": "library",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/packages/webpack",
+        "tsConfig": "packages/webpack/tsconfig.lib.json",
+        "packageJson": "packages/webpack/package.json",
+        "main": "packages/webpack/src/index.ts",
+        "updateBuildableProjectDepsInPackageJson": true,
+        "assets": [
+          "LICENSE",
+          "packages/webpack/*.md",
+          "packages/webpack/executors.json",
+          "packages/webpack/src/executors/**/*.json"
+        ]
+      }
+    },
+    "version": {
+      "executor": "@nx-extend/semver:version"
+    },
+    "publish": {
+      "executor": "@nx-extend/npm:publish",
+      "options": {
+        "packageRoot": "dist/packages/webpack",
+        "access": "public"
+      }
+    }
+  }
+}

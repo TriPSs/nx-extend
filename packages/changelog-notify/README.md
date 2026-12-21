@@ -2,12 +2,12 @@
 
 # @nx-extend/changelog-notify
 
-Send release notes to Slack or Google Chat after [@jscutlery/semver](https://github.com/jscutlery/semver) versions an Nx project.
+Send release notes to Slack or Google Chat after [@nx-extend/semver](../semver/README.md) versions an Nx project.
 
 ## Choose a destination
 
 ```sh
-npm install -D @nx-extend/changelog-notify
+npm install -D @nx-extend/changelog-notify @nx-extend/semver
 ```
 
 Create an incoming webhook for the destination and provide its URL through the corresponding environment variable in your release job.
@@ -25,7 +25,7 @@ For an existing project called `api`, merge these targets into `project.json`. K
 {
   "targets": {
     "version": {
-      "executor": "@jscutlery/semver:version",
+      "executor": "@nx-extend/semver:version",
       "configurations": {
         "production": {
           "postTargets": ["api:notify"]

@@ -1,8 +1,8 @@
 import { ExecutorContext, logger } from '@nx/devkit'
-import { buildCommand, execCommand } from '@nx-extend/core'
+import { booleanFlag, buildCommand, execCommand, flag } from '@nx-extend/core'
 import { join } from 'path'
 
-import { Gen, ValidMemory } from '../../types'
+import { ValidMemory } from '../../types'
 import { getValidSecrets } from '../../utils/get-valid-secrets'
 import { validateResources } from '../../utils/validate-resources'
 
@@ -17,20 +17,19 @@ export interface DeployExecutorSchema {
   envVars?: Record<string, string>
   allowUnauthenticated?: boolean
   maxInstances?: number
-  trigger?: 'http' | 'topic' | 'recourse' | 'bucket'
+  trigger?: 'http' | 'topic' | 'resource' | 'event' | 'bucket'
   triggerValue?: string
   triggerEvent?: string
   triggerLocation?: string
   ingressSettings?: 'all' | 'internal-only' | 'internal-and-gclb'
   egressSettings?: 'all' | 'private-ranges-only'
   vpcConnector?: string
-  securityLevel?: 'secure-optional' | 'secure-always'
   project?: string
   retry?: boolean
   secrets?: string[] | Record<string, string>
 
-  // Gen 2 options
-  gen?: Gen
+  /** Accepted for compatibility with existing generation 2 configurations. */
+  gen?: 2
   concurrency?: number
   timeout?: number
   cloudSqlInstance?: string
@@ -44,29 +43,31 @@ export async function deployExecutor(
   options: DeployExecutorSchema,
   context: ExecutorContext
 ): Promise<{ success: boolean }> {
+  if (options.gen !== undefined && options.gen !== 2) {
+    throw new Error('Cloud Functions deploy requires generation 2. Upgrade the function before deploying.')
+  }
+
   const {
     functionName,
     region,
     trigger = 'http',
-    triggerValue = null,
-    triggerEvent = null,
-    triggerLocation = null,
-    envVarsFile = null,
+    triggerValue,
+    triggerEvent,
+    triggerLocation,
+    envVarsFile,
     envVars,
     maxInstances = 10,
-    project = null,
+    project,
     memory = '128MB',
-    serviceAccount = null,
-    entryPoint = null,
+    serviceAccount,
+    entryPoint,
     retry = false,
-    egressSettings = null,
-    vpcConnector = null,
-    securityLevel = null,
+    egressSettings,
+    vpcConnector,
     secrets = [],
-    gen = 2,
     concurrency = 1,
-    cloudSqlInstance = null,
-    timeout = null,
+    cloudSqlInstance,
+    timeout,
     cpu = 1
   } = options
 
@@ -78,26 +79,18 @@ export async function deployExecutor(
 
   // Options with default values based of trigger type
   const {
-    ingressSettings = trigger === 'http' ? null : 'internal-only',
+    ingressSettings = trigger === 'http' ? undefined : 'internal-only',
 
-    allowUnauthenticated = trigger === 'http'
+    allowUnauthenticated = trigger === 'http' ? true : undefined
   } = options
 
-  validateResources({ cpu, memory, gen })
+  validateResources({ cpu, memory })
 
-  let correctMemory = memory as string
-  let correctCPU = cpu as number
-
-  if (gen === 2) {
-    // Use the correct memory for the right gen
-    if (memory.endsWith('MB')) {
-      correctMemory = memory.replace('MB', 'Mi')
-    }
-
-    if (concurrency > 1 && correctCPU < 1) {
-      logger.warn('Setting "cpu" to "1" because concurrency is higher the 1')
-      correctCPU = 1
-    }
+  const memoryMiB = memory.replace(/MB$/, 'Mi')
+  let deploymentCpu = cpu
+  if (concurrency > 1 && cpu < 1) {
+    logger.warn('Setting "cpu" to "1" because concurrency is greater than 1')
+    deploymentCpu = 1
   }
 
   if (triggerValue && trigger === 'http') {
@@ -115,49 +108,44 @@ export async function deployExecutor(
   }, [])
 
   let { success } = execCommand(buildCommand([
-    `gcloud functions deploy`,
+    'gcloud functions deploy',
     functionName,
-    gen === 2 && '--gen2',
-    `--trigger-${trigger}${triggerValue ? `=${triggerValue}` : ''}`,
-    triggerEvent && `--trigger-event=${triggerEvent}`,
-    triggerLocation && `--trigger-location=${triggerLocation}`,
-    `--runtime=${runtime}`,
-    `--memory=${correctMemory}`,
-    `--region=${region}`,
-    concurrency > 0 && `--concurrency=${concurrency}`,
-    correctCPU && `--cpu=${correctCPU}`,
+    '--gen2',
+    triggerValue ? flag(`trigger-${trigger}`, triggerValue) : `--trigger-${trigger}`,
+    flag('trigger-event', triggerEvent),
+    flag('trigger-location', triggerLocation),
+    flag('runtime', runtime),
+    flag('memory', memoryMiB),
+    flag('region', region),
+    concurrency > 0 && flag('concurrency', concurrency),
+    flag('cpu', deploymentCpu),
 
-    entryPoint && `--entry-point=${entryPoint}`,
-    envVarsFile && `--env-vars-file=${envVarsFile}`,
-    setEnvVars.length > 0 && `--set-env-vars=${setEnvVars.join(',')}`,
-    retry && `--retry`,
-    ingressSettings && `--ingress-settings=${ingressSettings}`,
-    egressSettings && `--egress-settings=${egressSettings}`,
-    vpcConnector && `--vpc-connector=${vpcConnector}`,
-    securityLevel && `--security-level=${securityLevel}`,
-    timeout && `--timeout=${timeout}`,
+    flag('entry-point', entryPoint),
+    flag('env-vars-file', envVarsFile),
+    flag('set-env-vars', setEnvVars.join(',')),
+    booleanFlag('retry', retry),
+    flag('ingress-settings', ingressSettings),
+    flag('egress-settings', egressSettings),
+    flag('vpc-connector', vpcConnector),
+    timeout !== 0 && flag('timeout', timeout),
 
-    `--source=${join(
+    flag('source', join(
       context.root,
       targets?.build?.options?.outputPath.toString()
-    )}`,
-    `--max-instances=${maxInstances}`,
+    )),
+    flag('max-instances', maxInstances),
 
-    allowUnauthenticated && '--allow-unauthenticated',
-    serviceAccount && `--service-account=${serviceAccount}`,
+    booleanFlag('allow-unauthenticated', allowUnauthenticated, { negatable: true }),
+    flag('service-account', serviceAccount),
 
-    validSecrets.length > 0 && `--set-secrets=${validSecrets.join(',')}`,
+    flag('set-secrets', validSecrets.join(',')),
 
-    project && `--project=${project}`,
+    flag('project', project),
 
     '--quiet'
   ]))
 
-  if (
-    success &&
-    gen === 2 &&
-    cloudSqlInstance
-  ) {
+  if (success && cloudSqlInstance) {
     logger.info('Updating service with more configurations')
 
     const serviceUpdateCommand = execCommand(
@@ -165,10 +153,10 @@ export async function deployExecutor(
         'gcloud run services update',
         functionName,
 
-        cloudSqlInstance && `--add-cloudsql-instances=${cloudSqlInstance}`,
+        flag('add-cloudsql-instances', cloudSqlInstance),
 
-        `--region=${region}`,
-        project && `--project=${project}`,
+        flag('region', region),
+        flag('project', project),
 
         '--quiet'
       ])

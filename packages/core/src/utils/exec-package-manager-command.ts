@@ -6,13 +6,30 @@ import {
 import { buildCommand } from './build-command'
 import { execCommand, Options } from './exec'
 
-export function getPackageManagerDlxCommand() {
-  return process.env.NX_EXTEND_COMMAND_USE_NPX ? 'npx' : nxGetPackageManagerCommand(detectPackageManager()).dlx
+export function getPackageManagerDlxCommand(packageManagerRoot?: string) {
+  return process.env.NX_EXTEND_COMMAND_USE_NPX
+    ? 'npx'
+    : nxGetPackageManagerCommand(detectPackageManager(packageManagerRoot), packageManagerRoot).dlx
 }
 
-export function execPackageManagerCommand(command: string, options?: Options) {
+interface PackageManagerCommandOptions extends Options {
+  packageManagerRoot?: string
+  npxOptions?: string
+}
+
+export function execPackageManagerCommand(
+  command: string,
+  {
+    packageManagerRoot,
+    npxOptions = '',
+    ...options
+  }: PackageManagerCommandOptions = {}
+) {
+  const dlx = getPackageManagerDlxCommand(packageManagerRoot)
+
   return execCommand(buildCommand([
-    getPackageManagerDlxCommand(),
+    dlx,
+    dlx === 'npx' && npxOptions,
     command
   ]), options)
 }

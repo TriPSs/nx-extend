@@ -8,5 +8,3 @@ export type ValidMemory =
   | '8192MB'
   | '16384MB'
   | '32768MB'
-
-export type Gen = 1 | 2

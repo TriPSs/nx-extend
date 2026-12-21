@@ -136,7 +136,7 @@
           "type": "string"
         }
       ],
-      "description": "Path to a function which takes a webpack config, context and returns the resulting webpack config"
+      "description": "Path to a basic Webpack configuration or a function that receives the configuration and the Nx build context."
     },
     "buildLibsFromSource": {
       "type": "boolean",
@@ -145,7 +145,17 @@
     },
     "generatePackageJson": {
       "type": "boolean",
-      "description": "Generates a package.json file with the project's node_module dependencies populated for installing in a container. If a package.json exists in the project's directory, it will be reused with dependencies populated.",
+      "description": "Write a deployment package.json for the compiled function.",
+      "default": true
+    },
+    "outputFileName": {
+      "type": "string",
+      "description": "The name of the compiled entry file.",
+      "default": "main.js"
+    },
+    "generateLockFile": {
+      "type": "boolean",
+      "description": "Generate a lockfile for the deployed function.",
       "default": false
     }
   },

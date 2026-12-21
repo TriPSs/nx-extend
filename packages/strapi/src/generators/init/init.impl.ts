@@ -4,20 +4,19 @@ import {
   Tree,
   workspaceRoot
 } from '@nx/devkit'
-import { NormalizedSchema, normalizeOptions } from '@nx-extend/core'
-import { execFile } from 'node:child_process'
-import { promisify } from 'node:util'
+import { buildCommand, execPackageManagerCommand, normalizeOptions } from '@nx-extend/core'
+import { mkdirSync } from 'node:fs'
+import { resolve } from 'node:path'
 
 import type { StrapiGeneratorSchema } from './schema'
 
-const run = promisify(execFile)
+function generateStrapi(projectRoot: string) {
+  const cwd = resolve(workspaceRoot, projectRoot)
+  mkdirSync(cwd, { recursive: true })
 
-async function generateStrapi(options: NormalizedSchema) {
-  const cli = require.resolve('create-strapi/bin/index.js')
-
-  await run(process.execPath, [
-    cli,
-    options.projectRoot,
+  const { success } = execPackageManagerCommand(buildCommand([
+    'create-strapi@5.66.0',
+    '.',
     '--quickstart',
     '--no-run',
     '--ts',
@@ -25,9 +24,15 @@ async function generateStrapi(options: NormalizedSchema) {
     '--skip-cloud',
     '--non-interactive',
     '--no-git-init'
-  ], {
-    cwd: workspaceRoot
+  ]), {
+    cwd,
+    packageManagerRoot: workspaceRoot,
+    npxOptions: '--yes --workspaces=false'
   })
+
+  if (!success) {
+    throw new Error('Failed to generate the Strapi application')
+  }
 }
 
 export default async function (host: Tree, options: StrapiGeneratorSchema) {
@@ -59,7 +64,7 @@ export default async function (host: Tree, options: StrapiGeneratorSchema) {
     tags: normalizedOptions.parsedTags
   })
 
-  await generateStrapi(normalizedOptions)
+  generateStrapi(normalizedOptions.projectRoot)
 
   await formatFiles(host)
 }

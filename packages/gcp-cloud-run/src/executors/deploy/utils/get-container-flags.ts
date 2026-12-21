@@ -1,3 +1,5 @@
+import { booleanFlag, commandArgs, flag } from '@nx-extend/core'
+
 import { getValidSecrets } from '../../../utils/get-valid-secrets'
 
 /**
@@ -9,8 +11,8 @@ export interface ContainerFlags {
   container?: string // Specifies a container by name. Flags following --container will apply to the specified container.
   args?: string // Comma-separated arguments passed to the command run by the container image.
   command?: string // Entrypoint for the container image.
-  cpu?: string // CPU limit in Kubernetes cpu units.
-  dependsOn?: string[] // List of container dependencies to add to the current container.
+  cpu?: string | number // CPU limit in Kubernetes cpu units.
+  dependsOn?: string | string[] // List of container dependencies to add to the current container.
   memory?: string // Memory limit.
   port?: number | 'default' // Container port to receive requests at.
   http2?: boolean // "useHttp2" -> Whether to use HTTP/2 for connections to the service.
@@ -45,33 +47,25 @@ export function getContainerFlags(options: ContainerFlags, containerRequired: bo
 
   const validSecrets = getValidSecrets(options.secrets)
 
-  return [
-    options.container && `--container=${options.container}`,
-    options.image && `--image=${options.image}`,
-    !options.image && `--source=${options.source || './'}`, // fallback to current (dist) directory
-    options.args && `--args=${options.args}`,
-    options.command && `--command=${options.command}`,
-    options.cpu && `--cpu=${options.cpu}`,
-    options.dependsOn && `--depends-on=${options.dependsOn}`,
+  return commandArgs(
+    flag('container', options.container),
+    flag('image', options.image),
+    !options.image && flag('source', options.source || './'),
+    flag('args', options.args),
+    flag('command', options.command),
+    options.cpu !== 0 && flag('cpu', options.cpu),
+    flag('depends-on', options.dependsOn?.toString(), { allowEmpty: Array.isArray(options.dependsOn) }),
 
-    `--memory=${options.memory || '128Mi'}`,
+    flag('memory', options.memory || '128Mi'),
 
-    options.port && `--port=${options.port}`,
-    options.http2 && '--use-http2',
-    typeof options.http2 === 'boolean' && !options.http2 && '--no-use-http2',
-    options.clearEnvVars && `--clear-env-vars=${options.clearEnvVars}`,
-    options.envVarsFile && `--env-vars-file=${options.envVarsFile}`,
-    setEnvVars && `--set-env-vars=${setEnvVars.join(',')}`,
-    // options.updateEnvVars && `--update-env-vars=${options.updateEnvVars}`,
-    // options.removeEnvVars && `--remove-env-vars=${options.removeEnvVars}`,
-    validSecrets.length > 0 && `--set-secrets=${validSecrets.join(',')}`,
-    // options.updateSecrets && `--update-secrets=${options.updateSecrets}`,
-    // options.removeSecrets && `--remove-secrets=${options.removeSecrets}`,
-    // options.clearSecrets && `--clear-secrets=${options.clearSecrets}`,
-    // options.clearLabels && `--clear-labels=${options.clearLabels}`,
-    // options.removeLabels && `--remove-labels=${options.removeLabels}`,
-    options.labels && `--clear-labels --labels=${options.labels.join(',')}`,
-    // options.updateLabels && `--update-labels=${options.updateLabels}`,
-    options.volumeMount && `--add-volume-mount=volume=${options.volumeMount}`
-  ]
+    options.port !== 0 && flag('port', options.port),
+    booleanFlag('use-http2', options.http2, { negatable: true }),
+    booleanFlag('clear-env-vars', options.clearEnvVars),
+    flag('env-vars-file', options.envVarsFile),
+    !options.clearEnvVars && !options.envVarsFile && flag('set-env-vars', setEnvVars.join(','), { allowEmpty: true }),
+    flag('set-secrets', validSecrets.join(',')),
+    booleanFlag('clear-labels', Boolean(options.labels)),
+    flag('labels', options.labels?.join(','), { allowEmpty: true }),
+    flag('add-volume-mount', options.volumeMount ? `volume=${options.volumeMount}` : undefined)
+  )
 }

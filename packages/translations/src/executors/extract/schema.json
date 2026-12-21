@@ -23,8 +23,7 @@
     },
     "pattern": {
       "type": "string",
-      "description": "Pattern to use in the directories",
-      "default": "/**/!(*.test).{js,jsx,ts,tsx}"
+      "description": "Override the source glob. By default, extraction scans JavaScript and TypeScript files and skips files with a .test suffix before the extension."
     },
     "defaultLanguage": {
       "type": "string",

@@ -12,11 +12,9 @@ import { getLockFileName } from 'nx/src/plugins/js/lock-file/lock-file'
 import { fileExists } from 'nx/src/utils/fileutils'
 import { join } from 'path'
 
-import type { WebpackExecutorOptions } from '@nx/webpack'
-
 export const generatePackageJson = (
   context: ExecutorContext,
-  options: WebpackExecutorOptions,
+  options: { outputPath: string; outputFileName?: string },
   outFile: string,
   omitOptionalDependencies = true,
   generateLockFile?: boolean
@@ -48,7 +46,7 @@ export const generatePackageJson = (
 
   // Get the package version from the root
   if (externalDependencies) {
-    const workspacePackages = readJsonFile(join(context.root, 'package.json'))
+    const { dependencies: workspaceDependencies = {} } = readJsonFile(join(context.root, 'package.json'))
     const dependenciesName = externalDependencies.map((x) =>
       x.match(re2)[0].replace(/"/gm, '')
     )
@@ -57,7 +55,7 @@ export const generatePackageJson = (
     dependenciesName.forEach((dep) => {
       let depName = dep
 
-      let packageIsDefined = depName in workspacePackages.dependencies
+      let packageIsDefined = depName in workspaceDependencies
 
       if (!packageIsDefined) {
         while (depName.includes('/')) {
@@ -68,7 +66,7 @@ export const generatePackageJson = (
           depName = depNameParts.join('/')
 
           // Check if it exists now
-          packageIsDefined = depName in workspacePackages.dependencies
+          packageIsDefined = depName in workspaceDependencies
 
           if (packageIsDefined) {
             // Break the loop if it exists
@@ -78,7 +76,7 @@ export const generatePackageJson = (
       }
 
       if (packageIsDefined) {
-        dependencies[depName] = workspacePackages.dependencies[depName]
+        dependencies[depName] = workspaceDependencies[depName]
       } else {
         logger.warn(`Could not add "${dep}", is it added to the package.json?`)
       }

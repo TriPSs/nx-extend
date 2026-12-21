@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "version": 2,
+  "outputCapture": "direct-nodejs",
+  "title": "Webpack build",
+  "description": "Bundle an Nx project using Webpack and NxAppWebpackPlugin.",
+  "type": "object",
+  "properties": {
+    "main": {
+      "type": "string",
+      "description": "Workspace-relative path to the application entry point."
+    },
+    "tsConfig": {
+      "type": "string",
+      "description": "Workspace-relative path to the TypeScript configuration."
+    },
+    "outputPath": {
+      "type": "string",
+      "description": "Workspace-relative output directory. Defaults to dist/<project-root>."
+    },
+    "outputFileName": {
+      "type": "string",
+      "description": "Name of the entry bundle. Defaults to main.js."
+    },
+    "target": {
+      "oneOf": [
+        { "type": "string" },
+        { "type": "array", "items": { "type": "string" } }
+      ],
+      "description": "Webpack target or targets. Defaults to node."
+    },
+    "compiler": {
+      "type": "string",
+      "enum": ["tsc", "swc", "babel"],
+      "description": "Compiler used to transpile source files. Defaults to tsc."
+    },
+    "webpackConfig": {
+      "oneOf": [
+        { "type": "string" },
+        { "type": "array", "items": { "type": "string" } }
+      ],
+      "description": "Workspace-relative configuration files to merge or apply in order."
+    },
+    "watch": {
+      "type": "boolean",
+      "description": "Rebuild when source files change."
+    },
+    "poll": {
+      "type": "number",
+      "description": "Polling interval for watch mode in milliseconds."
+    },
+    "sourceMap": {
+      "oneOf": [
+        { "type": "boolean" },
+        { "type": "string" }
+      ],
+      "description": "Enable source maps or set a Webpack devtool mode. Defaults to true."
+    },
+    "generatePackageJson": {
+      "type": "boolean",
+      "description": "Write a package.json and lockfile alongside the bundle."
+    }
+  },
+  "required": ["main", "tsConfig"],
+  "additionalProperties": true
+}

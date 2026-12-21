@@ -69,15 +69,12 @@ export default async function (
     sourceRoot: `${normalizedOptions.projectRoot}/src`,
     targets: {
       lint: {
-        executor: '@nx/eslint:lint',
-        options: {}
+        command: 'eslint .',
+        options: { cwd: normalizedOptions.projectRoot }
       },
       test: {
-        executor: '@nx/jest:jest',
-        options: {
-          jestConfig: `${normalizedOptions.projectRoot}/jest.config.ts`,
-          passWithNoTests: true
-        }
+        command: 'jest --config jest.config.ts --passWithNoTests',
+        options: { cwd: normalizedOptions.projectRoot }
       },
       build: {
         executor: '@nx-extend/gcp-functions:build',
@@ -120,7 +117,7 @@ export default async function (
       host,
       {},
       {
-        '@google-cloud/functions-framework': '^4.0.1'
+        '@google-cloud/functions-framework': '^5.0.2'
       }
     )
   )

@@ -1,5 +1,6 @@
 export * from './exec'
 export * from './build-command'
+export * from './flags'
 export * from './normalize-options'
 export * from './copy-file'
 export * from './is-ci'

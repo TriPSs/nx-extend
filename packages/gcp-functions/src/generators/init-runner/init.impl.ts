@@ -3,6 +3,7 @@ import {
   formatFiles,
   generateFiles,
   getWorkspaceLayout,
+  joinPathFragments,
   names,
   offsetFromRoot,
   Tree
@@ -27,7 +28,10 @@ function normalizeOptions(
     ? `${names(options.directory).fileName}/${name}`
     : name
   const projectName = projectDirectory.replace(new RegExp('/', 'g'), '-')
-  const projectRoot = `${getWorkspaceLayout(host).appsDir}/${projectDirectory}`
+  const projectRoot = joinPathFragments(
+    getWorkspaceLayout(host).appsDir,
+    projectDirectory
+  )
   const parsedTags = options.tags
     ? options.tags.split(',').map((s) => s.trim())
     : []
@@ -67,16 +71,16 @@ export default async function (
     sourceRoot: `${normalizedOptions.projectRoot}/src`,
     targets: {
       _build: {
-        executor: '@nx/webpack:webpack',
+        executor: '@nx-extend/gcp-functions:build',
         outputs: ['{options.outputPath}'],
         options: {
           outputPath: `dist/${normalizedOptions.projectRoot}`,
           main: `${normalizedOptions.projectRoot}/src/main.ts`,
           tsConfig: `${normalizedOptions.projectRoot}/tsconfig.app.json`,
-          webpackConfig: `${normalizedOptions.projectRoot}/webpack.config.js`,
           compiler: 'tsc',
           target: 'node',
-          namedChunks: true
+          namedChunks: true,
+          generatePackageJson: false
         }
       },
       serve: {

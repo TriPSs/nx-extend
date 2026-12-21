@@ -30,9 +30,12 @@ The plugins in this branch target Nx 23. Some generators create a project, other
 | [React Email](./packages/react-email/README.md) | Preview React templates and export HTML or plain text. |
 | [shadcn/ui](./packages/shadcn-ui/README.md) | Share components and Tailwind styles across React apps. |
 | [Strapi](./packages/strapi/README.md) | Scaffold a CMS, develop the admin panel and package the server. |
+| [Webpack](./packages/webpack/README.md) | Bundle an Nx project with a standalone build target. |
 | [Translations](./packages/translations/README.md) | Extract FormatJS messages and sync localized catalogs. |
 | [E2E runner](./packages/e2e-runner/README.md) | Start apps and APIs, wait for health checks and run tests. |
 | [Changelog notifications](./packages/changelog-notify/README.md) | Send release notes to chat from a version target. |
+| [Semver](./packages/semver/README.md) | Version packages and generate changelogs from Conventional Commits. |
+| [npm](./packages/npm/README.md) | Publish package build artifacts to an npm registry. |
 
 ### Deployment and infrastructure
 
@@ -82,7 +85,7 @@ yarn nx build strapi
 CI=true yarn nx e2e strapi-e2e --skip-nx-cache
 ```
 
-Plugins live in `packages/` and share [core utilities](./packages/core/README.md). Actions live in `actions/` and use Nx project names such as `actions-plan`. End-to-end suites in `e2e/` install dependencies in temporary workspaces.
+Plugins live in `packages/` and share [core utilities](./packages/core/README.md) and [Webpack build support](./packages/webpack/README.md). Actions live in `actions/` and use Nx project names such as `actions-plan`. End-to-end suites in `e2e/` install dependencies in temporary workspaces.
 
 [Browse issues](https://github.com/TriPSs/nx-extend/issues) or [report a problem](https://github.com/TriPSs/nx-extend/issues/new) with your Nx version, command and error output.
 

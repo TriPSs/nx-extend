@@ -14,7 +14,7 @@ npx nx generate @nx-extend/strapi:init cms
 npx nx show project cms
 ```
 
-The generator runs `create-strapi` with `--no-install` and `--no-run`. Install the application's dependencies in the directory shown as `root`. For example, if it is `apps/cms`, run the following from the workspace root.
+The `init` generator fetches a pinned version of `create-strapi` on demand using the workspace's package manager. It runs with `--no-install` and `--no-run`. Install the application's dependencies in the directory shown as `root`. For example, if it is `apps/cms`, run the following from the workspace root.
 
 ```sh
 (cd apps/cms && npm install)

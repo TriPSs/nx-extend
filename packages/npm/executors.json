@@ -1,0 +1,9 @@
+{
+  "executors": {
+    "publish": {
+      "implementation": "./src/executors/publish/publish.impl",
+      "schema": "./src/executors/publish/schema.json",
+      "description": "Publish a package directory to an npm registry."
+    }
+  }
+}
