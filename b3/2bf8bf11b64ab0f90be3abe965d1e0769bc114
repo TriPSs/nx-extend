@@ -1,0 +1,19 @@
+yarn.lock
+  s_1a8c8d0c185fe7::t_de9449ef7d7ed8 358,584,11810,12830,19284,21599
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b32bf8bf11b64ab0f90be3abe965d1e0769bc114",
+  "prompts": {},
+  "sessions": {
+    "s_1a8c8d0c185fe7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2996c-5e44-7e32-a80c-a767bd782bfe",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
