@@ -22,7 +22,7 @@
   "license": "MIT",
   "main": "src/index.js",
   "dependencies": {
-    "@formatjs/cli": "^6.23.4"
+    "@formatjs/cli": "^6.24.1"
   },
   "peerDependencies": {
     "@nx/devkit": "^23.0.0"

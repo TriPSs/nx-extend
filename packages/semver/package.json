@@ -18,7 +18,7 @@
     "semver": "^7.8.6"
   },
   "devDependencies": {
-    "@types/semver": "^7.5.6"
+    "@types/semver": "^7.8.0"
   },
   "peerDependencies": {
     "@nx/devkit": "^23.0.0 || ^24.0.0"
