@@ -1,4 +1,11 @@
- 
+# Changelog
+
+## 15.0.1 (2026-12-21)
+
+### Dependency updates
+
+- @nx-extend/core 11.1.1 → 11.2.0
+
 ## [15.0.0](https://github.com/TriPSs/nx-extend/compare/e2e-runner@14.1.0...e2e-runner@15.0.0) (2026-12-17)
 
 ### Dependency Updates
