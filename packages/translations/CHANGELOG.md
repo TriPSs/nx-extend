@@ -1,4 +1,15 @@
- 
+# Changelog
+
+## 18.1.2 (2026-12-21)
+
+### Bug Fixes
+
+* **translations:** Restore extraction on Nx 24 e933f99
+
+### Dependency updates
+
+- @nx-extend/core 11.1.1 → 11.2.0
+
 ## [18.1.1](https://github.com/TriPSs/nx-extend/compare/translations@18.1.0...translations@18.1.1) (2026-12-17)
 
 ### Dependency Updates
