@@ -43,13 +43,16 @@
         }
       }
     ],
-    "version": {
+    "@nx-extend/semver:version": {
       "dependsOn": ["^version"],
       "inputs": ["production", "^production"],
       "options": {
-        "trackDeps": true,
-        "tagPrefix": "${target}@",
-        "changelogHeader": " "
+        "trackDeps": true
+      }
+    },
+    "@nx-extend/npm:publish": {
+      "options": {
+        "skipExistingVersion": true
       }
     },
     "test": {

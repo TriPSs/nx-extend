@@ -25,7 +25,7 @@
       }
     },
     "version": {
-      "executor": "@jscutlery/semver:version"
+      "executor": "@nx-extend/semver:version"
     },
     "publish": {
       "executor": "@nx-extend/npm:publish",

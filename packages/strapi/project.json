@@ -36,13 +36,13 @@
       }
     },
     "version": {
-      "executor": "@jscutlery/semver:version",
-      "options": {}
+      "executor": "@nx-extend/semver:version"
     },
     "publish": {
-      "executor": "nx:run-commands",
+      "executor": "@nx-extend/npm:publish",
       "options": {
-        "command": "npm publish ./dist/packages/strapi --access public || true"
+        "packageRoot": "dist/packages/strapi",
+        "access": "public"
       }
     }
   }
