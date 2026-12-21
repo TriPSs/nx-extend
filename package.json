@@ -22,7 +22,7 @@
     "shelljs": "^0.10.0",
     "tar": "^8.1.10",
     "tslib": "^2.9.1",
-    "yargs": "^18.2.1"
+    "yargs": "^17.7.2"
   },
   "devDependencies": {
     "@babel/core": "^7.29.21",
