@@ -1,4 +1,11 @@
- 
+# Changelog
+
+## 15.2.2 (2026-12-21)
+
+### Dependency updates
+
+- @nx-extend/core 11.1.1 → 11.2.0
+
 ## [15.2.1](https://github.com/TriPSs/nx-extend/compare/pulumi@15.2.0...pulumi@15.2.1) (2026-12-18)
 
 ### Bug Fixes
