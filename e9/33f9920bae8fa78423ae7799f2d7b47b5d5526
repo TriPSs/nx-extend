@@ -1,0 +1,29 @@
+packages/translations/src/executors/extract/schema.json
+  s_1a8c8d0c185fe7::t_b53108af67c3ee 26
+e2e/translations-e2e/tests/translations.spec.ts
+  s_1a8c8d0c185fe7::t_3d1daea107fccd 12-14,16-17,20,41,58,60,90
+packages/translations/src/executors/extract/extract.impl.ts
+  s_1a8c8d0c185fe7::t_b53108af67c3ee 75-77,80-81,85
+packages/translations/README.md
+  s_1a8c8d0c185fe7::t_b53108af67c3ee 21-22
+packages/translations/src/utils/config-file.ts
+  s_1a8c8d0c185fe7::t_71c82be958e2b2 68,72-73,75-76,80,94
+packages/translations/src/plugins/plugin.ts
+  s_1a8c8d0c185fe7::t_71c82be958e2b2 47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e933f9920bae8fa78423ae7799f2d7b47b5d5526",
+  "prompts": {},
+  "sessions": {
+    "s_1a8c8d0c185fe7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2996c-5e44-7e32-a80c-a767bd782bfe",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
