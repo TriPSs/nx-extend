@@ -1,5 +1,11 @@
 # Changelog
 
+## 21.0.1 (2026-12-21)
+
+### Dependency updates
+
+- @nx-extend/webpack 0.2.0 → 0.2.1
+
 ## 21.0.0 (2026-12-21)
 
 ### ⚠ BREAKING CHANGES
