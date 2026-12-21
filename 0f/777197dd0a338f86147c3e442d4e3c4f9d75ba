@@ -1,0 +1,26 @@
+packages/core/src/utils/exec-package-manager-command.ts
+  s_dd4459dec5998f::t_e597ec31257b26 9-12,15-29,31-32
+packages/core/README.md
+  s_dd4459dec5998f::t_e597ec31257b26 30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0f777197dd0a338f86147c3e442d4e3c4f9d75ba",
+  "prompts": {},
+  "humans": {
+    "h_b13471b77746e9": {
+      "author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  },
+  "sessions": {
+    "s_dd4459dec5998f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29924-5dc1-7200-9449-667a3470c884",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
