@@ -1,4 +1,11 @@
- 
+# Changelog
+
+## 11.2.2 (2026-12-21)
+
+### Dependency updates
+
+- @nx-extend/core 11.1.1 → 11.2.0
+
 ## [11.2.1](https://github.com/TriPSs/nx-extend/compare/terraform@11.2.0...terraform@11.2.1) (2026-12-17)
 
 ### Dependency Updates
