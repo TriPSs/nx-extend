@@ -1,0 +1,23 @@
+package.json
+  s_1a8c8d0c185fe7::t_261e0714c4fa13 25
+actions/run-many/project.json
+  s_1a8c8d0c185fe7::t_261e0714c4fa13 12
+yarn.lock
+  s_1a8c8d0c185fe7::t_cc82a7f68f6a0c 7959,16132,20088
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e5d45a5275e65efafacc30da38f1bbba675cfb5d",
+  "prompts": {},
+  "sessions": {
+    "s_1a8c8d0c185fe7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2996c-5e44-7e32-a80c-a767bd782bfe",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
