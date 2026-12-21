@@ -1,4 +1,15 @@
- 
+# Changelog
+
+## 15.2.2 (2026-12-21)
+
+### Bug Fixes
+
+* **strapi:** Fetch create-strapi on demand c4f7b42
+
+### Dependency updates
+
+- @nx-extend/core 11.1.1 → 11.2.0
+
 ## [15.2.1](https://github.com/TriPSs/nx-extend/compare/strapi@15.2.0...strapi@15.2.1) (2026-12-17)
 
 ### Dependency Updates
