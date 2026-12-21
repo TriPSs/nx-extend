@@ -59,6 +59,22 @@ export async function* buildWithWebpack(
       : merge(config, customConfig)
   }
 
+  const target = config.target ?? options.target
+  const { experiments, output } = config
+  const moduleOutput = output?.module ??
+    (experiments && 'outputModule' in experiments && experiments.outputModule === true)
+
+  // Nx sets the legacy library target after Webpack normalizes the config.
+  if (
+    (target === 'node' || target === 'async-node') &&
+    output?.library === undefined &&
+    output?.libraryTarget === undefined &&
+    output?.enabledLibraryTypes === undefined &&
+    !moduleOutput
+  ) {
+    config.output = { ...output, library: { type: 'commonjs2' } }
+  }
+
   const emitter = new EventEmitter()
   const builds = on(emitter, 'build')
   const previousBuildTarget = process.env.NX_BUILD_TARGET
