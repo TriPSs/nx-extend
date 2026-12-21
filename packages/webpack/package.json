@@ -1,0 +1,28 @@
+{
+  "name": "@nx-extend/webpack",
+  "version": "0.1.0",
+  "description": "Webpack build utilities for Nx executors",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TriPSs/nx-extend.git",
+    "directory": "packages/webpack"
+  },
+  "main": "src/index.js",
+  "dependencies": {
+    "webpack-merge": "^6.0.1"
+  },
+  "peerDependencies": {
+    "@nx/devkit": "^23.0.0 || ^24.0.0",
+    "@nx/webpack": "^23.0.0 || ^24.0.0",
+    "webpack": "^5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@nx/webpack": {
+      "optional": true
+    },
+    "webpack": {
+      "optional": true
+    }
+  }
+}

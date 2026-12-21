@@ -6,7 +6,10 @@ Build a TypeScript function, run it alongside other functions locally and deploy
 
 ## Create and build a function
 
-Use a workspace with `@nx/js` and `@nx/webpack` installed.
+Use a workspace with `@nx/js`, `@nx/webpack` and `webpack` installed. The build executor
+runs Webpack with `NxAppWebpackPlugin` and packages the compiled function for deployment.
+For custom `webpackConfig` files on Nx 24, use a standard Webpack configuration.
+See the [Nx Webpack configuration guide](https://nx.dev/docs/kb/webpack-config-setup).
 
 ```sh
 npm install -D @nx-extend/gcp-functions

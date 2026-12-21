@@ -1,7 +1,8 @@
+import { readJsonFile, workspaceRoot, writeJsonFile } from '@nx/devkit'
 import { execSync } from 'child_process'
-import { dirname } from 'path'
-import { cleanup, patchPackageJsonForPlugin, tmpProjPath } from '@nx/plugin/testing'
-import { mkdirSync } from 'fs'
+import { dirname, join } from 'path'
+import { cleanup, tmpProjPath } from '@nx/plugin/testing'
+import { cpSync, mkdirSync } from 'fs'
 
 function runNxNewCommand(localTmpDir: string) {
   return execSync(
@@ -16,7 +17,10 @@ function runNxNewCommand(localTmpDir: string) {
  * Ensures that a project has been setup in the e2e directory
  * It will also copy `@nx` packages to the e2e directory
  */
-export function ensureNxProject(patchPlugins: string[] = []): void {
+export function ensureNxProject(
+  patchPlugins: string[] = [],
+  devDependencies: Record<string, string> = {}
+): void {
   cleanup()
 
   const tmpProjectPath = tmpProjPath()
@@ -26,9 +30,21 @@ export function ensureNxProject(patchPlugins: string[] = []): void {
   })
   runNxNewCommand(tmpProjectDir)
 
-  for (const plugin of patchPlugins) {
-    const [npmPackageName, pluginDistPath] = plugin.split(':')
-    patchPackageJsonForPlugin(npmPackageName, pluginDistPath)
+  if (patchPlugins.length > 0 || Object.keys(devDependencies).length > 0) {
+    const packageJsonPath = join(tmpProjectPath, 'package.json')
+    const packageJson = readJsonFile(packageJsonPath)
+    packageJson.workspaces ??= []
+    packageJson.devDependencies = { ...packageJson.devDependencies, ...devDependencies }
+
+    // A plugin's dependencies on other local builds must resolve to those builds too.
+    for (const plugin of patchPlugins) {
+      const [npmPackageName, pluginDistPath] = plugin.split(':')
+      const fixturePath = `plugin-fixtures/${npmPackageName}`
+      cpSync(join(workspaceRoot, pluginDistPath), join(tmpProjectPath, fixturePath), { recursive: true })
+      packageJson.workspaces.push(fixturePath)
+      packageJson.devDependencies[npmPackageName] = 'workspace:*'
+    }
+    writeJsonFile(packageJsonPath, packageJson)
   }
 
   execSync('rm -f yarn.lock package-lock.json && touch yarn.lock', {

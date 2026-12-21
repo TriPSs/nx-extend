@@ -4,12 +4,6 @@
   "sourceRoot": "actions/gcp-cache/src",
   "projectType": "library",
   "targets": {
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "options": {
-        "lintFilePatterns": ["actions/gcp-cache/**/*.ts"]
-      }
-    },
     "compile": {
       "executor": "nx:run-commands",
       "outputs": ["{projectRoot}/dist"],

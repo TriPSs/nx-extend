@@ -4,10 +4,17 @@ import { runNxCommandAsync } from '../../utils/run-nx-command-async'
 
 describe('(e2e) gcp-functions', () => {
   beforeAll(() => {
+    const nxVersion = require('nx/package.json').version
+
     ensureNxProject([
       '@nx-extend/core:dist/packages/core',
+      '@nx-extend/webpack:dist/packages/webpack',
       '@nx-extend/gcp-functions:dist/packages/gcp-functions'
-    ])
+    ], {
+      '@nx/devkit': nxVersion,
+      '@nx/webpack': nxVersion,
+      webpack: require('webpack/package.json').version
+    })
   })
 
   const appName = 'test-function'

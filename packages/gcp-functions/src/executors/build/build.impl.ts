@@ -1,46 +1,35 @@
-import { webpackExecutor, WebpackExecutorEvent } from '@nx/webpack'
-import { join } from 'path'
+import { buildWithWebpack } from '@nx-extend/webpack'
 
 import type { ExecutorContext } from '@nx/devkit'
-import type { WebpackExecutorOptions } from '@nx/webpack'
+import type { WebpackBuildOptions } from '@nx-extend/webpack'
 
 import { generatePackageJson } from '../../utils/generate-package-json'
 
-export interface RawOptions extends WebpackExecutorOptions {
+export interface RawOptions extends WebpackBuildOptions {
   generateLockFile?: boolean
   omitOptionalDependencies?: boolean
 }
 
-export async function buildExecutor(
-  rawOptions: RawOptions,
+export async function* buildExecutor(
+  options: RawOptions,
   context: ExecutorContext
-): Promise<WebpackExecutorEvent> {
-  const options = {
-    target: 'node',
-    compiler: 'tsc',
-
-    // TODO:: Remove once the issues with the defaults are fixed
-    // https://github.com/nrwl/nx/pull/20678
-    webpackConfig: join(__dirname, 'webpack.config.js'),
-    isolatedConfig: true,
-
-    ...rawOptions,
+) {
+  for await (const { success, outfile, outputPath } of buildWithWebpack({
+    ...options,
     generatePackageJson: false
-  } as WebpackExecutorOptions
+  }, context)) {
+    if (success && (options.generatePackageJson ?? true)) {
+      generatePackageJson(
+        context,
+        { outputPath, outputFileName: options.outputFileName },
+        outfile,
+        options.omitOptionalDependencies,
+        options.generateLockFile
+      )
+    }
 
-  const { value } = await webpackExecutor(options, context).next()
-
-  if (value.success) {
-    generatePackageJson(
-      context,
-      options,
-      value.outfile,
-      rawOptions.omitOptionalDependencies,
-      rawOptions.generateLockFile
-    )
+    yield { success, outfile }
   }
-
-  return value
 }
 
 export default buildExecutor

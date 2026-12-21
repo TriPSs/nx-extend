@@ -31,7 +31,8 @@
       "@nx-extend/react-email": ["packages/react-email/src/index.ts"],
       "@nx-extend/strapi": ["packages/strapi/src/index.ts"],
       "@nx-extend/translations": ["packages/translations/src/index.ts"],
-      "@nx-extend/vercel": ["packages/vercel/src/index.ts"]
+      "@nx-extend/vercel": ["packages/vercel/src/index.ts"],
+      "@nx-extend/webpack": ["packages/webpack/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

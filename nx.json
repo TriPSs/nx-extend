@@ -21,10 +21,28 @@
       "inputs": ["production", "^production"],
       "cache": true
     },
-    "lint": {
-      "inputs": ["default", "{workspaceRoot}/eslint.config.mjs"],
-      "cache": true
-    },
+    "lint": [
+      {
+        "inputs": ["default", "{workspaceRoot}/eslint.config.mjs"],
+        "cache": true
+      },
+      {
+        "filter": { "plugin": "@nx/eslint/plugin" },
+        "options": {
+          "command": "eslint \"{projectRoot}/**/*.ts\"",
+          "cwd": "."
+        }
+      },
+      {
+        "filter": {
+          "plugin": "@nx/eslint/plugin",
+          "projects": ["e2e-runner", "gcp-functions"]
+        },
+        "options": {
+          "command": "eslint \"{projectRoot}/**/*.ts\" \"{projectRoot}/migrations.json\""
+        }
+      }
+    ],
     "version": {
       "dependsOn": ["^version"],
       "inputs": ["production", "^production"],
@@ -67,6 +85,10 @@
   "analytics": false,
   "plugins": [
     {
+      "plugin": "@nx/eslint/plugin",
+      "include": ["eslint.config.mjs", "packages/*/project.json", "actions/gcp-cache/project.json"]
+    },
+    {
       "plugin": "@nx/jest/plugin",
       "options": {
         "targetName": "test"
@@ -106,5 +128,8 @@
         "e2e/translations-e2e/**/*"
       ]
     }
-  ]
+  ],
+  "affected": {
+    "legacy": true
+  }
 }

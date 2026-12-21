@@ -82,7 +82,7 @@ yarn nx build strapi
 CI=true yarn nx e2e strapi-e2e --skip-nx-cache
 ```
 
-Plugins live in `packages/` and share [core utilities](./packages/core/README.md). Actions live in `actions/` and use Nx project names such as `actions-plan`. End-to-end suites in `e2e/` install dependencies in temporary workspaces.
+Plugins live in `packages/` and share [core utilities](./packages/core/README.md) and [Webpack build support](./packages/webpack/README.md). Actions live in `actions/` and use Nx project names such as `actions-plan`. End-to-end suites in `e2e/` install dependencies in temporary workspaces.
 
 [Browse issues](https://github.com/TriPSs/nx-extend/issues) or [report a problem](https://github.com/TriPSs/nx-extend/issues/new) with your Nx version, command and error output.
 
