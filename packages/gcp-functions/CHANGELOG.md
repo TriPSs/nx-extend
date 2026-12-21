@@ -1,4 +1,19 @@
- 
+# Changelog
+
+## 21.0.0 (2026-12-21)
+
+### ⚠ BREAKING CHANGES
+
+* **gcp-functions:** The deploy executor rejects gen: 1. Upgrade existing generation 1 functions before deploying with this executor.
+
+### Features
+
+* **gcp-functions:** Require generation 2 for deployments 5adf61b
+
+### Dependency updates
+
+- @nx-extend/core 11.1.1 → 11.2.0
+
 ## [20.0.1](https://github.com/TriPSs/nx-extend/compare/gcp-functions@20.0.0...gcp-functions@20.0.1) (2026-12-17)
 
 ### Dependency Updates
