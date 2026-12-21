@@ -89,6 +89,12 @@ Plugins live in `packages/` and share [core utilities](./packages/core/README.md
 
 [Browse issues](https://github.com/TriPSs/nx-extend/issues) or [report a problem](https://github.com/TriPSs/nx-extend/issues/new) with your Nx version, command and error output.
 
+## Releasing packages
+
+For a new package, create its npm entry with a staged or first publish from a maintainer account. In each package's settings, add a GitHub Actions trusted publisher for owner `TriPSs`, repository `nx-extend`, and workflow `release.yml`. Leave the environment blank and enable **Allow npm publish**. Complete the first trusted publish within two days of creating the configuration. [Staged publishing](https://docs.npmjs.com/staged-publishing/) · [Trusted publishing](https://docs.npmjs.com/trusted-publishers/)
+
+Run the Release workflow from `master`. It rebuilds and commits changes to the tracked GitHub Action bundles before versioning, which requires a clean working tree. If npm returns `ENEEDAUTH`, check the failed package's trusted publisher settings and dispatch Release again after correcting them. The workflow skips versions already published to npm and pushes the commits and tags after publishing succeeds.
+
 ## License
 
 [MIT](./LICENSE)
