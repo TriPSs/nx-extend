@@ -87,6 +87,14 @@ export const backendPolicy = new SecurityPolicyResource('backend-policy', { type
   .create()
 ```
 
+Standalone rules use the policy as their default Pulumi parent and inherit its
+provider and protection settings. The rule options can override these defaults.
+
+When moving an existing stack-level rule under the policy, keep its logical name
+and pass `{ aliases: [{ parent: rootStackResource }] }` in the rule options.
+Import `rootStackResource` from `@pulumi/pulumi`.
+[Pulumi aliases](https://www.pulumi.com/docs/iac/concepts/resources/options/aliases/)
+
 Choose one rule declaration method per policy. `addRule()` sets the inline rule
 list. With `addStandaloneRule()`, the inline list stays unset so other resources
 or services can manage their own rules on the policy.

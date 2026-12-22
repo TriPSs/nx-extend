@@ -92,8 +92,7 @@ export class SecurityPolicyResource {
           securityPolicy: policy.name,
           priority: priorities.apply(values => values[index])
         }, {
-          parent: this.opts?.parent,
-          provider: this.opts?.provider,
+          parent: policy,
           ...opts
         })
       }
