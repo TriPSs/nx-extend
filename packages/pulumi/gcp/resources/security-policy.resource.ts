@@ -52,27 +52,31 @@ export class SecurityPolicyResource {
   }
 
   public create(): compute.SecurityPolicy {
-    const rules = [...this.rules]
-    const validatedRules = all(rules.map(({ priority }) => priority)).apply(priorities => {
-      const usedPriorities = new Set<number>()
-
-      for (const priority of priorities) {
-        if (usedPriorities.has(priority)) {
-          throw new Error(`Security policy "${this.name}" has multiple rules at priority ${priority}.`)
-        }
-
-        usedPriorities.add(priority)
-      }
-
-      return rules
-    })
-
-    return new compute.SecurityPolicy(this.name, {
+    const policyArgs: compute.SecurityPolicyArgs = {
       project: GCP_PROJECT_ID,
       ...this.args,
-      name: this.name,
-      rules: validatedRules
-    }, this.opts)
+      name: this.name
+    }
+
+    // An unset rule list lets other resources or services manage rules on the policy.
+    if (this.rules.length) {
+      const rules = [...this.rules]
+      policyArgs.rules = all(rules.map(({ priority }) => priority)).apply(priorities => {
+        const usedPriorities = new Set<number>()
+
+        for (const priority of priorities) {
+          if (usedPriorities.has(priority)) {
+            throw new Error(`Security policy "${this.name}" has multiple rules at priority ${priority}.`)
+          }
+
+          usedPriorities.add(priority)
+        }
+
+        return rules
+      })
+    }
+
+    return new compute.SecurityPolicy(this.name, policyArgs, this.opts)
   }
 
 }

@@ -68,6 +68,10 @@ range. The helper splits lists longer than ten ranges into rules with consecutiv
 priorities starting at the specified priority. All rule priorities must be unique
 across the policy.
 
+For a policy with rules managed separately, call `create()` directly. Use the
+returned policy's `name` for standalone `gcp.compute.SecurityPolicyRule`
+resources. Cloud Armor supplies the default allow rule on creation.
+
 ### GitHub Workload Identity Federation
 
 `createGithubIdentityProvider` creates one GCP workload identity provider that accepts tokens
