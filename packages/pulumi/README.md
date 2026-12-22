@@ -68,6 +68,40 @@ range. The helper splits lists longer than ten ranges into rules with consecutiv
 priorities starting at the specified priority. All rule priorities must be unique
 across the policy.
 
+Use `addStandaloneRule(name, args, opts?)` to chain rules that Pulumi manages
+as separate `gcp.compute.SecurityPolicyRule` resources. Supply the Pulumi
+logical name and rule arguments. The helper supplies the policy name and project.
+
+```ts
+import { SecurityPolicyResource } from '@nx-extend/pulumi/gcp'
+
+export const backendPolicy = new SecurityPolicyResource('backend-policy', { type: 'CLOUD_ARMOR' })
+  .addStandaloneRule('backend-sqli', {
+    priority: 1000,
+    action: 'deny(403)',
+    preview: true,
+    match: {
+      expr: { expression: `evaluatePreconfiguredWaf('sqli-v422-stable', {'sensitivity': 1})` }
+    }
+  })
+  .create()
+```
+
+Standalone rules use the policy as their default Pulumi parent and inherit its
+provider and protection settings. The rule options can override these defaults.
+
+When moving an existing stack-level rule under the policy, keep its logical name
+and pass `{ aliases: [{ parent: rootStackResource }] }` in the rule options.
+Import `rootStackResource` from `@pulumi/pulumi`.
+[Pulumi aliases](https://www.pulumi.com/docs/iac/concepts/resources/options/aliases/)
+
+Choose one rule declaration method per policy. `addRule()` sets the inline rule
+list. With `addStandaloneRule()`, the inline list stays unset so other resources
+or services can manage their own rules on the policy.
+
+For a policy whose rules are managed entirely elsewhere, call `create()`
+directly. Cloud Armor supplies the default allow rule on creation.
+
 ### GitHub Workload Identity Federation
 
 `createGithubIdentityProvider` creates one GCP workload identity provider that accepts tokens
