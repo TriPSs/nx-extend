@@ -1,0 +1,21 @@
+packages/pulumi/gcp/resources/security-policy.resource.ts
+  s_e66402fb19d368::t_3e25c6a7b067c1 95
+packages/pulumi/README.md
+  s_e66402fb19d368::t_3e25c6a7b067c1 90-97
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b26b00ed57778b2f28423abaf188612e5ddf725a",
+  "prompts": {},
+  "sessions": {
+    "s_e66402fb19d368": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29d13-9fe0-7b31-93b3-68d17fad438b",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
