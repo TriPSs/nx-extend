@@ -1,5 +1,16 @@
 # Changelog
 
+## 15.3.0 (2026-12-22)
+
+### Features
+
+* **pulumi:** Add fluent standalone security policy rules 10226d4
+
+### Bug Fixes
+
+* **pulumi:** Allow standalone security policy rules 57a9b67
+* **pulumi:** Parent standalone rules to their security policy b26b00e
+
 ## 15.2.2 (2026-12-21)
 
 ### Dependency updates
