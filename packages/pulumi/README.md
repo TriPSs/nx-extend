@@ -68,9 +68,31 @@ range. The helper splits lists longer than ten ranges into rules with consecutiv
 priorities starting at the specified priority. All rule priorities must be unique
 across the policy.
 
-For a policy with rules managed separately, call `create()` directly. Use the
-returned policy's `name` for standalone `gcp.compute.SecurityPolicyRule`
-resources. Cloud Armor supplies the default allow rule on creation.
+Use `addStandaloneRule(name, args, opts?)` to chain rules that Pulumi manages
+as separate `gcp.compute.SecurityPolicyRule` resources. Supply the Pulumi
+logical name and rule arguments. The helper supplies the policy name and project.
+
+```ts
+import { SecurityPolicyResource } from '@nx-extend/pulumi/gcp'
+
+export const backendPolicy = new SecurityPolicyResource('backend-policy', { type: 'CLOUD_ARMOR' })
+  .addStandaloneRule('backend-sqli', {
+    priority: 1000,
+    action: 'deny(403)',
+    preview: true,
+    match: {
+      expr: { expression: `evaluatePreconfiguredWaf('sqli-v422-stable', {'sensitivity': 1})` }
+    }
+  })
+  .create()
+```
+
+Choose one rule declaration method per policy. `addRule()` sets the inline rule
+list. With `addStandaloneRule()`, the inline list stays unset so other resources
+or services can manage their own rules on the policy.
+
+For a policy whose rules are managed entirely elsewhere, call `create()`
+directly. Cloud Armor supplies the default allow rule on creation.
 
 ### GitHub Workload Identity Federation
 
