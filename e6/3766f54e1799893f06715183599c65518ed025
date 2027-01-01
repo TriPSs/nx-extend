@@ -1,0 +1,29 @@
+packages/pulumi/src/executors/preview/preview.impl.ts
+  s_b1a45785398c63::t_a7ceb1c556b39c 27-28
+  s_b1a45785398c63::t_7605dd1b611b85 2
+packages/pulumi/src/executors/refresh/refresh.impl.ts
+  s_b1a45785398c63::t_a7ceb1c556b39c 27-29
+  s_b1a45785398c63::t_7605dd1b611b85 2
+packages/pulumi/src/executors/import/import.impl.ts
+  s_b1a45785398c63::t_7605dd1b611b85 2,32
+  s_b1a45785398c63::t_a7ceb1c556b39c 33
+packages/pulumi/src/executors/config/config.impl.ts
+  s_b1a45785398c63::t_7605dd1b611b85 2
+  s_b1a45785398c63::t_a7ceb1c556b39c 33-35,37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e63766f54e1799893f06715183599c65518ed025",
+  "prompts": {},
+  "sessions": {
+    "s_b1a45785398c63": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2d1a9-4007-73c1-b765-7219aeaf1de1",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Tycho Bokdam <tycho@palmtreecoding.com>"
+    }
+  }
+}
