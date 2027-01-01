@@ -10,6 +10,13 @@
       "type": "string",
       "description": "The target stack to use, if specified."
     },
+    "exclude": {
+      "description": "Resource URNs or wildcard patterns to skip. Place all executor options after -- so Nx forwards --exclude to Pulumi.",
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      ]
+    },
     "root": {
       "type": "string",
       "description": "The working directory to run Pulumi commands from, if specified."

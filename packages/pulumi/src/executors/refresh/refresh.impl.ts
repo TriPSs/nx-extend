@@ -1,5 +1,5 @@
 import { ExecutorContext, workspaceRoot } from '@nx/devkit'
-import { buildCommand } from '@nx-extend/core'
+import { booleanFlag, buildCommand, flag } from '@nx-extend/core'
 import { execSync } from 'child_process'
 import { join } from 'path'
 import { which } from 'shelljs'
@@ -24,9 +24,9 @@ export default async function createExecutor(
   execSync(buildCommand([
     'PULUMI_EXPERIMENTAL=true',
     'pulumi refresh --suppress-progress',
-    options.stack && `--stack=${options.stack}`,
-    options.skipPreview && '--skip-preview',
-    options.yes && '--yes'
+    flag('stack', options.stack),
+    booleanFlag('skip-preview', options.skipPreview),
+    booleanFlag('yes', options.yes)
   ]), {
     cwd: join(workspaceRoot, options.root ?? sourceRoot),
     stdio: 'inherit'

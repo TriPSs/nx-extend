@@ -1,5 +1,5 @@
 import { ExecutorContext, workspaceRoot } from '@nx/devkit'
-import { buildCommand } from '@nx-extend/core'
+import { booleanFlag, buildCommand, flag } from '@nx-extend/core'
 import { execSync } from 'child_process'
 import { join } from 'path'
 import { which } from 'shelljs'
@@ -30,11 +30,11 @@ export default async function configExecutor(
     'PULUMI_EXPERIMENTAL=true',
     'pulumi config',
     options.action,
-    options.showSecrets && `--show-secrets`,
-    options.secret && `--secret`,
-    options.path && `--path`,
+    booleanFlag('show-secrets', options.showSecrets),
+    booleanFlag('secret', options.secret),
+    booleanFlag('path', options.path),
     options.name && options.value && `"${options.name}" "${options.value}"`,
-    options.stack && `--stack=${options.stack}`
+    flag('stack', options.stack)
   ]), {
     cwd: join(workspaceRoot, options.root ?? sourceRoot),
     stdio: 'inherit'
