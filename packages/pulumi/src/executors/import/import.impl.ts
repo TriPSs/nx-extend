@@ -1,5 +1,5 @@
 import { ExecutorContext, workspaceRoot } from '@nx/devkit'
-import { buildCommand } from '@nx-extend/core'
+import { buildCommand, flag } from '@nx-extend/core'
 import { execSync } from 'child_process'
 import { join } from 'path'
 import { which } from 'shelljs'
@@ -29,8 +29,8 @@ export default async function creatExecutor(
     options.target,
     options.name,
     options.id,
-    options.parent && `--parent 'parent=${options.parent}'`,
-    options.stack && `--stack=${options.stack}`
+    options.parent && flag('parent', `'parent=${options.parent.replace(/'/g, "'\\''")}'`),
+    flag('stack', options.stack)
   ]), {
     cwd: join(workspaceRoot, options.root ?? sourceRoot),
     stdio: 'inherit'
