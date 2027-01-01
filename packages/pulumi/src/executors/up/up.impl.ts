@@ -1,11 +1,12 @@
 import { ExecutorContext, workspaceRoot } from '@nx/devkit'
-import { buildCommand, USE_VERBOSE_LOGGING_MINIMAL } from '@nx-extend/core'
+import { booleanFlag, buildCommand, flag, USE_VERBOSE_LOGGING_MINIMAL } from '@nx-extend/core'
 import { execSync } from 'child_process'
 import { join } from 'path'
 import { which } from 'shelljs'
 
 export interface UpOptions {
   stack?: string,
+  exclude?: string | string[]
   skipPreview?: boolean
   yes?: boolean
   suppressOutputs?: boolean
@@ -22,15 +23,17 @@ export default async function createExecutor(
   }
 
   const { sourceRoot } = context.projectsConfigurations.projects[context.projectName]
+  const exclude = typeof options.exclude === 'string' ? [options.exclude] : options.exclude ?? []
 
   execSync(buildCommand([
     'pulumi up --suppress-progress',
-    options.stack && `--stack=${options.stack}`,
-    options.skipPreview && '--skip-preview',
-    options.yes && '--yes',
-    options.suppressOutputs && '--suppress-outputs',
-    USE_VERBOSE_LOGGING_MINIMAL && '--debug',
-    options.json && '--json'
+    flag('stack', options.stack),
+    ...exclude.map((urn) => flag('exclude', `'${urn.replace(/'/g, "'\\''")}'`)),
+    booleanFlag('skip-preview', options.skipPreview),
+    booleanFlag('yes', options.yes),
+    booleanFlag('suppress-outputs', options.suppressOutputs),
+    booleanFlag('debug', USE_VERBOSE_LOGGING_MINIMAL),
+    booleanFlag('json', options.json)
   ]), {
     cwd: join(workspaceRoot, options.root ?? sourceRoot),
     stdio: 'inherit'
